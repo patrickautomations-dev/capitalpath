@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\UserRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -71,7 +72,13 @@ class PublicPagesTest extends TestCase
             'message' => 'Please send more information.',
         ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Thanks Amina, your message has been sent.');
+            ->assertSessionHas('status', 'Thanks Amina, your message is awaiting admin review.');
+
+        $this->assertDatabaseHas('user_requests', [
+            'type' => UserRequest::TYPE_CONTACT,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'Contact from Amina',
+        ]);
     }
 
     public function test_flash_status_renders_as_global_top_right_toast(): void
@@ -86,7 +93,7 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee('data-toast', false)
             ->assertSee('fixed right-4 top-4', false)
-            ->assertSee('Thanks Amina, your message has been sent.');
+            ->assertSee('Thanks Amina, your message is awaiting admin review.');
     }
 
     public function test_contact_form_requires_name_email_and_message(): void

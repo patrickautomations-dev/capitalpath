@@ -41,6 +41,11 @@ Route::middleware(['auth', 'suspended'])->group(function (): void {
     Route::get('/notification', [PageController::class, 'notification'])->name('notification');
     Route::get('/logs', [PageController::class, 'logs'])->name('logs');
     Route::get('/history', [PageController::class, 'history'])->name('user.history');
+    Route::get('/traders', [PageController::class, 'traders'])->name('traders');
+    Route::post('/traders/search', [PageController::class, 'traderSearch'])->name('traders.search');
+    Route::post('/traders/copy', [PageController::class, 'copyTrader'])->name('traders.copy');
+    Route::get('/traders/{trader}', [PageController::class, 'traderOverview'])->whereNumber('trader')->name('traders.show');
+    Route::get('/viewtrader/{trader}', [PageController::class, 'traderOverview'])->whereNumber('trader')->name('viewtrader');
     Route::get('/2fa', [PageController::class, 'twoFactor'])->name('two.factor');
     Route::get('/reset-password', [PageController::class, 'resetPassword'])->name('user.password.reset');
     Route::post('/reset-password', [PageController::class, 'updatePassword'])->name('user.password.update');
@@ -60,6 +65,8 @@ Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(functi
     Route::get('/pages', [AdminController::class, 'pages'])->name('admin.pages');
     Route::get('/pages/create', [AdminController::class, 'pageCreate'])->name('admin.page.create');
     Route::get('/gateway', [AdminController::class, 'gateways'])->name('admin.gateways');
+    Route::get('/requests', [AdminController::class, 'requests'])->name('admin.requests');
+    Route::post('/requests/{userRequest}/{action}', [AdminController::class, 'updateRequestStatus'])->whereIn('action', ['accept', 'reject'])->name('admin.requests.update');
     Route::get('/ticket', [AdminController::class, 'tickets'])->name('admin.tickets');
     Route::get('/withdraw/pending', [AdminController::class, 'withdrawPending'])->name('admin.withdraw.pending');
     Route::put('/wallets', [AdminController::class, 'updateWallets'])->name('admin.wallets.update');

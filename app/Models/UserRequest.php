@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class UserRequest extends Model
+{
+    use HasFactory;
+
+    public const TYPE_DEPOSIT = 'deposit';
+
+    public const TYPE_WITHDRAWAL = 'withdrawal';
+
+    public const TYPE_INVESTMENT = 'investment';
+
+    public const TYPE_KYC = 'kyc';
+
+    public const TYPE_TICKET = 'ticket';
+
+    public const TYPE_COPY_TRADER = 'copy_trader';
+
+    public const TYPE_CONTACT = 'contact';
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_ACCEPTED = 'accepted';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    protected $fillable = [
+        'user_id',
+        'type',
+        'status',
+        'title',
+        'amount',
+        'method',
+        'details',
+        'proof_path',
+        'admin_note',
+        'reviewed_by',
+        'reviewed_at',
+    ];
+
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'reviewed_at' => 'datetime',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_PENDING);
+    }
+
+    public function scopeOfType(Builder $query, string $type): Builder
+    {
+        return $query->where('type', $type);
+    }
+
+    public function typeLabel(): string
+    {
+        return match ($this->type) {
+            self::TYPE_DEPOSIT => 'Deposit',
+            self::TYPE_WITHDRAWAL => 'Withdrawal',
+            self::TYPE_INVESTMENT => 'Investment',
+            self::TYPE_KYC => 'KYC',
+            self::TYPE_TICKET => 'Ticket',
+            self::TYPE_COPY_TRADER => 'Copy Trader',
+            self::TYPE_CONTACT => 'Contact',
+            default => ucfirst(str_replace('_', ' ', (string) $this->type)),
+        };
+    }
+
+    public function statusLabel(): string
+    {
+        return ucfirst((string) $this->status);
+    }
+}

@@ -1,36 +1,30 @@
 <x-layouts.user title="History">
     @php
+        $groupedRequests = $requests->groupBy(function ($userRequest) {
+            return match ($userRequest->type) {
+                'deposit' => 'deposits',
+                'withdrawal' => 'withdrawals',
+                'investment' => 'investments',
+                default => 'other',
+            };
+        });
+
+        $rowsFor = function (string $key) use ($groupedRequests): array {
+            return $groupedRequests->get($key, collect())->map(function ($userRequest) use ($key): array {
+                return [
+                    $userRequest->created_at?->format('M d, Y') ?? '—',
+                    $key === 'other' ? $userRequest->typeLabel() : ($userRequest->method ?? '—'),
+                    $userRequest->amount === null ? '—' : '$'.number_format((float) $userRequest->amount, 2),
+                    $userRequest->statusLabel(),
+                ];
+            })->all();
+        };
+
         $sections = [
-            [
-                'key' => 'deposits',
-                'label' => 'Deposits',
-                'columns' => ['Date', 'Network', 'Amount', 'Status'],
-                'rows' => [
-                    ['Nov 24, 2026', 'USDT (TRC20)', '$2,000.00', 'Completed'],
-                    ['Nov 18, 2026', 'Bitcoin (BTC)', '$1,500.00', 'Completed'],
-                    ['Nov 09, 2026', 'Ethereum (ETH)', '$1,000.00', 'Pending'],
-                ],
-            ],
-            [
-                'key' => 'investments',
-                'label' => 'Investments',
-                'columns' => ['Date', 'Plan', 'Amount', 'Status'],
-                'rows' => [
-                    ['Nov 22, 2026', 'Growth plan', '$5,000.00', 'Active'],
-                    ['Nov 12, 2026', 'Starter plan', '$1,000.00', 'Completed'],
-                    ['Oct 28, 2026', 'Premium plan', '$10,000.00', 'Active'],
-                ],
-            ],
-            [
-                'key' => 'withdrawals',
-                'label' => 'Withdrawals',
-                'columns' => ['Date', 'Method', 'Amount', 'Status'],
-                'rows' => [
-                    ['Nov 20, 2026', 'Bank transfer', '$480.00', 'Completed'],
-                    ['Nov 10, 2026', 'USDT (TRC20)', '$750.00', 'Pending'],
-                    ['Oct 30, 2026', 'Bank transfer', '$300.00', 'Completed'],
-                ],
-            ],
+            ['key' => 'deposits', 'label' => 'Deposits', 'columns' => ['Date', 'Network', 'Amount', 'Status'], 'rows' => $rowsFor('deposits')],
+            ['key' => 'investments', 'label' => 'Investments', 'columns' => ['Date', 'Plan', 'Amount', 'Status'], 'rows' => $rowsFor('investments')],
+            ['key' => 'withdrawals', 'label' => 'Withdrawals', 'columns' => ['Date', 'Method', 'Amount', 'Status'], 'rows' => $rowsFor('withdrawals')],
+            ['key' => 'other', 'label' => 'Other requests', 'columns' => ['Date', 'Type', 'Amount', 'Status'], 'rows' => $rowsFor('other')],
         ];
     @endphp
 
@@ -39,7 +33,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-bold text-white">Transaction history</h2>
-                    <p class="mt-1 text-xs text-slate-300">Switch between histories to review deposits, investments, and withdrawals.</p>
+                    <p class="mt-1 text-xs text-slate-300">Track your submitted requests and admin decisions.</p>
                 </div>
                 <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">All activity</span>
             </div>
@@ -69,11 +63,13 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-white/10">
-                                @foreach ($section['rows'] as $row)
+                                @forelse ($section['rows'] as $row)
                                     <tr>
                                         @foreach ($row as $index => $value)
                                             @if ($index === 3)
-                                                <td class="px-6 py-4"><span class="rounded-full px-3 py-1 text-xs font-bold {{ in_array($value, ['Completed', 'Active']) ? 'bg-green-400/10 text-[#4ade80]' : 'bg-amber-400/10 text-amber-300' }}">{{ $value }}</span></td>
+                                                <td class="px-6 py-4">
+                                                    <span class="rounded-full px-3 py-1 text-xs font-bold {{ $value === 'Accepted' ? 'bg-green-400/10 text-[#4ade80]' : ($value === 'Rejected' ? 'bg-red-400/10 text-red-300' : 'bg-amber-400/10 text-amber-300') }}">{{ $value }}</span>
+                                                </td>
                                             @elseif ($index === 2)
                                                 <td class="px-6 py-4 font-bold text-white">{{ $value }}</td>
                                             @else
@@ -81,7 +77,11 @@
                                             @endif
                                         @endforeach
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-6 text-center text-sm text-slate-400">No requests yet.</td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>

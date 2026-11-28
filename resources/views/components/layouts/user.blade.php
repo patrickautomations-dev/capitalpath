@@ -7,16 +7,18 @@
             ['route' => 'deposit', 'label' => 'Deposit', 'icon' => 'M12 4v16M4 12h16'],
             ['route' => 'investment.plan', 'label' => 'Investments', 'icon' => 'M3 7h18v13H3zM3 11h18'],
             ['route' => 'withdraw', 'label' => 'Withdrawals', 'icon' => 'M12 3v18M5 10l7-7 7 7'],
+            ['route' => 'traders', 'label' => 'Copy Trader', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87'],
             ['route' => 'user.history', 'label' => 'History', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
             ['route' => 'logs', 'label' => 'Transactions', 'icon' => 'M4 6h16M4 12h16M4 18h16'],
             ['route' => 'ticket', 'label' => 'Support', 'icon' => 'M4 5h16v11H8l-4 4z'],
             ['route' => 'user.password.reset', 'label' => 'Settings', 'icon' => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z'],
         ];
         $mobileNavItems = [
+            ['route' => 'deposit', 'label' => 'Add Funds', 'icon' => 'M12 4v16M4 12h16'],
+            ['route' => 'investment.plan', 'label' => 'Plans', 'icon' => 'M3 7h18v13H3zM3 11h18'],
             ['route' => 'dashboard', 'label' => 'Home', 'icon' => 'M3 12l9-9 9 9v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
-            ['route' => 'investment.plan', 'label' => 'Invest', 'icon' => 'M3 7h18v13H3zM3 11h18'],
-            ['route' => 'deposit', 'label' => 'Deposit', 'icon' => 'M12 4v16M4 12h16'],
             ['route' => 'withdraw', 'label' => 'Withdraw', 'icon' => 'M12 3v18M5 10l7-7 7 7'],
+            ['route' => 'traders', 'label' => 'CopyTrader', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87'],
             ['route' => 'user.history', 'label' => 'History', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
         ];
     @endphp
@@ -113,7 +115,7 @@
             {{ $slot }}
         </main>
 
-        <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/10 bg-[#003049] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-white/10 bg-[#003049] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
             @foreach ($mobileNavItems as $item)
                 <a href="{{ route($item['route']) }}" class="flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold transition {{ request()->routeIs($item['route']) ? 'text-[#4ade80]' : 'text-slate-400' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $item['icon'] }}"></path></svg>

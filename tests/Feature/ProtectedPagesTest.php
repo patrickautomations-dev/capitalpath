@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\UserRequest;
 use App\Models\WalletAddress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -26,6 +27,8 @@ class ProtectedPagesTest extends TestCase
             '/notification',
             '/logs',
             '/history',
+            '/traders',
+            '/viewtrader/1',
             '/2fa',
             '/reset-password',
         ] as $uri) {
@@ -46,6 +49,7 @@ class ProtectedPagesTest extends TestCase
             '/notification' => 'Notifications',
             '/logs' => 'Account activity',
             '/history' => 'Transaction history',
+            '/traders' => 'Top Traders',
             '/2fa' => 'Secure your account',
             '/reset-password' => 'Change your password',
         ] as $uri => $heading) {
@@ -117,9 +121,15 @@ class ProtectedPagesTest extends TestCase
                 'proof' => UploadedFile::fake()->image('proof.png'),
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Deposit proof uploaded via USDT (TRC20). Awaiting blockchain confirmation.');
+            ->assertSessionHas('status', 'Deposit proof uploaded via USDT (TRC20). Awaiting admin approval.');
 
         $this->assertCount(1, Storage::disk('public')->allFiles('deposit-proofs'));
+        $this->assertDatabaseHas('user_requests', [
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'status' => UserRequest::STATUS_PENDING,
+            'amount' => '1000.00',
+        ]);
 
         $this->post('/withdraw', [
             'amount' => 120,
@@ -128,7 +138,14 @@ class ProtectedPagesTest extends TestCase
             'transfer_code' => 'ABC123',
         ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Withdrawal request of 120 submitted.');
+            ->assertSessionHas('status', 'Withdrawal request of 120 submitted for admin review.');
+
+        $this->assertDatabaseHas('user_requests', [
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_WITHDRAWAL,
+            'status' => UserRequest::STATUS_PENDING,
+            'amount' => '120.00',
+        ]);
     }
 
     public function test_withdraw_page_matches_source_crypto_layout(): void
@@ -199,14 +216,20 @@ class ProtectedPagesTest extends TestCase
         $this->actingAs($user)
             ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Investment in BEGINNER PLAN using balance submitted.');
+            ->assertSessionHas('status', 'Investment in BEGINNER PLAN using balance submitted for admin review.');
 
         $user->refresh();
 
-        $this->assertSame('1500.00', $user->main_balance);
-        $this->assertSame('1000.00', $user->current_investment);
-        $this->assertSame('1000.00', $user->total_investment);
-        $this->assertSame('BEGINNER PLAN', $user->current_plan);
+        $this->assertSame('2500.00', $user->main_balance);
+        $this->assertSame('0.00', $user->current_investment);
+        $this->assertSame('0.00', $user->total_investment);
+        $this->assertSame('1000.00', $user->pending_investment);
+        $this->assertDatabaseHas('user_requests', [
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'status' => UserRequest::STATUS_PENDING,
+            'amount' => '1000.00',
+        ]);
     }
 
     public function test_user_cannot_invest_more_than_balance(): void
@@ -230,7 +253,7 @@ class ProtectedPagesTest extends TestCase
                 'message' => 'My deposit has not appeared yet.',
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Ticket created: Deposit question');
+            ->assertSessionHas('status', 'Ticket created: Deposit question. Awaiting admin review.');
 
         $this->post('/kyc', [
             'full_name' => 'Amina Rahman',
@@ -238,7 +261,7 @@ class ProtectedPagesTest extends TestCase
             'document_number' => 'AB123456',
         ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Verification submitted for Amina Rahman.');
+            ->assertSessionHas('status', 'Verification submitted for Amina Rahman. Awaiting admin review.');
     }
 
     public function test_dashboard_shows_zero_balances_for_new_users(): void
@@ -267,5 +290,112 @@ class ProtectedPagesTest extends TestCase
             ->assertSessionHas('status', 'Password updated successfully.');
 
         $this->assertTrue(Hash::check('updated-password', $user->fresh()->password));
+    }
+
+    public function test_traders_page_matches_source_copy_trader_layout(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('traders'))
+            ->assertOk()
+            ->assertSee('Top Traders')
+            ->assertSee('Read Our Copy Trading Agreement')
+            ->assertSee('Copy Trading Agreement')
+            ->assertSee('Search Trader to Copy...')
+            ->assertSee('Ben Crypto')
+            ->assertSee('Bitbull')
+            ->assertSee('Crypto Crush')
+            ->assertSee('Crypto Hulk')
+            ->assertSee('Crypto Jack')
+            ->assertSee('Crypto Kid')
+            ->assertSee('Cryptoes')
+            ->assertSee('Cryptosage26_AI')
+            ->assertSee('Crypto Daily Trade Signals')
+            ->assertSee('Giovanni Santostasi')
+            ->assertSee('Return Rate')
+            ->assertSee('Followers')
+            ->assertSee('Copiers')
+            ->assertSee('Accuracy')
+            ->assertSee('Trader Overview')
+            ->assertSee('Copy This Trader');
+    }
+
+    public function test_user_can_search_traders_and_open_overview(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('traders.search'), ['trader_name' => 'Bitbull'])
+            ->assertOk()
+            ->assertSee('Bitbull')
+            ->assertDontSee('Ben Crypto');
+
+        $this->get(route('viewtrader', 2))
+            ->assertOk()
+            ->assertSee('Trader Overview')
+            ->assertSee('1. Trader Information')
+            ->assertSee('2. Annual Performance Summary 2026')
+            ->assertSee('3. Performance Breakdown by Quarter')
+            ->assertSee('4. Monthly Performance')
+            ->assertSee('5. Key Insights')
+            ->assertSee('6. Risk Management Strategy')
+            ->assertSee('Trader Name')
+            ->assertSee('Trading Style')
+            ->assertSee('Markets Traded')
+            ->assertSee('Followers')
+            ->assertSee('Copiers')
+            ->assertSee('Status')
+            ->assertSee('Win Rate')
+            ->assertSee('Bitbull')
+            ->assertSee('46843')
+            ->assertSee('15840')
+            ->assertSee('97%', false)
+            ->assertSee('Copy This Trader');
+    }
+
+    public function test_each_trader_overview_page_renders(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([
+            1 => 'Ben Crypto',
+            2 => 'Bitbull',
+            5 => 'Crypto Crush',
+            6 => 'Crypto Hulk',
+            7 => 'Crypto Jack',
+            8 => 'Crypto Kid',
+            9 => 'Cryptoes',
+            10 => 'Cryptosage26_AI',
+            11 => 'Crypto Daily Trade Signals',
+            12 => 'Giovanni Santostasi',
+        ] as $id => $name) {
+            $this->actingAs($user)
+                ->get(route('viewtrader', $id))
+                ->assertOk()
+                ->assertSee('Trader Overview')
+                ->assertSee('1. Trader Information')
+                ->assertSee('2. Annual Performance Summary 2026')
+                ->assertSee($name)
+                ->assertSee('Win Rate')
+                ->assertSee('Copy This Trader');
+        }
+    }
+
+    public function test_user_can_request_to_copy_trader(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), ['trader_id' => 1])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Copy request for Ben Crypto submitted for admin review.');
+
+        $this->assertDatabaseHas('user_requests', [
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_COPY_TRADER,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'Copy Ben Crypto',
+        ]);
     }
 }

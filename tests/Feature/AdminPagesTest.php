@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\UserRequest;
 use App\Models\WalletAddress;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,6 +52,7 @@ class AdminPagesTest extends TestCase
             '/admin/pages',
             '/admin/pages/create',
             '/admin/gateway',
+            '/admin/requests',
             '/admin/ticket',
             '/admin/withdraw/pending',
             '/admin/profile',
@@ -209,5 +211,124 @@ class AdminPagesTest extends TestCase
             ->assertSessionHas('status');
 
         Notification::assertSentTo($admin, ResetPassword::class);
+    }
+
+    public function test_admin_requests_page_lists_pending_requests_with_actions(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Request User']);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_KYC,
+            'title' => 'Verification for Request User',
+            'status' => UserRequest::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.requests'))
+            ->assertOk()
+            ->assertSee('User requests')
+            ->assertSee('Verification for Request User')
+            ->assertSee('Accept')
+            ->assertSee('Reject');
+    }
+
+    public function test_admin_can_accept_deposit_request_and_credit_balance(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Deposit User', 'main_balance' => 500]);
+
+        $userRequest = UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'title' => 'Deposit via USDT (TRC20)',
+            'amount' => 1000,
+            'method' => 'USDT (TRC20)',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'accept']), ['admin_note' => 'Verified on chain.'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Accepted Deposit request for Deposit User.');
+
+        $this->assertSame('1500.00', $user->fresh()->main_balance);
+        $this->assertDatabaseHas('user_requests', [
+            'id' => $userRequest->id,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'reviewed_by' => $admin->id,
+            'admin_note' => 'Verified on chain.',
+        ]);
+
+        $this->post(route('admin.requests.update', [$userRequest, 'reject']))
+            ->assertSessionHas('status', 'This request has already been reviewed.');
+    }
+
+    public function test_admin_can_reject_withdrawal_request_without_debiting_balance(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Withdraw User', 'main_balance' => 2000]);
+
+        $this->actingAs($user)->post(route('withdraw.submit'), [
+            'amount' => 500,
+            'method' => 'usdt',
+            'wallet_address' => 'TDemoReceivingWallet',
+            'transfer_code' => 'ABC123',
+        ])->assertSessionHasNoErrors();
+
+        $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_WITHDRAWAL)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'reject']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Rejected Withdrawal request for Withdraw User.');
+
+        $this->assertSame('2000.00', $user->fresh()->main_balance);
+        $this->assertSame('0.00', $user->fresh()->pending_withdraw);
+        $this->assertSame(UserRequest::STATUS_REJECTED, $userRequest->fresh()->status);
+    }
+
+    public function test_admin_can_accept_investment_request_and_activate_plan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Invest User', 'main_balance' => 2500]);
+
+        $this->actingAs($user)
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
+            ->assertSessionHasNoErrors();
+
+        $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_INVESTMENT)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'accept']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Accepted Investment request for Invest User.');
+
+        $user->refresh();
+        $this->assertSame('1500.00', $user->main_balance);
+        $this->assertSame('0.00', $user->pending_investment);
+        $this->assertSame('1000.00', $user->total_investment);
+        $this->assertSame('1000.00', $user->current_investment);
+        $this->assertSame('BEGINNER PLAN', $user->current_plan);
+    }
+
+    public function test_admin_cannot_accept_withdrawal_above_user_balance(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['main_balance' => 100]);
+
+        $userRequest = UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_WITHDRAWAL,
+            'title' => 'Withdrawal via USDT (TRC20)',
+            'amount' => 500,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'accept']))
+            ->assertSessionHasErrors('amount');
+
+        $this->assertSame(UserRequest::STATUS_PENDING, $userRequest->fresh()->status);
+        $this->assertSame('100.00', $user->fresh()->main_balance);
     }
 }

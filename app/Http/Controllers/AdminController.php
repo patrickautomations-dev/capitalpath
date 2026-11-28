@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserRequest;
 use App\Models\WalletAddress;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -80,6 +81,7 @@ class AdminController extends Controller
     {
         return view('admin.dashboard', [
             'wallets' => WalletAddress::query()->orderBy('sort_order')->get(),
+            'pendingRequests' => UserRequest::query()->pending()->count(),
         ]);
     }
 
@@ -201,14 +203,137 @@ class AdminController extends Controller
         return view('admin.gateways');
     }
 
+    public function requests(Request $request): View
+    {
+        return $this->renderRequests(
+            (string) $request->query('type', ''),
+            (string) $request->query('status', ''),
+        );
+    }
+
     public function tickets(): View
     {
-        return view('admin.tickets');
+        return $this->renderRequests(UserRequest::TYPE_TICKET, UserRequest::STATUS_PENDING);
     }
 
     public function withdrawPending(): View
     {
-        return view('admin.withdraw-pending');
+        return $this->renderRequests(UserRequest::TYPE_WITHDRAWAL, UserRequest::STATUS_PENDING);
+    }
+
+    public function updateRequestStatus(Request $request, UserRequest $userRequest): RedirectResponse
+    {
+        $validated = $request->validate([
+            'admin_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $action = (string) $request->route('action');
+
+        if (! in_array($action, ['accept', 'reject'], true)) {
+            abort(404);
+        }
+
+        if ($userRequest->status !== UserRequest::STATUS_PENDING) {
+            return back()->with('status', 'This request has already been reviewed.');
+        }
+
+        $status = $action === 'accept'
+            ? UserRequest::STATUS_ACCEPTED
+            : UserRequest::STATUS_REJECTED;
+
+        $result = DB::transaction(function () use ($validated, $status, $userRequest, $request): ?RedirectResponse {
+            $lockedRequest = UserRequest::query()->whereKey($userRequest->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedRequest->user_id !== null) {
+                $account = User::query()->whereKey($lockedRequest->user_id)->lockForUpdate()->firstOrFail();
+                $amount = (float) ($lockedRequest->amount ?? 0);
+                $failure = $this->applyRequestDecision($lockedRequest, $account, $status, $amount);
+
+                if ($failure !== null) {
+                    return $failure;
+                }
+            }
+
+            $lockedRequest->update([
+                'status' => $status,
+                'admin_note' => $validated['admin_note'] ?? null,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+            ]);
+
+            return null;
+        });
+
+        if ($result !== null) {
+            return $result;
+        }
+
+        $verb = $status === UserRequest::STATUS_ACCEPTED ? 'Accepted' : 'Rejected';
+
+        return back()->with('status', $verb.' '.$userRequest->typeLabel().' request for '.($userRequest->user?->name ?? 'guest').'.');
+    }
+
+    private function renderRequests(string $type, string $status): View
+    {
+        $query = UserRequest::query()->with(['user', 'reviewer'])->latest();
+
+        if ($type !== '') {
+            $query->ofType($type);
+        }
+
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+
+        return view('admin.requests', [
+            'requests' => $query->get(),
+            'type' => $type,
+            'status' => $status,
+        ]);
+    }
+
+    private function applyRequestDecision(UserRequest $userRequest, User $account, string $status, float $amount): ?RedirectResponse
+    {
+        if ($status === UserRequest::STATUS_REJECTED) {
+            if ($userRequest->type === UserRequest::TYPE_WITHDRAWAL && $amount > 0) {
+                $account->decrement('pending_withdraw', $amount);
+            }
+
+            if ($userRequest->type === UserRequest::TYPE_INVESTMENT && $amount > 0) {
+                $account->decrement('pending_investment', $amount);
+            }
+
+            return null;
+        }
+
+        if (in_array($userRequest->type, [UserRequest::TYPE_WITHDRAWAL, UserRequest::TYPE_INVESTMENT], true) && $amount > (float) $account->main_balance) {
+            return back()->withErrors(['amount' => 'The user balance is too low to accept this request.']);
+        }
+
+        match ($userRequest->type) {
+            UserRequest::TYPE_DEPOSIT => $account->increment('main_balance', $amount),
+            UserRequest::TYPE_WITHDRAWAL => $this->acceptWithdrawal($account, $amount),
+            UserRequest::TYPE_INVESTMENT => $this->acceptInvestment($account, $amount, (string) $userRequest->title),
+            default => null,
+        };
+
+        return null;
+    }
+
+    private function acceptWithdrawal(User $account, float $amount): void
+    {
+        $account->decrement('main_balance', $amount);
+        $account->decrement('pending_withdraw', $amount);
+        $account->increment('total_withdrawals', $amount);
+    }
+
+    private function acceptInvestment(User $account, float $amount, string $plan): void
+    {
+        $account->decrement('main_balance', $amount);
+        $account->decrement('pending_investment', $amount);
+        $account->increment('total_investment', $amount);
+        $account->increment('current_investment', $amount);
+        $account->update(['current_plan' => $plan]);
     }
 
     public function profile(): View

@@ -16,6 +16,7 @@
                         ['route' => 'admin.dashboard', 'label' => 'Wallet Addresses', 'icon' => 'M12 3v18M5 10l7-7 7 7', 'fragment' => 'wallet-addresses'],
                         ['route' => 'admin.plans', 'label' => 'Investment Plans', 'icon' => 'M4 7h16M4 12h16M4 17h10'],
                         ['route' => 'admin.gateways', 'label' => 'Payment Gateways', 'icon' => 'M3 7h18v12H3zM3 11h18'],
+                        ['route' => 'admin.requests', 'label' => 'Requests', 'icon' => 'M9 5h6M9 12h6M9 19h6M5 5h.01M5 12h.01M5 19h.01'],
                         ['route' => 'admin.withdraw.pending', 'label' => 'Withdrawals', 'icon' => 'M12 3v18M5 10l7-7 7 7'],
                         ['route' => 'admin.tickets', 'label' => 'Support Tickets', 'icon' => 'M4 5h16v11H8l-4 4z'],
                         ['route' => 'admin.pages', 'label' => 'Pages', 'icon' => 'M6 3h9l5 5v13H6z'],

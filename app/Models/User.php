@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -38,5 +39,10 @@ class User extends Authenticatable
             'pending_withdraw' => 'decimal:2',
             'referral_earn' => 'decimal:2',
         ];
+    }
+
+    public function requests(): HasMany
+    {
+        return $this->hasMany(UserRequest::class);
     }
 }

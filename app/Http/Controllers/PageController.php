@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use App\Models\UserRequest;
 use App\Models\WalletAddress;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -38,18 +40,57 @@ class PageController extends Controller
         ]);
     }
 
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function investmentPlans(): array
+    public function traders(): View
     {
-        return [
-            ['key' => 'beginner', 'name' => 'BEGINNER PLAN', 'minimum' => 1000, 'minimum_label' => '$1,000.00', 'maximum_label' => '$2,000.00', 'duration' => '7 Days', 'roi' => 'Every Day', 'capital_back' => 'YES'],
-            ['key' => 'platinum', 'name' => 'PLATINUM PLAN', 'minimum' => 3000, 'minimum_label' => '$3,000.00', 'maximum_label' => '$5,500.00', 'duration' => '18 Days', 'roi' => 'Every Day', 'capital_back' => 'NO'],
-            ['key' => 'premium', 'name' => 'PREMIUM PLAN', 'badge' => 'TOP PERFOMER', 'minimum' => 30000, 'minimum_label' => '$30,000.00', 'maximum_label' => '$300,000.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
-            ['key' => 'standard-14x', 'name' => 'STANDARD PLAN 14X LEVERAGE', 'minimum' => 10000, 'minimum_label' => '$10,000.00', 'maximum_label' => '$29,999.00', 'duration' => '1 Days', 'roi' => 'Every 2 Weeks', 'capital_back' => 'YES'],
-            ['key' => 'starter-12x', 'name' => 'STARTER PLAN 12X LEVERAGE', 'badge' => 'RECOMMENDED', 'minimum' => 5000, 'minimum_label' => '$5,000.00', 'maximum_label' => '$9,999.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
-        ];
+        return view('pages.traders', [
+            'traders' => $this->copyTraders(),
+            'search' => '',
+        ]);
+    }
+
+    public function traderSearch(Request $request): View
+    {
+        $validated = $request->validate([
+            'trader_name' => ['required', 'string', 'max:100'],
+        ]);
+
+        $term = strtolower($validated['trader_name']);
+        $traders = array_values(array_filter(
+            $this->copyTraders(),
+            fn (array $trader): bool => str_contains(strtolower($trader['name']), $term),
+        ));
+
+        return view('pages.traders', [
+            'traders' => $traders,
+            'search' => $validated['trader_name'],
+        ]);
+    }
+
+    public function traderOverview(int $trader): View
+    {
+        $selected = collect($this->copyTraders())->firstWhere('id', $trader);
+
+        abort_if($selected === null, 404);
+
+        return view('pages.trader-overview', [
+            'trader' => $selected,
+        ]);
+    }
+
+    public function copyTrader(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'trader_id' => ['required', Rule::in(array_map('strval', array_column($this->copyTraders(), 'id')))],
+        ]);
+
+        $trader = collect($this->copyTraders())->firstWhere('id', (int) $validated['trader_id']);
+        $this->createUserRequest(UserRequest::TYPE_COPY_TRADER, [
+            'title' => 'Copy '.$trader['name'],
+            'method' => 'Copy Trader',
+            'details' => 'Requested to copy trading signals from '.$trader['name'].'.',
+        ]);
+
+        return back()->with('status', 'Copy request for '.$trader['name'].' submitted for admin review.');
     }
 
     public function home(): RedirectResponse
@@ -98,7 +139,9 @@ class PageController extends Controller
 
     public function history(): View
     {
-        return view('user.history');
+        return view('user.history', [
+            'requests' => Auth::user()->requests()->latest()->get(),
+        ]);
     }
 
     public function twoFactor(): View
@@ -119,10 +162,17 @@ class PageController extends Controller
             'proof' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $request->file('proof')->store('deposit-proofs', 'public');
+        $proofPath = $request->file('proof')->store('deposit-proofs', 'public');
         $wallet = WalletAddress::query()->where('code', $validated['method'])->firstOrFail();
+        $this->createUserRequest(UserRequest::TYPE_DEPOSIT, [
+            'title' => 'Deposit via '.$wallet->network,
+            'amount' => $validated['amount'],
+            'method' => $wallet->network,
+            'details' => 'Wallet code: '.$wallet->code,
+            'proof_path' => $proofPath,
+        ]);
 
-        return back()->with('status', 'Deposit proof uploaded via '.$wallet->network.'. Awaiting blockchain confirmation.');
+        return back()->with('status', 'Deposit proof uploaded via '.$wallet->network.'. Awaiting admin approval.');
     }
 
     public function storeInvestment(Request $request): RedirectResponse
@@ -146,12 +196,15 @@ class PageController extends Controller
             return back()->withErrors(['balance' => 'Your balance is too low for '.$plan['name'].'.']);
         }
 
-        $user->decrement('main_balance', $plan['minimum']);
-        $user->increment('total_investment', $plan['minimum']);
-        $user->increment('current_investment', $plan['minimum']);
-        $user->update(['current_plan' => $plan['name']]);
+        $user->increment('pending_investment', $plan['minimum']);
+        $this->createUserRequest(UserRequest::TYPE_INVESTMENT, [
+            'title' => $plan['name'],
+            'amount' => $plan['minimum'],
+            'method' => 'Account balance',
+            'details' => 'Investment plan: '.$plan['name'].'. Duration: '.$plan['duration'].'.',
+        ]);
 
-        return back()->with('status', 'Investment in '.$plan['name'].' using balance submitted.');
+        return back()->with('status', 'Investment in '.$plan['name'].' using balance submitted for admin review.');
     }
 
     public function storeWithdraw(Request $request): RedirectResponse
@@ -163,7 +216,22 @@ class PageController extends Controller
             'transfer_code' => ['required', 'string', 'max:255'],
         ]);
 
-        return back()->with('status', 'Withdrawal request of '.$validated['amount'].' submitted.');
+        $methods = [
+            'ethereum' => 'Ethereum Withdrawal',
+            'usdt' => 'USDT (TRC20)',
+            'bitcoin' => 'Bitcoin Withdrawal',
+        ];
+        $method = $methods[$validated['method']];
+
+        Auth::user()->increment('pending_withdraw', $validated['amount']);
+        $this->createUserRequest(UserRequest::TYPE_WITHDRAWAL, [
+            'title' => 'Withdrawal via '.$method,
+            'amount' => $validated['amount'],
+            'method' => $method,
+            'details' => 'Receiving wallet: '.$validated['wallet_address']."\nTransfer code: ".$validated['transfer_code'],
+        ]);
+
+        return back()->with('status', 'Withdrawal request of '.$validated['amount'].' submitted for admin review.');
     }
 
     public function storeTicket(Request $request): RedirectResponse
@@ -173,7 +241,13 @@ class PageController extends Controller
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
-        return back()->with('status', 'Ticket created: '.$validated['subject']);
+        $this->createUserRequest(UserRequest::TYPE_TICKET, [
+            'title' => $validated['subject'],
+            'details' => $validated['message'],
+            'method' => 'Support',
+        ]);
+
+        return back()->with('status', 'Ticket created: '.$validated['subject'].'. Awaiting admin review.');
     }
 
     public function storeKyc(Request $request): RedirectResponse
@@ -184,7 +258,13 @@ class PageController extends Controller
             'document_number' => ['required', 'string', 'max:50'],
         ]);
 
-        return back()->with('status', 'Verification submitted for '.$validated['full_name'].'.');
+        $this->createUserRequest(UserRequest::TYPE_KYC, [
+            'title' => 'Verification for '.$validated['full_name'],
+            'method' => $validated['document_type'],
+            'details' => 'Document number: '.$validated['document_number'],
+        ]);
+
+        return back()->with('status', 'Verification submitted for '.$validated['full_name'].'. Awaiting admin review.');
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -207,6 +287,47 @@ class PageController extends Controller
             'message' => ['required', 'string', 'max:2000'],
         ]);
 
-        return back()->with('status', 'Thanks '.$validated['name'].', your message has been sent.');
+        UserRequest::query()->create([
+            'type' => UserRequest::TYPE_CONTACT,
+            'title' => 'Contact from '.$validated['name'],
+            'method' => $validated['email'],
+            'details' => $validated['message'],
+        ]);
+
+        return back()->with('status', 'Thanks '.$validated['name'].', your message is awaiting admin review.');
+    }
+
+    private function createUserRequest(string $type, array $attributes = []): UserRequest
+    {
+        $user = User::query()->findOrFail(Auth::id());
+
+        return $user->requests()->create(array_merge(['type' => $type], $attributes));
+    }
+
+    private function investmentPlans(): array
+    {
+        return [
+            ['key' => 'beginner', 'name' => 'BEGINNER PLAN', 'minimum' => 1000, 'minimum_label' => '$1,000.00', 'maximum_label' => '$2,000.00', 'duration' => '7 Days', 'roi' => 'Every Day', 'capital_back' => 'YES'],
+            ['key' => 'platinum', 'name' => 'PLATINUM PLAN', 'minimum' => 3000, 'minimum_label' => '$3,000.00', 'maximum_label' => '$5,500.00', 'duration' => '18 Days', 'roi' => 'Every Day', 'capital_back' => 'NO'],
+            ['key' => 'premium', 'name' => 'PREMIUM PLAN', 'badge' => 'TOP PERFOMER', 'minimum' => 30000, 'minimum_label' => '$30,000.00', 'maximum_label' => '$300,000.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
+            ['key' => 'standard-14x', 'name' => 'STANDARD PLAN 14X LEVERAGE', 'minimum' => 10000, 'minimum_label' => '$10,000.00', 'maximum_label' => '$29,999.00', 'duration' => '1 Days', 'roi' => 'Every 2 Weeks', 'capital_back' => 'YES'],
+            ['key' => 'starter-12x', 'name' => 'STARTER PLAN 12X LEVERAGE', 'badge' => 'RECOMMENDED', 'minimum' => 5000, 'minimum_label' => '$5,000.00', 'maximum_label' => '$9,999.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
+        ];
+    }
+
+    private function copyTraders(): array
+    {
+        return [
+            ['id' => 1, 'name' => 'Ben Crypto', 'image' => 'ben-crypto.jpeg', 'return_rate' => '97%', 'followers' => '47,487', 'copiers' => '17,487', 'accuracy' => '97.65%'],
+            ['id' => 2, 'name' => 'Bitbull', 'image' => 'bitbull.jpeg', 'return_rate' => '91%', 'followers' => '46,843', 'copiers' => '15,840', 'accuracy' => '97%'],
+            ['id' => 5, 'name' => 'Crypto Crush', 'image' => 'crypto-crush.jpeg', 'return_rate' => '96.90%', 'followers' => '54,043', 'copiers' => '19,316', 'accuracy' => '97%'],
+            ['id' => 6, 'name' => 'Crypto Hulk', 'image' => 'crypto-hulk.jpg', 'return_rate' => '95.79%', 'followers' => '64,071', 'copiers' => '27,122', 'accuracy' => '96%'],
+            ['id' => 7, 'name' => 'Crypto Jack', 'image' => 'crypto-jack.jpeg', 'return_rate' => '98.95%', 'followers' => '78,653', 'copiers' => '57,983', 'accuracy' => '98%'],
+            ['id' => 8, 'name' => 'Crypto Kid', 'image' => 'crypto-kid.jpeg', 'return_rate' => '94%', 'followers' => '56,265', 'copiers' => '22,714', 'accuracy' => '99%'],
+            ['id' => 9, 'name' => 'Cryptoes', 'image' => 'cryptoes.jpeg', 'return_rate' => '90.09%', 'followers' => '54,616', 'copiers' => '18,320', 'accuracy' => '91%'],
+            ['id' => 10, 'name' => 'Cryptosage26_AI', 'image' => 'cryptosage26-ai.jpeg', 'return_rate' => '96%', 'followers' => '50,099', 'copiers' => '19,122', 'accuracy' => '98%'],
+            ['id' => 11, 'name' => 'Crypto Daily Trade Signals', 'image' => 'crypto-daily-trade-signals.jpeg', 'return_rate' => '98%', 'followers' => '39,060', 'copiers' => '11,348', 'accuracy' => '98%'],
+            ['id' => 12, 'name' => 'Giovanni Santostasi', 'image' => 'giovanni-santostasi.jpeg', 'return_rate' => '99.67%', 'followers' => '53,083', 'copiers' => '11,713', 'accuracy' => '96%'],
+        ];
     }
 }
