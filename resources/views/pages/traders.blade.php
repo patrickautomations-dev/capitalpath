@@ -53,11 +53,7 @@
 
                         <div class="mt-auto grid gap-2 pt-5 sm:grid-cols-2">
                             <a href="{{ route('viewtrader', $trader['id']) }}" class="rounded-lg bg-[#315cf0] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2549c4]">Trader Overview</a>
-                            <form method="POST" action="{{ route('traders.copy') }}">
-                                @csrf
-                                <input type="hidden" name="trader_id" value="{{ $trader['id'] }}">
-                                <button type="submit" class="w-full rounded-lg bg-[#0CA24B] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#0b8a40]">Copy This Trader</button>
-                            </form>
+                            <button type="button" data-copy-trader-button data-trader-id="{{ $trader['id'] }}" data-trader-name="{{ $trader['name'] }}" data-trader-image="{{ asset('images/traders/'.$trader['image']) }}" data-trader-return="{{ $trader['return_rate'] }}" data-trader-accuracy="{{ $trader['accuracy'] }}" class="w-full rounded-lg bg-[#0CA24B] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#0b8a40]">Copy This Trader</button>
                         </div>
                     </article>
                 @empty
@@ -104,4 +100,6 @@
             }
         });
     </script>
+
+    <x-copy-trader-modal />
 </x-layouts.user>

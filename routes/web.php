@@ -73,4 +73,5 @@ Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(functi
     Route::get('/profile', [AdminController::class, 'profile'])->name('admin.profile');
     Route::get('/language', [AdminController::class, 'languages'])->name('admin.languages');
     Route::get('/logout', [AdminController::class, 'logout'])->name('admin.logout');
+    Route::post('/logout', [AdminController::class, 'logout']);
 });

@@ -382,12 +382,38 @@ class ProtectedPagesTest extends TestCase
         }
     }
 
-    public function test_user_can_request_to_copy_trader(): void
+    public function test_copy_trader_pages_show_elite_signal_wizard(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post(route('traders.copy'), ['trader_id' => 1])
+            ->get(route('traders'))
+            ->assertOk()
+            ->assertSee('Copy trading control center')
+            ->assertSee('Elite + Signals')
+            ->assertSee('Mandatory premium signals')
+            ->assertSee('AI stop-loss shield')
+            ->assertSee('Premium signal engine unlocked')
+            ->assertSee('Stop loss');
+
+        $this->get(route('viewtrader', 1))
+            ->assertOk()
+            ->assertSee('Copy trading control center')
+            ->assertSee('Elite + Premium Signals')
+            ->assertSee('Premium signal engine unlocked');
+    }
+
+    public function test_user_can_request_to_copy_trader(): void
+    {
+        $user = User::factory()->create(['main_balance' => 3000]);
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), [
+                'trader_id' => 1,
+                'amount' => 1000,
+                'stop_loss' => 1000,
+                'agreement' => '1',
+            ])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Copy request for Ben Crypto submitted for admin review.');
 
@@ -395,7 +421,81 @@ class ProtectedPagesTest extends TestCase
             'user_id' => $user->id,
             'type' => UserRequest::TYPE_COPY_TRADER,
             'status' => UserRequest::STATUS_PENDING,
-            'title' => 'Copy Ben Crypto',
+            'title' => 'Copy Ben Crypto · Starter',
+            'amount' => 1000,
         ]);
+
+        $this->assertSame('1000.00', $user->fresh()->pending_copy);
+    }
+
+    public function test_elite_copy_request_includes_mandatory_premium_signals(): void
+    {
+        $user = User::factory()->create(['main_balance' => 5000]);
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), [
+                'trader_id' => 1,
+                'amount' => 3000,
+                'stop_loss' => 1500,
+                'signal_mode' => 'instant',
+                'agreement' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Elite copy request for Ben Crypto submitted. Premium trade signals are included and awaiting admin review.');
+
+        $userRequest = UserRequest::query()->latest()->firstOrFail();
+
+        $this->assertSame('Elite + Premium Signals', $userRequest->title ? str_replace('Copy Ben Crypto · ', '', $userRequest->title) : '');
+        $this->assertStringContainsString('Tier: Elite + Premium Signals', (string) $userRequest->details);
+        $this->assertStringContainsString('Premium signal mode: Instant signals', (string) $userRequest->details);
+        $this->assertStringContainsString('mandatory premium trade signals included', (string) $userRequest->details);
+        $this->assertSame('3000.00', $user->fresh()->pending_copy);
+    }
+
+    public function test_copy_trader_validation_enforces_limits_signals_and_stop_loss(): void
+    {
+        $user = User::factory()->create(['main_balance' => 10000]);
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 500, 'stop_loss' => 1000, 'agreement' => '1'])
+            ->assertSessionHasErrors('amount');
+
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 4000, 'stop_loss' => 1000, 'agreement' => '1'])
+            ->assertSessionHasErrors('amount');
+
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 500, 'signal_mode' => 'instant', 'agreement' => '1'])
+            ->assertSessionHasErrors('stop_loss');
+
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 3500, 'signal_mode' => 'instant', 'agreement' => '1'])
+            ->assertSessionHasErrors('stop_loss');
+
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 1500, 'agreement' => '1'])
+            ->assertSessionHasErrors('signal_mode');
+
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 1500, 'signal_mode' => 'unknown', 'agreement' => '1'])
+            ->assertSessionHasErrors('signal_mode');
+
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 1000, 'stop_loss' => 1000])
+            ->assertSessionHasErrors('agreement');
+
+        $this->assertDatabaseCount('user_requests', 0);
+        $this->assertSame('0.00', $user->fresh()->pending_copy);
+    }
+
+    public function test_copy_trader_requires_enough_balance(): void
+    {
+        $user = User::factory()->create(['main_balance' => 999]);
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), [
+                'trader_id' => 1,
+                'amount' => 1000,
+                'stop_loss' => 1000,
+                'agreement' => '1',
+            ])
+            ->assertSessionHasErrors('balance');
+
+        $this->assertDatabaseCount('user_requests', 0);
+        $this->assertSame('0.00', $user->fresh()->pending_copy);
     }
 }

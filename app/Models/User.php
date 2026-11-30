@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'username', 'fname', 'lname', 'email', 'phone', 'currency', 'country', 'password', 'is_admin', 'is_suspended', 'main_balance', 'profit_balance', 'total_investment', 'current_investment', 'pending_investment', 'total_withdrawals', 'pending_withdraw', 'referral_earn', 'current_plan'])]
+#[Fillable(['name', 'username', 'fname', 'lname', 'email', 'phone', 'currency', 'country', 'password', 'is_admin', 'is_suspended', 'main_balance', 'profit_balance', 'total_investment', 'current_investment', 'pending_investment', 'total_withdrawals', 'pending_withdraw', 'referral_earn', 'current_plan', 'pending_copy', 'total_copy', 'active_copy'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -38,6 +38,9 @@ class User extends Authenticatable
             'total_withdrawals' => 'decimal:2',
             'pending_withdraw' => 'decimal:2',
             'referral_earn' => 'decimal:2',
+            'pending_copy' => 'decimal:2',
+            'total_copy' => 'decimal:2',
+            'active_copy' => 'decimal:2',
         ];
     }
 

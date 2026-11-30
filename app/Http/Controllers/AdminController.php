@@ -79,9 +79,45 @@ class AdminController extends Controller
 
     public function dashboard(): View
     {
+        $requests = UserRequest::query()->with('user')->latest()->limit(10)->get();
+        $recentUsers = User::query()->where('is_admin', false)->latest()->limit(10)->get();
+
+        $requestActivity = $requests->map(function (UserRequest $userRequest): array {
+            return [
+                'user' => $userRequest->user?->name ?? 'Guest',
+                'activity' => $userRequest->typeLabel(),
+                'amount' => $userRequest->amount === null ? '—' : '$'.number_format((float) $userRequest->amount, 2),
+                'status' => $userRequest->statusLabel(),
+                'date' => $userRequest->created_at?->format('M d, Y') ?? '—',
+                'timestamp' => $userRequest->created_at?->timestamp ?? 0,
+            ];
+        });
+
+        $registrationActivity = $recentUsers->map(function (User $user): array {
+            return [
+                'user' => $user->name,
+                'activity' => 'New registration',
+                'amount' => '—',
+                'status' => $user->is_suspended ? 'Suspended' : 'Joined',
+                'date' => $user->created_at?->format('M d, Y') ?? '—',
+                'timestamp' => $user->created_at?->timestamp ?? 0,
+            ];
+        });
+
+        $recentActivity = $requestActivity->concat($registrationActivity)
+            ->sortByDesc('timestamp')
+            ->take(10)
+            ->values()
+            ->all();
+
         return view('admin.dashboard', [
             'wallets' => WalletAddress::query()->orderBy('sort_order')->get(),
+            'totalUsers' => User::query()->where('is_admin', false)->count(),
             'pendingRequests' => UserRequest::query()->pending()->count(),
+            'approvedDeposits' => (float) UserRequest::query()->where('type', UserRequest::TYPE_DEPOSIT)->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
+            'pendingWithdrawals' => (float) UserRequest::query()->where('type', UserRequest::TYPE_WITHDRAWAL)->where('status', UserRequest::STATUS_PENDING)->sum('amount'),
+            'openTickets' => UserRequest::query()->where('type', UserRequest::TYPE_TICKET)->where('status', UserRequest::STATUS_PENDING)->count(),
+            'recentActivity' => $recentActivity,
         ]);
     }
 
@@ -303,10 +339,14 @@ class AdminController extends Controller
                 $account->decrement('pending_investment', $amount);
             }
 
+            if ($userRequest->type === UserRequest::TYPE_COPY_TRADER && $amount > 0) {
+                $account->decrement('pending_copy', $amount);
+            }
+
             return null;
         }
 
-        if (in_array($userRequest->type, [UserRequest::TYPE_WITHDRAWAL, UserRequest::TYPE_INVESTMENT], true) && $amount > (float) $account->main_balance) {
+        if (in_array($userRequest->type, [UserRequest::TYPE_WITHDRAWAL, UserRequest::TYPE_INVESTMENT, UserRequest::TYPE_COPY_TRADER], true) && $amount > (float) $account->main_balance) {
             return back()->withErrors(['amount' => 'The user balance is too low to accept this request.']);
         }
 
@@ -314,6 +354,7 @@ class AdminController extends Controller
             UserRequest::TYPE_DEPOSIT => $account->increment('main_balance', $amount),
             UserRequest::TYPE_WITHDRAWAL => $this->acceptWithdrawal($account, $amount),
             UserRequest::TYPE_INVESTMENT => $this->acceptInvestment($account, $amount, (string) $userRequest->title),
+            UserRequest::TYPE_COPY_TRADER => $this->acceptCopyTrader($account, $amount),
             default => null,
         };
 
@@ -334,6 +375,14 @@ class AdminController extends Controller
         $account->increment('total_investment', $amount);
         $account->increment('current_investment', $amount);
         $account->update(['current_plan' => $plan]);
+    }
+
+    private function acceptCopyTrader(User $account, float $amount): void
+    {
+        $account->decrement('main_balance', $amount);
+        $account->decrement('pending_copy', $amount);
+        $account->increment('total_copy', $amount);
+        $account->increment('active_copy', $amount);
     }
 
     public function profile(): View

@@ -79,18 +79,56 @@ class PageController extends Controller
 
     public function copyTrader(Request $request): RedirectResponse
     {
+        $amount = (float) $request->input('amount', 0);
+        $isElite = abs($amount - 3000.0) < 0.001;
+
         $validated = $request->validate([
             'trader_id' => ['required', Rule::in(array_map('strval', array_column($this->copyTraders(), 'id')))],
+            'amount' => ['required', 'numeric', 'min:1000', 'max:3000'],
+            'stop_loss' => ['required', 'numeric', 'min:1000', 'lte:amount'],
+            'signal_mode' => $isElite ? ['required', Rule::in(['instant', 'priority', 'scheduled'])] : ['nullable'],
+            'agreement' => ['accepted'],
         ]);
+
+        $copyAmount = (float) $validated['amount'];
+        $stopLoss = (float) $validated['stop_loss'];
+        $user = User::query()->findOrFail(Auth::id());
+
+        if ((float) $user->main_balance < $copyAmount) {
+            return back()->withErrors(['balance' => 'Your balance is too low to fund this copy amount.'])->withInput();
+        }
 
         $trader = collect($this->copyTraders())->firstWhere('id', (int) $validated['trader_id']);
+        $tier = $isElite ? 'Elite + Premium Signals' : ($copyAmount >= 2000 ? 'Pro' : 'Starter');
+        $signalModes = [
+            'instant' => 'Instant signals',
+            'priority' => 'Priority signals',
+            'scheduled' => 'Scheduled signals',
+        ];
+
+        $details = 'Tier: '.$tier."\n"
+            .'Copy amount: $'.number_format($copyAmount, 2)."\n"
+            .'Maximum loss / stop loss: $'.number_format($stopLoss, 2)."\n"
+            .'Risk coverage: '.round(($stopLoss / $copyAmount) * 100).'% of copied capital';
+
+        if ($isElite) {
+            $details .= "\nPremium signal mode: ".$signalModes[$validated['signal_mode']];
+            $details .= "\nElite signal pack: mandatory premium trade signals included";
+        }
+
+        $user->increment('pending_copy', $copyAmount);
         $this->createUserRequest(UserRequest::TYPE_COPY_TRADER, [
-            'title' => 'Copy '.$trader['name'],
-            'method' => 'Copy Trader',
-            'details' => 'Requested to copy trading signals from '.$trader['name'].'.',
+            'title' => 'Copy '.$trader['name'].' · '.$tier,
+            'amount' => $copyAmount,
+            'method' => $isElite ? 'Copy Trader · Elite Signals' : 'Copy Trader',
+            'details' => $details,
         ]);
 
-        return back()->with('status', 'Copy request for '.$trader['name'].' submitted for admin review.');
+        $status = $isElite
+            ? 'Elite copy request for '.$trader['name'].' submitted. Premium trade signals are included and awaiting admin review.'
+            : 'Copy request for '.$trader['name'].' submitted for admin review.';
+
+        return back()->with('status', $status);
     }
 
     public function home(): RedirectResponse

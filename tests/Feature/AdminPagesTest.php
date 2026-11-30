@@ -88,6 +88,51 @@ class AdminPagesTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_admin_can_log_out_with_post(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post('/admin/logout')
+            ->assertRedirect(route('admin.login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_admin_dashboard_shows_real_user_activity(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Dashboard User']);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'amount' => 1250,
+        ]);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_WITHDRAWAL,
+            'status' => UserRequest::STATUS_PENDING,
+            'amount' => 300,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Registered users')
+            ->assertSee('1,250.00')
+            ->assertSee('300.00')
+            ->assertSee('Dashboard User')
+            ->assertSee('Deposit')
+            ->assertSee('Withdrawal')
+            ->assertSee('New registration')
+            ->assertDontSee('1,284')
+            ->assertDontSee('$248,600')
+            ->assertDontSee('$8,420');
+    }
+
     public function test_admin_can_update_demo_wallet_addresses(): void
     {
         $admin = User::factory()->admin()->create();
@@ -330,5 +375,64 @@ class AdminPagesTest extends TestCase
 
         $this->assertSame(UserRequest::STATUS_PENDING, $userRequest->fresh()->status);
         $this->assertSame('100.00', $user->fresh()->main_balance);
+    }
+
+    public function test_admin_can_accept_copy_request_and_activate_elite_signals(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Elite User', 'main_balance' => 3000]);
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), [
+                'trader_id' => 1,
+                'amount' => 3000,
+                'stop_loss' => 1500,
+                'signal_mode' => 'priority',
+                'agreement' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_COPY_TRADER)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'accept']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Accepted Copy Trader request for Elite User.');
+
+        $user->refresh();
+        $this->assertSame('0.00', $user->main_balance);
+        $this->assertSame('0.00', $user->pending_copy);
+        $this->assertSame('3000.00', $user->total_copy);
+        $this->assertSame('3000.00', $user->active_copy);
+        $this->assertSame(UserRequest::STATUS_ACCEPTED, $userRequest->fresh()->status);
+    }
+
+    public function test_admin_rejection_releases_pending_copy_funds(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Copy User', 'main_balance' => 5000]);
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), [
+                'trader_id' => 2,
+                'amount' => 2000,
+                'stop_loss' => 1000,
+                'agreement' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_COPY_TRADER)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'reject']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Rejected Copy Trader request for Copy User.');
+
+        $user->refresh();
+        $this->assertSame('5000.00', $user->main_balance);
+        $this->assertSame('0.00', $user->pending_copy);
+        $this->assertSame('0.00', $user->total_copy);
+        $this->assertSame('0.00', $user->active_copy);
+        $this->assertSame(UserRequest::STATUS_REJECTED, $userRequest->fresh()->status);
     }
 }

@@ -34,14 +34,10 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('traders.copy') }}" class="mt-5">
-                    @csrf
-                    <input type="hidden" name="trader_id" value="{{ $trader['id'] }}">
-                    <button type="submit" class="inline-flex items-center gap-2 rounded bg-[#0bc466] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#09a956]">
-                        Copy This Trader
-                        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1z"></path></svg>
-                    </button>
-                </form>
+                <button type="button" data-copy-trader-button data-trader-id="{{ $trader['id'] }}" data-trader-name="{{ $trader['name'] }}" data-trader-image="{{ asset('images/traders/'.$trader['image']) }}" data-trader-return="{{ $trader['return_rate'] }}" data-trader-accuracy="{{ $trader['accuracy'] }}" class="mt-5 inline-flex items-center gap-2 rounded bg-[#0bc466] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#09a956]">
+                    Copy This Trader
+                    <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1z"></path></svg>
+                </button>
             </div>
 
             <div class="mb-5">
@@ -102,4 +98,6 @@
             </div>
         </section>
     </div>
+
+    <x-copy-trader-modal />
 </x-layouts.user>
