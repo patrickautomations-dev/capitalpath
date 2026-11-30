@@ -12,7 +12,7 @@
             <form method="GET" action="{{ route('admin.requests') }}" class="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
                 <select name="type" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                     <option value="">All request types</option>
-                    @foreach (['deposit', 'withdrawal', 'investment', 'kyc', 'ticket', 'copy_trader', 'contact'] as $option)
+                    @foreach (['deposit', 'withdrawal', 'investment', 'kyc', 'ticket', 'copy_trader', 'contact', 'credit', 'profit', 'deduct', 'loss'] as $option)
                         <option value="{{ $option }}" @selected($type === $option)>{{ ucfirst(str_replace('_', ' ', $option)) }}</option>
                     @endforeach
                 </select>

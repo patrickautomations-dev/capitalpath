@@ -192,12 +192,82 @@ class AdminPagesTest extends TestCase
             ->assertSessionHas('status', 'Added $100.00 profit to Test User.');
 
         $this->assertSame('300.00', $user->fresh()->profit_balance);
+        $this->assertSame('1350.00', $user->fresh()->main_balance);
 
         $this->post(route('admin.users.balance', $user), ['action' => 'deduct_profit', 'amount' => 75])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Deducted $75.00 profit from Test User.');
 
         $this->assertSame('225.00', $user->fresh()->profit_balance);
+        $this->assertSame('1350.00', $user->fresh()->main_balance);
+    }
+
+    public function test_profit_is_added_to_available_balance_and_can_fund_investment(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['main_balance' => 900]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.balance', $user), ['action' => 'add_profit', 'amount' => 200])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('200.00', $user->fresh()->profit_balance);
+        $this->assertSame('1100.00', $user->fresh()->main_balance);
+
+        $this->actingAs($user->fresh())
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Investment in BEGINNER PLAN using balance submitted for admin review.');
+
+        $this->assertSame('1000.00', $user->fresh()->pending_investment);
+    }
+
+    public function test_admin_balance_adjustments_appear_in_user_history(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Ledger User', 'main_balance' => 1000, 'profit_balance' => 500]);
+
+        $this->actingAs($admin);
+
+        $this->post(route('admin.users.balance', $user), ['action' => 'credit_balance', 'amount' => 500]);
+        $this->post(route('admin.users.balance', $user), ['action' => 'add_profit', 'amount' => 200]);
+        $this->post(route('admin.users.balance', $user), ['action' => 'debit_balance', 'amount' => 100]);
+        $this->post(route('admin.users.balance', $user), ['action' => 'deduct_profit', 'amount' => 50]);
+
+        $this->actingAs($user->fresh())
+            ->get(route('user.history'))
+            ->assertOk()
+            ->assertSee('Balance credited')
+            ->assertSee('Encountered a profit of $200.00.')
+            ->assertSee('Balance debited')
+            ->assertSee('Encountered a loss of $50.00.')
+            ->assertSee('+$500.00')
+            ->assertSee('+$200.00')
+            ->assertSee('−$100.00')
+            ->assertSee('−$50.00')
+            ->assertSee('Total money in')
+            ->assertDontSee('Admin adjustment')
+            ->assertDontSee('Profit added')
+            ->assertDontSee('Profit deducted')
+            ->assertSee('data-history-toggle="losses"', false);
+
+        $this->assertDatabaseHas('user_requests', [
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_CREDIT,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'amount' => 500,
+            'title' => 'Balance credited',
+        ]);
+        $this->assertDatabaseHas('user_requests', [
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_LOSS,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'amount' => 50,
+            'title' => 'Loss',
+        ]);
+
+        $creditRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_CREDIT)->firstOrFail();
+        $this->assertNull($creditRequest->method);
     }
 
     public function test_admin_cannot_debit_more_than_the_user_balance(): void

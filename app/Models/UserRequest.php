@@ -25,6 +25,14 @@ class UserRequest extends Model
 
     public const TYPE_CONTACT = 'contact';
 
+    public const TYPE_CREDIT = 'credit';
+
+    public const TYPE_PROFIT = 'profit';
+
+    public const TYPE_DEDUCT = 'deduct';
+
+    public const TYPE_LOSS = 'loss';
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_ACCEPTED = 'accepted';
@@ -80,6 +88,10 @@ class UserRequest extends Model
             self::TYPE_TICKET => 'Ticket',
             self::TYPE_COPY_TRADER => 'Copy Trader',
             self::TYPE_CONTACT => 'Contact',
+            self::TYPE_CREDIT => 'Credit',
+            self::TYPE_PROFIT => 'Profit',
+            self::TYPE_DEDUCT => 'Deduct',
+            self::TYPE_LOSS => 'Loss',
             default => ucfirst(str_replace('_', ' ', (string) $this->type)),
         };
     }

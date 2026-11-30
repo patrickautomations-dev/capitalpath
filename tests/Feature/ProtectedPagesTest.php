@@ -203,10 +203,16 @@ class ProtectedPagesTest extends TestCase
             ->get(route('user.history'))
             ->assertOk()
             ->assertSee('Transaction history')
-            ->assertSee('data-history-toggle="deposits"', false)
-            ->assertSee('data-history-toggle="investments"', false)
-            ->assertSee('data-history-toggle="withdrawals"', false)
-            ->assertSee('data-history-panel="investments"', false);
+            ->assertSee('Total money in')
+            ->assertSee('>Profit</p>', false)
+            ->assertSee('Money deducted')
+            ->assertSee('>Loss</p>', false)
+            ->assertSee('data-history-toggle="credits"', false)
+            ->assertSee('data-history-toggle="profits"', false)
+            ->assertSee('data-history-toggle="deductions"', false)
+            ->assertSee('data-history-toggle="losses"', false)
+            ->assertSee('data-history-panel="profits"', false)
+            ->assertSee('data-history-panel="losses"', false);
     }
 
     public function test_user_can_invest_using_balance(): void

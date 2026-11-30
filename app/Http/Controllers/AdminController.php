@@ -160,8 +160,9 @@ class AdminController extends Controller
 
         $action = $validated['action'];
         $amount = (float) $validated['amount'];
+        $adminId = (int) $request->user()->id;
 
-        return DB::transaction(function () use ($action, $amount, $user): RedirectResponse {
+        return DB::transaction(function () use ($action, $amount, $user, $adminId): RedirectResponse {
             $account = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if ($action === 'debit_balance' && $amount > (float) $account->main_balance) {
@@ -175,9 +176,26 @@ class AdminController extends Controller
             match ($action) {
                 'credit_balance' => $account->increment('main_balance', $amount),
                 'debit_balance' => $account->decrement('main_balance', $amount),
-                'add_profit' => $account->increment('profit_balance', $amount),
+                'add_profit' => $this->creditProfit($account, $amount),
                 'deduct_profit' => $account->decrement('profit_balance', $amount),
             };
+
+            $ledger = [
+                'credit_balance' => ['type' => UserRequest::TYPE_CREDIT, 'title' => 'Balance credited', 'details' => 'Credited $'.number_format($amount, 2).' to available balance.'],
+                'debit_balance' => ['type' => UserRequest::TYPE_DEDUCT, 'title' => 'Balance debited', 'details' => 'Debited $'.number_format($amount, 2).' from available balance.'],
+                'add_profit' => ['type' => UserRequest::TYPE_PROFIT, 'title' => 'Profit', 'details' => 'Encountered a profit of $'.number_format($amount, 2).'.'],
+                'deduct_profit' => ['type' => UserRequest::TYPE_LOSS, 'title' => 'Loss', 'details' => 'Encountered a loss of $'.number_format($amount, 2).'.'],
+            ];
+
+            $account->requests()->create([
+                'type' => $ledger[$action]['type'],
+                'status' => UserRequest::STATUS_ACCEPTED,
+                'title' => $ledger[$action]['title'],
+                'amount' => $amount,
+                'details' => $ledger[$action]['details'],
+                'reviewed_by' => $adminId,
+                'reviewed_at' => now(),
+            ]);
 
             $messages = [
                 'credit_balance' => 'Credited $'.number_format($amount, 2).' to '.$account->name.'.',
@@ -383,6 +401,12 @@ class AdminController extends Controller
         $account->decrement('pending_copy', $amount);
         $account->increment('total_copy', $amount);
         $account->increment('active_copy', $amount);
+    }
+
+    private function creditProfit(User $account, float $amount): void
+    {
+        $account->increment('profit_balance', $amount);
+        $account->increment('main_balance', $amount);
     }
 
     public function profile(): View
