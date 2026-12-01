@@ -20,8 +20,8 @@ class AdminUserSeeder extends Seeder
         $admin = User::updateOrCreate(
             ['email' => $email],
             [
-                'name' => 'Copy Alpha Admin',
-                'fname' => 'Copy Alpha',
+                'name' => 'CapitalPath Admin',
+                'fname' => 'CapitalPath',
                 'lname' => 'Admin',
                 'username' => 'admin',
                 'password' => Hash::make($password),

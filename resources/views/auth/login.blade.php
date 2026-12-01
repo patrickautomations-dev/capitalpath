@@ -1,4 +1,4 @@
-<x-layouts.auth title="Copy Alpha LLC- Login Page">
+<x-layouts.auth title="CapitalPath LLC- Login Page">
     <h3 class="mb-6 text-center text-xl font-semibold text-white">Welcome, Login to your account!</h3>
 
     @if ($errors->any())

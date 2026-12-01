@@ -2,7 +2,7 @@
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
             <a href="{{ route('home') }}">
-                <img src="{{ asset('images/whitelogo.png') }}" alt="Copy Alpha" class="h-12 w-auto">
+                <img src="{{ asset('images/capitalpath-logo-white.svg') }}" alt="CapitalPath" class="h-12 w-auto">
             </a>
             <p class="mt-5 max-w-sm text-sm leading-7 text-gray-400">
                 From exceptional customer service to excellent trading conditions, we ensure that our clients are always our top priority.
@@ -23,7 +23,7 @@
             <ul class="space-y-3 text-sm text-gray-400">
                 <li><a href="{{ route('ticket') }}" class="hover:text-[#0CA24B]">Help Center</a></li>
                 <li><a href="{{ route('kyc') }}" class="hover:text-[#0CA24B]">Verification</a></li>
-                <li><a href="mailto:Support@copyalpha.trade" class="hover:text-[#0CA24B]">Support@copyalpha.trade</a></li>
+                <li><a href="mailto:Support@capitalpath.trade" class="hover:text-[#0CA24B]">Support@capitalpath.trade</a></li>
                 <li><a href="{{ route('login') }}" class="hover:text-[#0CA24B]">Client Login</a></li>
             </ul>
         </div>
@@ -38,6 +38,6 @@
         </div>
     </div>
     <div class="border-t border-gray-800 py-6 text-center text-xs text-gray-500">
-        © {{ date('Y') }} All Right Reserved. Copy Alpha LLC
+        © {{ date('Y') }} All Right Reserved. CapitalPath LLC
     </div>
 </footer>

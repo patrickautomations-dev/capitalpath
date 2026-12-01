@@ -138,9 +138,49 @@ class PageController extends Controller
 
     public function dashboard(): View
     {
+        /** @var User $user */
+        $user = Auth::user();
+
         return view('user.dashboard', [
             'wallets' => WalletAddress::active()->get(),
+            'performance' => $this->performanceData($user),
         ]);
+    }
+
+    /** @return array{points: array<int, array{label: string, date: string, amount: float, cumulative: float, result: string}>, outcomes: int} */
+    private function performanceData(User $user): array
+    {
+        $events = UserRequest::query()
+            ->where('user_id', $user->id)
+            ->whereIn('type', [UserRequest::TYPE_PROFIT, UserRequest::TYPE_LOSS])
+            ->where('status', UserRequest::STATUS_ACCEPTED)
+            ->orderBy('created_at')
+            ->get(['type', 'amount', 'created_at']);
+
+        $cumulative = 0.0;
+
+        $points = $events
+            ->map(function (UserRequest $event) use (&$cumulative): array {
+                $amount = $event->type === UserRequest::TYPE_PROFIT
+                    ? (float) $event->amount
+                    : -(float) $event->amount;
+
+                $cumulative += $amount;
+
+                return [
+                    'label' => $event->created_at?->format('M d') ?? '',
+                    'date' => $event->created_at?->format('M d, Y') ?? '',
+                    'amount' => round($amount, 2),
+                    'cumulative' => round($cumulative, 2),
+                    'result' => $event->type === UserRequest::TYPE_PROFIT ? 'Profit' : 'Loss',
+                ];
+            })
+            ->all();
+
+        return [
+            'points' => $points,
+            'outcomes' => count($points),
+        ];
     }
 
     public function deposit(): View

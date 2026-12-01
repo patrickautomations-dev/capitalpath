@@ -111,7 +111,6 @@ class AdminController extends Controller
             ->all();
 
         return view('admin.dashboard', [
-            'wallets' => WalletAddress::query()->orderBy('sort_order')->get(),
             'totalUsers' => User::query()->where('is_admin', false)->count(),
             'pendingRequests' => UserRequest::query()->pending()->count(),
             'approvedDeposits' => (float) UserRequest::query()->where('type', UserRequest::TYPE_DEPOSIT)->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
@@ -121,19 +120,62 @@ class AdminController extends Controller
         ]);
     }
 
+    public function wallets(): View
+    {
+        return view('admin.wallets', [
+            'wallets' => WalletAddress::query()->orderBy('sort_order')->orderBy('id')->get(),
+        ]);
+    }
+
+    public function storeWallet(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:50', 'unique:wallet_addresses,code'],
+            'network' => ['required', 'string', 'max:100'],
+            'currency' => ['required', 'string', 'max:20'],
+            'address' => ['required', 'string', 'max:255'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        WalletAddress::query()->create([
+            'code' => $validated['code'],
+            'network' => $validated['network'],
+            'currency' => $validated['currency'],
+            'address' => $validated['address'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => (bool) ($validated['is_active'] ?? false),
+        ]);
+
+        return back()->with('status', 'Wallet address added successfully.');
+    }
+
+    public function destroyWallet(WalletAddress $wallet): RedirectResponse
+    {
+        $wallet->delete();
+
+        return back()->with('status', 'Wallet address deleted successfully.');
+    }
+
     public function updateWallets(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'wallets' => ['required', 'array'],
             'wallets.*.id' => ['required', 'integer', 'exists:wallet_addresses,id'],
             'wallets.*.network' => ['required', 'string', 'max:100'],
+            'wallets.*.currency' => ['required', 'string', 'max:20'],
             'wallets.*.address' => ['required', 'string', 'max:255'],
+            'wallets.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'wallets.*.is_active' => ['nullable', 'boolean'],
         ]);
 
         foreach ($validated['wallets'] as $wallet) {
             WalletAddress::query()->whereKey($wallet['id'])->update([
                 'network' => $wallet['network'],
+                'currency' => $wallet['currency'],
                 'address' => $wallet['address'],
+                'sort_order' => $wallet['sort_order'] ?? 0,
+                'is_active' => (bool) ($wallet['is_active'] ?? false),
             ]);
         }
 

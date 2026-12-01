@@ -1,4 +1,4 @@
-<x-layouts.public title="Copy Alpha LLC - About">
+<x-layouts.public title="CapitalPath LLC - About">
     <x-page-hero title="About" crumb="About" />
 
     <section class="mx-auto grid max-w-7xl gap-12 px-4 py-16 lg:grid-cols-2 lg:px-8">
@@ -6,7 +6,7 @@
             <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[#0CA24B]">Who we are</p>
             <h2 class="mt-4 text-3xl font-bold text-white sm:text-4xl">Building a smarter way to grow your capital</h2>
             <p class="mt-6 leading-8 text-gray-400">
-                Copy Alpha is a modern investment platform built around transparency, disciplined strategy and a simple client experience. Our goal is to make sophisticated portfolio tools accessible to everyone.
+                CapitalPath is a modern investment platform built around transparency, disciplined strategy and a simple client experience. Our goal is to make sophisticated portfolio tools accessible to everyone.
             </p>
             <p class="mt-4 leading-8 text-gray-400">
                 We combine carefully selected investment plans, clear reporting and responsive support so you can focus on your long-term goals.
@@ -17,7 +17,7 @@
             </div>
         </div>
         <div class="relative">
-            <img src="{{ asset('images/el-2.png') }}" alt="Copy Alpha growth" class="w-full rounded-2xl border border-gray-800 object-cover">
+            <img src="{{ asset('images/el-2.png') }}" alt="CapitalPath growth" class="w-full rounded-2xl border border-gray-800 object-cover">
             <div class="absolute -bottom-6 -left-6 rounded-2xl border border-gray-800 bg-[#0e0f13] p-6 shadow-2xl">
                 <p class="text-3xl font-bold text-[#0CA24B]">24/7</p>
                 <p class="text-xs uppercase tracking-widest text-gray-400">Client support</p>

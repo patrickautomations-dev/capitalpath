@@ -81,7 +81,7 @@ class AuthenticationTest extends TestCase
             'password_confirmation' => 'secret12345',
         ])
             ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('status', 'Welcome to Copy Alpha, Amina!');
+            ->assertSessionHas('status', 'Welcome to CapitalPath, Amina!');
 
         $user = User::where('email', 'amina@example.com')->firstOrFail();
 

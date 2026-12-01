@@ -5,7 +5,7 @@
         <div class="flex w-full flex-col justify-center items-center px-6 py-12 md:w-1/2 lg:px-16">
             <div class="mb-6 flex justify-center">
                 <a href="{{ route('home') }}">
-                    <img src="{{ asset('images/whitelogo.png') }}" alt="Logo" class="w-40 md:w-52">
+                    <img src="{{ asset('images/capitalpath-logo-white.svg') }}" alt="CapitalPath" class="w-40 md:w-52">
                 </a>
             </div>
 

@@ -27,7 +27,7 @@
         <aside class="fixed inset-y-0 left-0 z-40 hidden w-[300px] flex-col border-r border-white/10 bg-[#003049] lg:flex">
             <div class="flex h-20 items-center justify-center border-b border-white/10 px-6">
                 <a href="{{ route('dashboard') }}">
-                    <img src="{{ asset('images/whitelogo.png') }}" alt="Copy Alpha" class="h-12 w-auto">
+                    <img src="{{ asset('images/capitalpath-logo-white.svg') }}" alt="CapitalPath" class="h-12 w-auto">
                 </a>
             </div>
 
@@ -60,7 +60,7 @@
         <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-[285px] -translate-x-full flex-col border-r border-white/10 bg-[#003049] transition-transform duration-300 lg:hidden">
             <div class="flex h-20 items-center justify-between border-b border-white/10 px-5">
                 <a href="{{ route('dashboard') }}">
-                    <img src="{{ asset('images/whitelogo.png') }}" alt="Copy Alpha" class="h-11 w-auto">
+                    <img src="{{ asset('images/capitalpath-logo-white.svg') }}" alt="CapitalPath" class="h-11 w-auto">
                 </a>
                 <button id="close-sidebar" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white" aria-label="Close menu">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>

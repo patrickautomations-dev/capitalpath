@@ -101,4 +101,24 @@ class PublicPagesTest extends TestCase
         $this->post('/contact', [])
             ->assertSessionHasErrors(['name', 'email', 'message']);
     }
+
+    public function test_pages_expose_social_preview_metadata_and_combined_logo(): void
+    {
+        $imageUrl = url('images/og-capitalpath.png');
+
+        $this->assertFileExists(public_path('images/og-capitalpath.png'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('property="og:title" content="CapitalPath', false)
+            ->assertSee('property="og:image" content="'.$imageUrl.'"', false)
+            ->assertSee('property="og:image:width" content="1200"', false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', false)
+            ->assertSee('name="twitter:image" content="'.$imageUrl.'"', false)
+            ->assertSee('images/logoipsum-custom-logo (1).svg');
+
+        $this->get('/about')
+            ->assertOk()
+            ->assertSee('images/capitalpath-logo.svg');
+    }
 }

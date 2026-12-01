@@ -1,7 +1,7 @@
 <header class="sticky top-0 z-40 border-b border-gray-800 bg-[#08090d]/95 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
         <a href="{{ route('home') }}" class="flex items-center gap-3">
-            <img src="{{ asset('images/logo.png') }}" alt="Copy Alpha" class="h-10 w-auto">
+            <img src="{{ asset('images/capitalpath-logo.svg') }}" alt="CapitalPath" class="h-10 w-auto">
         </a>
 
         <nav class="hidden items-center gap-7 text-sm font-medium text-gray-300 lg:flex">

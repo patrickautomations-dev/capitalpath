@@ -1,4 +1,4 @@
-<x-layouts.auth title="Copy Alpha LLC- Register User" :wide="true">
+<x-layouts.auth title="CapitalPath LLC- Register User" :wide="true">
     <h3 class="mb-6 text-center text-xl font-semibold text-white">Create An Account</h3>
 
     @if ($errors->any())

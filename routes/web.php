@@ -69,7 +69,10 @@ Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(functi
     Route::post('/requests/{userRequest}/{action}', [AdminController::class, 'updateRequestStatus'])->whereIn('action', ['accept', 'reject'])->name('admin.requests.update');
     Route::get('/ticket', [AdminController::class, 'tickets'])->name('admin.tickets');
     Route::get('/withdraw/pending', [AdminController::class, 'withdrawPending'])->name('admin.withdraw.pending');
+    Route::get('/wallets', [AdminController::class, 'wallets'])->name('admin.wallets');
+    Route::post('/wallets', [AdminController::class, 'storeWallet'])->name('admin.wallets.store');
     Route::put('/wallets', [AdminController::class, 'updateWallets'])->name('admin.wallets.update');
+    Route::delete('/wallets/{wallet}', [AdminController::class, 'destroyWallet'])->name('admin.wallets.destroy');
     Route::get('/profile', [AdminController::class, 'profile'])->name('admin.profile');
     Route::get('/language', [AdminController::class, 'languages'])->name('admin.languages');
     Route::get('/logout', [AdminController::class, 'logout'])->name('admin.logout');

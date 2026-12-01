@@ -1,4 +1,4 @@
-<x-layouts.app title="Copy Alpha LLC - Coming Soon">
+<x-layouts.app title="CapitalPath LLC - Coming Soon">
     <div class="relative min-h-screen overflow-hidden bg-white">
         <div class="absolute inset-x-0 top-0 h-5 bg-[repeating-linear-gradient(-45deg,#45689e_0_50px,#ce4088_50px_100px)]"></div>
 

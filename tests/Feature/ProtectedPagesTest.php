@@ -69,6 +69,16 @@ class ProtectedPagesTest extends TestCase
             ->assertRedirect(route('dashboard'));
     }
 
+    public function test_app_layout_uses_combined_white_logo(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('images/capitalpath-logo-white.svg');
+    }
+
     public function test_deposit_and_withdrawal_forms_validate_amount(): void
     {
         Storage::fake('public');
@@ -279,7 +289,55 @@ class ProtectedPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Available Deposit Balance')
             ->assertSee('$0')
-            ->assertSee('N/A');
+            ->assertSee('N/A')
+            ->assertSee('No recorded profit or loss outcomes yet.');
+    }
+
+    public function test_dashboard_live_market_is_a_marquee(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Live Markets')
+            ->assertSee('market-marquee', false)
+            ->assertSee('market-slide', false);
+    }
+
+    public function test_dashboard_performance_chart_uses_recorded_profit_and_loss_outcomes(): void
+    {
+        $user = User::factory()->create();
+
+        for ($index = 0; $index < 4; $index++) {
+            UserRequest::factory()->for($user)->accepted()->create([
+                'type' => UserRequest::TYPE_PROFIT,
+                'amount' => 250,
+                'created_at' => now(),
+            ]);
+        }
+
+        UserRequest::factory()->for($user)->accepted()->create([
+            'type' => UserRequest::TYPE_LOSS,
+            'amount' => 250,
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Performance')
+            ->assertSee('Cumulative performance from accepted profit and loss records.')
+            ->assertSee('Recorded outcomes')
+            ->assertSee('Portfolio performance chart', false)
+            ->assertSee('+$250.00')
+            ->assertSee('+$750.00')
+            ->assertDontSee('Net P&amp;L', false)
+            ->assertDontSee('Return')
+            ->assertDontSee('Win rate')
+            ->assertDontSee('Max drawdown')
+            ->assertDontSee('12 weeks')
+            ->assertDontSee('Success rate from completed profit and loss outcomes.');
     }
 
     public function test_user_can_change_password_with_current_password(): void

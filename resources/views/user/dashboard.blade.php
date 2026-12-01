@@ -25,9 +25,45 @@
         ];
     @endphp
 
+    @php
+        $performancePoints = $performance['points'];
+        $performanceOutcomes = (int) $performance['outcomes'];
+        $cumulativeValues = collect($performancePoints)->pluck('cumulative')->map(fn (mixed $value): float => (float) $value);
+        $minValue = $performanceOutcomes > 0 ? min(0.0, (float) $cumulativeValues->min()) : 0.0;
+        $maxValue = $performanceOutcomes > 0 ? max(0.0, (float) $cumulativeValues->max()) : 0.0;
+        $valueRange = max($maxValue - $minValue, 1.0);
+        $chartWidth = 720;
+        $chartHeight = 220;
+        $chartPadding = 20;
+        $chartPlotWidth = $chartWidth - ($chartPadding * 2);
+        $chartPlotHeight = $chartHeight - ($chartPadding * 2);
+        $chartY = static fn (float $value): float => $chartPadding + $chartPlotHeight - (($value - $minValue) / $valueRange) * $chartPlotHeight;
+        $chartCoordinates = collect($performancePoints)
+            ->map(fn (array $point, int $index): array => [
+                'x' => (int) ($performanceOutcomes === 1 ? $chartPadding + ($chartPlotWidth / 2) : $chartPadding + ($chartPlotWidth / max($performanceOutcomes - 1, 1)) * $index),
+                'y' => (int) $chartY((float) $point['cumulative']),
+            ])
+            ->all();
+        $chartPoints = collect($chartCoordinates)->map(fn (array $coordinate): string => $coordinate['x'].','.$coordinate['y'])->implode(' ');
+        $zeroY = (int) $chartY(0.0);
+        $firstCoordinate = $chartCoordinates[0] ?? ['x' => $chartPadding, 'y' => $zeroY];
+        $lastCoordinate = $chartCoordinates[$performanceOutcomes - 1] ?? ['x' => $chartWidth - $chartPadding, 'y' => $zeroY];
+        $chartAreaPoints = $firstCoordinate['x'].','.$zeroY.' '.$chartPoints.' '.$lastCoordinate['x'].','.$zeroY;
+        $lastPoint = $performancePoints[$performanceOutcomes - 1] ?? ['cumulative' => 0.0];
+        $lineColor = (float) $lastPoint['cumulative'] < 0 ? '#f87171' : '#4ade80';
+        $labelStep = (int) max((int) ceil($performanceOutcomes / 5), 1);
+    @endphp
+
     <style>
         .tradingview-widget-copyright { font-size: 11px; text-align: right; color: #94a3b8; }
         .tradingview-widget-copyright a { color: #38bdf8; }
+        .market-marquee { display: flex; width: max-content; animation: market-slide 32s linear infinite; }
+        .market-marquee:hover { animation-play-state: paused; }
+        .market-marquee__group { display: flex; gap: 2rem; padding-right: 2rem; }
+        @keyframes market-slide {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
     </style>
 
     <div class="space-y-6">
@@ -36,15 +72,79 @@
                 <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-300">Live Markets</h2>
                 <span class="rounded-full bg-[#0CA24B]/20 px-3 py-1 text-[10px] font-bold text-[#4ade80]">LIVE</span>
             </div>
-            <div class="flex gap-8 overflow-x-auto px-5 py-4 text-sm">
-                @foreach ($tickers as $ticker)
-                    <div class="flex min-w-max items-center gap-3">
-                        <span class="font-semibold text-white">{{ $ticker[0] }}</span>
-                        <span class="text-slate-300">{{ $ticker[1] }}</span>
-                        <span class="font-bold {{ str_starts_with($ticker[2], '+') ? 'text-[#4ade80]' : 'text-red-400' }}">{{ $ticker[2] }}</span>
-                    </div>
-                @endforeach
+            <div class="overflow-hidden px-5 py-4 text-sm">
+                <div class="market-marquee">
+                    @foreach ([$tickers, $tickers] as $group)
+                        <div class="market-marquee__group" @if ($loop->last) aria-hidden="true" @endif>
+                            @foreach ($group as $ticker)
+                                <div class="flex min-w-max items-center gap-3">
+                                    <span class="font-semibold text-white">{{ $ticker[0] }}</span>
+                                    <span class="text-slate-300">{{ $ticker[1] }}</span>
+                                    <span class="font-bold {{ str_starts_with($ticker[2], '+') ? 'text-[#4ade80]' : 'text-red-400' }}">{{ $ticker[2] }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
             </div>
+        </section>
+
+        <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Performance</h2>
+                    <p class="mt-1 text-xs text-slate-400">Cumulative performance from accepted profit and loss records.</p>
+                </div>
+                <span class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">Recorded outcomes</span>
+            </div>
+
+            @if ($performanceOutcomes === 0)
+                <p class="mt-5 rounded-lg border border-dashed border-white/20 px-4 py-6 text-center text-xs text-slate-400">No recorded profit or loss outcomes yet.</p>
+            @else
+                <div class="mt-5 rounded-xl border border-white/10 bg-[#1d3557] p-4">
+                    <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" class="h-56 w-full" role="img" aria-label="Portfolio performance chart">
+                        <defs>
+                            <linearGradient id="performance-area" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="{{ $lineColor }}" stop-opacity="0.38"></stop>
+                                <stop offset="100%" stop-color="{{ $lineColor }}" stop-opacity="0.02"></stop>
+                            </linearGradient>
+                        </defs>
+
+                        <line x1="{{ $chartPadding }}" y1="{{ $chartPadding }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $chartPadding }}" stroke="#ffffff" stroke-opacity="0.08"></line>
+                        <line x1="{{ $chartPadding }}" y1="{{ $chartHeight - $chartPadding }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $chartHeight - $chartPadding }}" stroke="#ffffff" stroke-opacity="0.08"></line>
+                        <line x1="{{ $chartPadding }}" y1="{{ $zeroY }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $zeroY }}" stroke="#ffffff" stroke-opacity="0.28" stroke-dasharray="5 5"></line>
+
+                        <text x="{{ $chartPadding }}" y="{{ $chartPadding - 5 }}" fill="#94a3b8" font-size="11">{{ $maxValue > 0 ? '+'.$money($maxValue) : '$0.00' }}</text>
+                        <text x="{{ $chartPadding }}" y="{{ $zeroY - 5 }}" fill="#94a3b8" font-size="11">$0.00</text>
+                        <text x="{{ $chartPadding }}" y="{{ $chartHeight - $chartPadding - 5 }}" fill="#94a3b8" font-size="11">{{ $minValue < 0 ? '-'.$money(abs($minValue)) : '$0.00' }}</text>
+
+                        <polygon points="{{ $chartAreaPoints }}" fill="url(#performance-area)"></polygon>
+                        <polyline points="{{ $chartPoints }}" fill="none" stroke="{{ $lineColor }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+
+                        @foreach ($performancePoints as $index => $point)
+                            @php
+                                $pointColor = $point['result'] === 'Profit' ? '#4ade80' : '#f87171';
+                                $amountLabel = ($point['amount'] >= 0 ? '+' : '-').$money(abs((float) $point['amount']));
+                                $runningLabel = ((float) $point['cumulative'] >= 0 ? '+' : '-').$money(abs((float) $point['cumulative']));
+                            @endphp
+                            <circle cx="{{ $chartCoordinates[$index]['x'] }}" cy="{{ $chartCoordinates[$index]['y'] }}" r="4" fill="{{ $pointColor }}" stroke="#ffffff" stroke-width="1.5">
+                                <title>{{ $point['date'] }}: {{ $point['result'] }} {{ $amountLabel }} | Running {{ $runningLabel }}</title>
+                            </circle>
+                        @endforeach
+
+                        @foreach ($performancePoints as $index => $point)
+                            @if ($index % $labelStep === 0 || $loop->last)
+                                <text x="{{ $chartCoordinates[$index]['x'] }}" y="{{ $chartHeight - 2 }}" fill="#94a3b8" font-size="10" text-anchor="middle">{{ $point['label'] }}</text>
+                            @endif
+                        @endforeach
+                    </svg>
+                </div>
+
+                <div class="mt-3 flex items-center gap-4 text-[11px] text-slate-400">
+                    <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#4ade80]"></span> Profit</span>
+                    <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-red-400"></span> Loss</span>
+                </div>
+            @endif
         </section>
 
         <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">

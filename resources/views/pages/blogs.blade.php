@@ -1,10 +1,10 @@
-<x-layouts.public title="Copy Alpha LLC - Blog">
+<x-layouts.public title="CapitalPath LLC - Blog">
     <x-page-hero title="Blog" crumb="Blog" />
 
     <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
         <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h2 class="text-2xl font-semibold text-white">Latest from Copy Alpha</h2>
+                <h2 class="text-2xl font-semibold text-white">Latest from CapitalPath</h2>
                 <p class="mt-2 text-sm text-gray-400">Market notes, platform updates and investment insights.</p>
             </div>
             <span class="rounded-full border border-gray-700 px-4 py-2 text-xs text-gray-400">0 articles published</span>

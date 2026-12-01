@@ -1,4 +1,4 @@
-<x-layouts.public title="Copy Alpha LLC - Contact">
+<x-layouts.public title="CapitalPath LLC - Contact">
     <x-page-hero title="Contact" crumb="Contact" />
 
     <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
@@ -31,7 +31,7 @@
             </div>
 
             <div class="space-y-5">
-                @foreach ([['Chat to support', 'Speak to our friendly team', 'Support@copyalpha.trade', 'mailto:Support@copyalpha.trade'], ['Visit us', 'Visit our office HQ', 'Copy Alpha LLC', '#'], ['Call us', 'Mon-Fri from 9am to 5pm', '+44 7443 758592', 'tel:+447443758592']] as $card)
+                @foreach ([['Chat to support', 'Speak to our friendly team', 'Support@capitalpath.trade', 'mailto:Support@capitalpath.trade'], ['Visit us', 'Visit our office HQ', 'CapitalPath LLC', '#'], ['Call us', 'Mon-Fri from 9am to 5pm', '+44 7443 758592', 'tel:+447443758592']] as $card)
                     <div class="rounded-2xl border border-gray-800 bg-[#0e0f13] p-7">
                         <h3 class="font-semibold text-white">{{ $card[0] }}</h3>
                         <p class="mt-2 text-sm text-gray-400">{{ $card[1] }}</p>

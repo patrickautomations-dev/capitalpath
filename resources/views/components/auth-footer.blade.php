@@ -48,7 +48,7 @@
 
             <div>
                 <h4 class="mb-2 font-semibold text-white">E-Mail Us</h4>
-                <a href="mailto:Support@copyalpha.trade" class="text-sm text-[#0CA24B] hover:underline">Support@copyalpha.trade</a>
+                <a href="mailto:Support@capitalpath.trade" class="text-sm text-[#0CA24B] hover:underline">Support@capitalpath.trade</a>
                 <form class="relative mt-5">
                     @csrf
                     <input type="email" placeholder="Email Address" class="w-full rounded-md border border-gray-700 bg-gray-800 p-3 pr-14 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0CA24B]">
@@ -61,7 +61,7 @@
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.5fr_1fr_1fr] lg:px-8">
         <div>
             <a href="{{ route('home') }}">
-                <img src="{{ asset('images/whitelogo.png') }}" alt="Logo" class="h-12 w-auto">
+                <img src="{{ asset('images/capitalpath-logo-white.svg') }}" alt="CapitalPath" class="h-12 w-auto">
             </a>
             <p class="mt-5 max-w-md text-sm leading-7 text-gray-400">
                 From exceptional customer service to excellent trading conditions, we ensure that our clients are always our top priority. We continually improve our services to maintain the highest standards of customer satisfaction.
@@ -89,6 +89,6 @@
         </div>
     </div>
     <div class="border-t border-gray-800 py-5 text-center text-xs text-gray-500">
-        © {{ date('Y') }} All Right Reserved. Copy Alpha LLC
+        © {{ date('Y') }} All Right Reserved. CapitalPath LLC
     </div>
 </footer>

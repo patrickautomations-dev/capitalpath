@@ -1,4 +1,4 @@
-<x-layouts.admin-auth title="Copy Alpha LLC - Admin Password Reset">
+<x-layouts.admin-auth title="CapitalPath LLC - Admin Password Reset">
     <h2 class="mb-7 text-center text-xl font-semibold text-slate-900">Reset Admin Password</h2>
 
     @if ($errors->any())

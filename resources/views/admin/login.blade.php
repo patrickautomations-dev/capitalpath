@@ -1,4 +1,4 @@
-<x-layouts.admin-auth title="Copy Alpha LLC - Admin Login">
+<x-layouts.admin-auth title="CapitalPath LLC - Admin Login">
     <h2 class="mb-7 text-center text-xl font-semibold text-slate-900">Sign in to Admin</h2>
 
     @if ($errors->any())

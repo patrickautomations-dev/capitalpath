@@ -95,7 +95,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('status', 'Welcome to Copy Alpha, '.$user->fname.'!');
+        return redirect()->route('dashboard')->with('status', 'Welcome to CapitalPath, '.$user->fname.'!');
     }
 
     public function logout(Request $request): RedirectResponse

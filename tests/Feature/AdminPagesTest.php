@@ -55,6 +55,7 @@ class AdminPagesTest extends TestCase
             '/admin/requests',
             '/admin/ticket',
             '/admin/withdraw/pending',
+            '/admin/wallets',
             '/admin/profile',
             '/admin/language',
         ] as $uri) {
@@ -133,7 +134,7 @@ class AdminPagesTest extends TestCase
             ->assertDontSee('$8,420');
     }
 
-    public function test_admin_can_update_demo_wallet_addresses(): void
+    public function test_admin_can_manage_wallet_addresses_on_their_own_page(): void
     {
         $admin = User::factory()->admin()->create();
         $wallet = WalletAddress::factory()->create([
@@ -142,16 +143,21 @@ class AdminPagesTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('admin.dashboard'))
+            ->get(route('admin.wallets'))
             ->assertOk()
-            ->assertSee('Demo wallet addresses');
+            ->assertSee('Add wallet address')
+            ->assertSee('Existing wallet addresses')
+            ->assertDontSee('Recent user activity');
 
         $this->put(route('admin.wallets.update'), [
             'wallets' => [
                 [
                     'id' => $wallet->id,
                     'network' => 'USDT (TRC20)',
+                    'currency' => 'USDT',
                     'address' => 'TUpdatedWalletAddress',
+                    'sort_order' => 7,
+                    'is_active' => 1,
                 ],
             ],
         ])
@@ -161,8 +167,65 @@ class AdminPagesTest extends TestCase
         $this->assertDatabaseHas('wallet_addresses', [
             'id' => $wallet->id,
             'network' => 'USDT (TRC20)',
+            'currency' => 'USDT',
             'address' => 'TUpdatedWalletAddress',
+            'sort_order' => 7,
+            'is_active' => true,
         ]);
+    }
+
+    public function test_admin_can_add_more_wallet_addresses(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.wallets.store'), [
+                'code' => 'usdc-erc20',
+                'network' => 'USDC (ERC20)',
+                'currency' => 'USDC',
+                'address' => '0xNewUsdcWalletAddress',
+                'sort_order' => 9,
+                'is_active' => 1,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Wallet address added successfully.');
+
+        $this->assertDatabaseHas('wallet_addresses', [
+            'code' => 'usdc-erc20',
+            'network' => 'USDC (ERC20)',
+            'currency' => 'USDC',
+            'address' => '0xNewUsdcWalletAddress',
+            'sort_order' => 9,
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_admin_cannot_add_duplicate_wallet_code(): void
+    {
+        $admin = User::factory()->admin()->create();
+        WalletAddress::factory()->create(['code' => 'usdt-trc20']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.wallets.store'), [
+                'code' => 'usdt-trc20',
+                'network' => 'USDT (TRC20)',
+                'currency' => 'USDT',
+                'address' => 'TDuplicateWalletAddress',
+            ])
+            ->assertSessionHasErrors('code');
+    }
+
+    public function test_admin_can_delete_a_wallet_address(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $wallet = WalletAddress::factory()->create(['code' => 'usdt-trc20']);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.wallets.destroy', $wallet))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Wallet address deleted successfully.');
+
+        $this->assertDatabaseMissing('wallet_addresses', ['id' => $wallet->id]);
     }
 
     public function test_admin_can_adjust_user_balance_and_profit(): void

@@ -1,4 +1,4 @@
-<x-layouts.app title="Copy Alpha LLC - Investment Plans">
+<x-layouts.app title="CapitalPath LLC - Investment Plans">
     <div class="min-h-screen bg-[#08090d] text-white">
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-3xl text-center">
