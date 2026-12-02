@@ -38,20 +38,10 @@
         $chartPlotWidth = $chartWidth - ($chartPadding * 2);
         $chartPlotHeight = $chartHeight - ($chartPadding * 2);
         $chartY = static fn (float $value): float => $chartPadding + $chartPlotHeight - (($value - $minValue) / $valueRange) * $chartPlotHeight;
-        $chartCoordinates = collect($performancePoints)
-            ->map(fn (array $point, int $index): array => [
-                'x' => (int) ($performanceOutcomes === 1 ? $chartPadding + ($chartPlotWidth / 2) : $chartPadding + ($chartPlotWidth / max($performanceOutcomes - 1, 1)) * $index),
-                'y' => (int) $chartY((float) $point['cumulative']),
-            ])
-            ->all();
-        $chartPoints = collect($chartCoordinates)->map(fn (array $coordinate): string => $coordinate['x'].','.$coordinate['y'])->implode(' ');
         $zeroY = (int) $chartY(0.0);
-        $firstCoordinate = $chartCoordinates[0] ?? ['x' => $chartPadding, 'y' => $zeroY];
-        $lastCoordinate = $chartCoordinates[$performanceOutcomes - 1] ?? ['x' => $chartWidth - $chartPadding, 'y' => $zeroY];
-        $chartAreaPoints = $firstCoordinate['x'].','.$zeroY.' '.$chartPoints.' '.$lastCoordinate['x'].','.$zeroY;
-        $lastPoint = $performancePoints[$performanceOutcomes - 1] ?? ['cumulative' => 0.0];
-        $lineColor = (float) $lastPoint['cumulative'] < 0 ? '#f87171' : '#4ade80';
         $labelStep = (int) max((int) ceil($performanceOutcomes / 5), 1);
+        $barSlotWidth = $chartPlotWidth / max($performanceOutcomes, 1);
+        $barWidth = min(36.0, max(6.0, $barSlotWidth * 0.55));
     @endphp
 
     <style>
@@ -155,6 +145,36 @@
             </div>
         </section>
 
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach ($primaryMetrics as $metric)
+                <a href="{{ $metric['href'] }}" class="group relative overflow-hidden rounded-2xl bg-[#1d3557] p-5 transition hover:-translate-y-0.5 hover:bg-[#254267]">
+                    <div class="flex items-start justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wide text-slate-300">{{ $metric['label'] }}</span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[#0CA24B]">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $metric['icon'] }}"></path></svg>
+                        </span>
+                    </div>
+                    <p class="mt-5 text-2xl font-bold text-white">{{ $metric['value'] }}</p>
+                    <span class="absolute bottom-4 right-4 text-[#0CA24B] transition group-hover:translate-x-1">&rarr;</span>
+                </a>
+            @endforeach
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            @foreach ($secondaryMetrics as $metric)
+                <a href="{{ $metric['href'] }}" class="group relative overflow-hidden rounded-2xl bg-[#1d3557] p-5 transition hover:-translate-y-0.5 hover:bg-[#254267]">
+                    <div class="flex items-start justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wide text-slate-300">{{ $metric['label'] }}</span>
+                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[#0CA24B]">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $metric['icon'] }}"></path></svg>
+                        </span>
+                    </div>
+                    <p class="mt-5 text-xl font-bold text-white">{{ $metric['value'] }}</p>
+                    <span class="absolute bottom-4 right-4 text-[#0CA24B] transition group-hover:translate-x-1">&rarr;</span>
+                </a>
+            @endforeach
+        </div>
+
         <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -169,13 +189,6 @@
             @else
                 <div class="mt-5 rounded-xl border border-white/10 bg-[#1d3557] p-4">
                     <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" class="h-56 w-full" role="img" aria-label="Portfolio performance chart">
-                        <defs>
-                            <linearGradient id="performance-area" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="{{ $lineColor }}" stop-opacity="0.38"></stop>
-                                <stop offset="100%" stop-color="{{ $lineColor }}" stop-opacity="0.02"></stop>
-                            </linearGradient>
-                        </defs>
-
                         <line x1="{{ $chartPadding }}" y1="{{ $chartPadding }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $chartPadding }}" stroke="#ffffff" stroke-opacity="0.08"></line>
                         <line x1="{{ $chartPadding }}" y1="{{ $chartHeight - $chartPadding }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $chartHeight - $chartPadding }}" stroke="#ffffff" stroke-opacity="0.08"></line>
                         <line x1="{{ $chartPadding }}" y1="{{ $zeroY }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $zeroY }}" stroke="#ffffff" stroke-opacity="0.28" stroke-dasharray="5 5"></line>
@@ -184,23 +197,23 @@
                         <text x="{{ $chartPadding }}" y="{{ $zeroY - 5 }}" fill="#94a3b8" font-size="11">$0.00</text>
                         <text x="{{ $chartPadding }}" y="{{ $chartHeight - $chartPadding - 5 }}" fill="#94a3b8" font-size="11">{{ $minValue < 0 ? '-'.$money(abs($minValue)) : '$0.00' }}</text>
 
-                        <polygon points="{{ $chartAreaPoints }}" fill="url(#performance-area)"></polygon>
-                        <polyline points="{{ $chartPoints }}" fill="none" stroke="{{ $lineColor }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
-
                         @foreach ($performancePoints as $index => $point)
                             @php
                                 $pointColor = $point['result'] === 'Profit' ? '#4ade80' : '#f87171';
                                 $amountLabel = ($point['amount'] >= 0 ? '+' : '-').$money(abs((float) $point['amount']));
                                 $runningLabel = ((float) $point['cumulative'] >= 0 ? '+' : '-').$money(abs((float) $point['cumulative']));
+                                $barX = $chartPadding + ($barSlotWidth * $index) + (($barSlotWidth - $barWidth) / 2);
+                                $barY = min($chartY((float) $point['cumulative']), $zeroY);
+                                $barHeight = max(1.0, abs($zeroY - $chartY((float) $point['cumulative'])));
                             @endphp
-                            <circle cx="{{ $chartCoordinates[$index]['x'] }}" cy="{{ $chartCoordinates[$index]['y'] }}" r="4" fill="{{ $pointColor }}" stroke="#ffffff" stroke-width="1.5">
+                            <rect x="{{ $barX }}" y="{{ $barY }}" width="{{ $barWidth }}" height="{{ $barHeight }}" rx="2" fill="{{ $pointColor }}" fill-opacity="0.85">
                                 <title>{{ $point['date'] }}: {{ $point['result'] }} {{ $amountLabel }} | Running {{ $runningLabel }}</title>
-                            </circle>
+                            </rect>
                         @endforeach
 
                         @foreach ($performancePoints as $index => $point)
                             @if ($index % $labelStep === 0 || $loop->last)
-                                <text x="{{ $chartCoordinates[$index]['x'] }}" y="{{ $chartHeight - 2 }}" fill="#94a3b8" font-size="10" text-anchor="middle">{{ $point['label'] }}</text>
+                                <text x="{{ $chartPadding + ($barSlotWidth * $index) + ($barSlotWidth / 2) }}" y="{{ $chartHeight - 2 }}" fill="#94a3b8" font-size="10" text-anchor="middle">{{ $point['label'] }}</text>
                             @endif
                         @endforeach
                     </svg>
@@ -235,36 +248,6 @@
                 </script>
             </div>
         </section>
-
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ($primaryMetrics as $metric)
-                <a href="{{ $metric['href'] }}" class="group relative overflow-hidden rounded-2xl bg-[#1d3557] p-5 transition hover:-translate-y-0.5 hover:bg-[#254267]">
-                    <div class="flex items-start justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-slate-300">{{ $metric['label'] }}</span>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[#0CA24B]">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $metric['icon'] }}"></path></svg>
-                        </span>
-                    </div>
-                    <p class="mt-5 text-2xl font-bold text-white">{{ $metric['value'] }}</p>
-                    <span class="absolute bottom-4 right-4 text-[#0CA24B] transition group-hover:translate-x-1">&rarr;</span>
-                </a>
-            @endforeach
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            @foreach ($secondaryMetrics as $metric)
-                <a href="{{ $metric['href'] }}" class="group relative overflow-hidden rounded-2xl bg-[#1d3557] p-5 transition hover:-translate-y-0.5 hover:bg-[#254267]">
-                    <div class="flex items-start justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-slate-300">{{ $metric['label'] }}</span>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[#0CA24B]">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $metric['icon'] }}"></path></svg>
-                        </span>
-                    </div>
-                    <p class="mt-5 text-xl font-bold text-white">{{ $metric['value'] }}</p>
-                    <span class="absolute bottom-4 right-4 text-[#0CA24B] transition group-hover:translate-x-1">&rarr;</span>
-                </a>
-            @endforeach
-        </div>
 
         <div class="grid gap-6 xl:grid-cols-2">
             <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
