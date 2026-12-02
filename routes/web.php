@@ -5,8 +5,12 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [PageController::class, 'comingSoon'])->name('home');
+Route::get('/', [PageController::class, 'landing'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/how-it-works', [PageController::class, 'howItWorks'])->name('how.it.works');
+Route::get('/copy-trading', [PageController::class, 'copyTrading'])->name('copy.trading');
+Route::get('/security', [PageController::class, 'security'])->name('security');
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [PageController::class, 'contactSubmit'])->name('contact.submit');
 Route::get('/blogs', [PageController::class, 'blogs'])->name('blogs');

@@ -10,19 +10,27 @@ class PublicPagesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_page_shows_coming_soon_message(): void
+    public function test_home_page_renders_landing_page(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('We will be online soon');
+            ->assertSee('A clearer path from capital to confidence')
+            ->assertSee('Built around the decisions investors actually make')
+            ->assertSee('Market context from TradingView')
+            ->assertSee('Ready to put your capital on a clear path?');
     }
 
     public function test_public_content_pages_render(): void
     {
         foreach ([
-            '/about' => 'About',
-            '/blogs' => 'Blog',
-            '/investment/plan' => 'Investment Plans',
+            '/about' => 'About CapitalPath',
+            '/how-it-works' => 'How CapitalPath works',
+            '/copy-trading' => 'Copy trading with boundaries',
+            '/security' => 'Security and visibility',
+            '/faq' => 'Frequently asked questions',
+            '/blogs' => 'CapitalPath insights',
+            '/investment/plan' => 'Investment plans',
+            '/contact' => 'Contact CapitalPath',
         ] as $uri => $heading) {
             $this->get($uri)
                 ->assertOk()
@@ -30,12 +38,33 @@ class PublicPagesTest extends TestCase
         }
     }
 
-    public function test_investment_plan_page_does_not_render_public_navbars(): void
+    public function test_landing_page_renders_tradingview_widgets(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('embed-widget-advanced-chart.js')
+            ->assertSee('embed-widget-forex-cross-rates.js')
+            ->assertSee('embed-widget-crypto-coins-heatmap.js')
+            ->assertSee('COINBASE:BTCUSD');
+    }
+
+    public function test_public_pages_do_not_use_gradients(): void
+    {
+        foreach (['/', '/about', '/how-it-works', '/copy-trading', '/security', '/faq', '/blogs', '/investment/plan', '/contact'] as $uri) {
+            $this->get($uri)
+                ->assertOk()
+                ->assertDontSee('bg-gradient')
+                ->assertDontSee('linear-gradient');
+        }
+    }
+
+    public function test_investment_plan_page_renders_public_navigation(): void
     {
         $this->get(route('investment.plan'))
             ->assertOk()
             ->assertSee('Choose a plan that fits your goals')
-            ->assertDontSee('All Right Reserved');
+            ->assertSee('All Right Reserved')
+            ->assertSee('How it works');
     }
 
     public function test_investment_plan_page_shows_one_thousand_minimum(): void
@@ -119,6 +148,6 @@ class PublicPagesTest extends TestCase
 
         $this->get('/about')
             ->assertOk()
-            ->assertSee('images/capitalpath-logo.svg');
+            ->assertSee('images/capitalpath-logo-white.svg');
     }
 }

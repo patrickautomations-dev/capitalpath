@@ -13,14 +13,34 @@ use Illuminate\Validation\Rule;
 
 class PageController extends Controller
 {
-    public function comingSoon(): View
+    public function landing(): View
     {
-        return view('pages.coming-soon');
+        return view('pages.home');
     }
 
     public function about(): View
     {
         return view('pages.about');
+    }
+
+    public function howItWorks(): View
+    {
+        return view('pages.how-it-works');
+    }
+
+    public function copyTrading(): View
+    {
+        return view('pages.copy-trading');
+    }
+
+    public function security(): View
+    {
+        return view('pages.security');
+    }
+
+    public function faq(): View
+    {
+        return view('pages.faq');
     }
 
     public function contact(): View
