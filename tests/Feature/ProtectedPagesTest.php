@@ -293,6 +293,20 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('No recorded profit or loss outcomes yet.');
     }
 
+    public function test_dashboard_sidebar_shows_account_balance_and_quick_actions(): void
+    {
+        $user = User::factory()->create(['main_balance' => 2500]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Account balance')
+            ->assertSee('$2,500.00')
+            ->assertSee('href="'.route('deposit').'"', false)
+            ->assertSee('href="'.route('investment.plan').'"', false)
+            ->assertSee('>Invest</a>', false);
+    }
+
     public function test_dashboard_live_market_is_a_marquee(): void
     {
         $user = User::factory()->create();
