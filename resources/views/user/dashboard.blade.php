@@ -92,6 +92,72 @@
         <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
+                    <h2 class="text-lg font-bold text-white">Market overview</h2>
+                    <p class="mt-1 text-xs text-slate-400">Indices, forex and crypto in one view.</p>
+                </div>
+                <span class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">TradingView</span>
+            </div>
+            <div class="tradingview-widget-container mt-4 overflow-hidden rounded-xl">
+                <div class="tradingview-widget-container__widget"></div>
+                <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/?utm_source=profitcorewealth-production-h0xoil.laravel.cloud&utm_medium=widget_new&utm_campaign=market-overview-logo" rel="noopener nofollow" target="_blank"><span>Market overview by TradingView</span></a></div>
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+                {
+                    "colorTheme": "dark",
+                    "dateRange": "12M",
+                    "locale": "en",
+                    "largeChartUrl": "",
+                    "isTransparent": false,
+                    "showSymbolLogo": true,
+                    "showChart": true,
+                    "tabs": [
+                        {
+                            "title": "Indices",
+                            "symbols": [
+                                {"s": "FOREXCOM:SPXUSD", "d": "S&P 500 Index"},
+                                {"s": "FOREXCOM:NSXUSD", "d": "US 100 Cash CFD"},
+                                {"s": "FOREXCOM:DJI", "d": "Dow Jones Industrial Average Index"},
+                                {"s": "INDEX:NKY", "d": "Japan 225"},
+                                {"s": "INDEX:DEU40", "d": "DAX Index"},
+                                {"s": "FOREXCOM:UKXGBP", "d": "UK 100"}
+                            ],
+                            "originalTitle": "Indices"
+                        },
+                        {
+                            "title": "Forex",
+                            "symbols": [
+                                {"s": "FX:EURUSD", "d": "EUR to USD"},
+                                {"s": "FX:GBPUSD", "d": "GBP to USD"},
+                                {"s": "FX:USDJPY", "d": "USD to JPY"},
+                                {"s": "FX:USDCHF", "d": "USD to CHF"},
+                                {"s": "FX:AUDUSD", "d": "AUD to USD"},
+                                {"s": "FX:USDCAD", "d": "USD to CAD"}
+                            ],
+                            "originalTitle": "Forex"
+                        },
+                        {
+                            "title": "Crypto",
+                            "symbols": [
+                                {"s": "COINBASE:BTCUSD", "d": "Bitcoin"},
+                                {"s": "COINBASE:ETHUSD", "d": "Ethereum"},
+                                {"s": "COINBASE:SOLUSD", "d": "Solana"},
+                                {"s": "COINBASE:XRPUSD", "d": "XRP"},
+                                {"s": "COINBASE:ADAUSD", "d": "Cardano"},
+                                {"s": "COINBASE:DOGEUSD", "d": "Dogecoin"}
+                            ],
+                            "originalTitle": "Crypto"
+                        }
+                    ],
+                    "width": "100%",
+                    "height": "600",
+                    "backgroundColor": "#003049"
+                }
+                </script>
+            </div>
+        </section>
+
+        <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
                     <h2 class="text-lg font-bold text-white">Performance</h2>
                     <p class="mt-1 text-xs text-slate-400">Cumulative performance from accepted profit and loss records.</p>
                 </div>

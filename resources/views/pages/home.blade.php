@@ -14,6 +14,11 @@
             ['number' => '03', 'title' => 'Choose a strategy', 'description' => 'Select an investment plan or copy a verified trader with a stop loss threshold you control.'],
             ['number' => '04', 'title' => 'Track every outcome', 'description' => 'Review performance, transaction history and requests from the same workspace you use to invest.'],
         ];
+        $testimonials = [
+            ['initials' => 'AO', 'name' => 'Adaeze O.', 'role' => 'Long-term investor', 'quote' => 'The plan terms and wallet activity are in one place, so I can review a decision without jumping between different screens.'],
+            ['initials' => 'MT', 'name' => 'Marcus T.', 'role' => 'Portfolio manager', 'quote' => 'Copy trading feels clearer when the stop loss boundary is set before anything starts. That visibility matters to me.'],
+            ['initials' => 'LR', 'name' => 'Leila R.', 'role' => 'Private investor', 'quote' => 'Requests, outcomes and history stay visible. I always know what stage each capital action is at.'],
+        ];
         $faqs = [
             ['question' => 'What is CapitalPath?', 'answer' => 'CapitalPath is an investment workspace for planned investment plans, copy trading and clear capital reporting.'],
             ['question' => 'How much do I need to start?', 'answer' => 'The minimum investment is $1,000. You can review each plan before deciding how to fund it.'],
@@ -42,98 +47,181 @@
         </div>
     </section>
 
-    <section class="border-b border-white/10 bg-[#1d3557]">
-        <div class="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-            @foreach ([['Disciplined plans', 'Defined terms before you invest.'], ['One clear wallet', 'Fund, invest and withdraw in one place.'], ['Copy with limits', 'Set a stop loss threshold up front.'], ['Visible history', 'Every accepted outcome stays on record.']] as $item)
-                <div class="rounded-xl border border-white/10 bg-[#003049] p-5">
-                    <div class="h-1 w-10 bg-[#0CA24B]"></div>
-                    <h3 class="mt-4 text-sm font-bold text-white">{{ $item[0] }}</h3>
-                    <p class="mt-2 text-xs leading-6 text-slate-300">{{ $item[1] }}</p>
+    <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+            @foreach ([['Disciplined plans', 'Defined terms before you invest.', 'M5 4h14v16l-3-2-4 2-4-2-3 2zM9 9h6M9 13h4'], ['One clear wallet', 'Fund, invest and withdraw in one place.', 'M4 7h16v13H4zM4 10h16M8 15h4'], ['Copy with limits', 'Set a stop loss threshold up front.', 'M4 7h16M4 17h16M9 4v6M15 14v6'], ['Visible history', 'Every accepted outcome stays on record.', 'M4 19V9m5 10V5m5 14v-7m5 7V7']] as $item)
+                <div class="text-center">
+                    <div class="flex justify-center text-slate-500">
+                        <svg class="h-16 w-16 sm:h-20 sm:w-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="{{ $item[2] }}"></path></svg>
+                    </div>
+                    <h3 class="mt-5 text-base font-bold text-[#003049]">{{ $item[0] }}</h3>
+                    <p class="mt-2 text-sm leading-7 text-slate-600">{{ $item[1] }}</p>
                 </div>
             @endforeach
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div class="max-w-2xl">
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">Why CapitalPath</p>
-            <h2 class="mt-4 text-3xl font-bold text-white">Built around the decisions investors actually make</h2>
-            <p class="mt-4 leading-8 text-slate-300">The platform is designed to make each step understandable: where your money sits, which plan or trader you chose, what has been approved and what has changed.</p>
-        </div>
-        <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            @foreach ($features as $feature)
-                <article class="rounded-2xl border border-white/10 bg-[#1d3557] p-6">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 text-[#0CA24B]">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $feature['icon'] }}"></path></svg>
-                    </span>
-                    <h3 class="mt-5 text-lg font-bold text-white">{{ $feature['title'] }}</h3>
-                    <p class="mt-3 text-sm leading-7 text-slate-300">{{ $feature['description'] }}</p>
-                </article>
-            @endforeach
-        </div>
-    </section>
-
-    <section class="border-y border-white/10 bg-[#003049]">
+    <section class="border-b border-slate-200 bg-white">
         <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="max-w-2xl">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">Your route</p>
-                <h2 class="mt-4 text-3xl font-bold text-white">Four steps, no guesswork</h2>
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Why CapitalPath</p>
+                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Built around the decisions investors actually make</h2>
+                <p class="mt-4 leading-8 text-slate-600">The platform is designed to make each step understandable: where your money sits, which plan or trader you chose, what has been approved and what has changed.</p>
             </div>
-            <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-                @foreach ($steps as $step)
-                    <article class="rounded-2xl border border-white/10 bg-[#1d3557] p-6">
-                        <p class="text-3xl font-bold text-[#0CA24B]">{{ $step['number'] }}</p>
-                        <h3 class="mt-4 text-lg font-bold text-white">{{ $step['title'] }}</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-300">{{ $step['description'] }}</p>
+            <div class="mt-12 grid gap-10 md:grid-cols-2 xl:grid-cols-3">
+                @foreach ($features as $feature)
+                    <article class="px-2 text-center">
+                        <div class="flex justify-center text-slate-500">
+                            <svg class="h-16 w-16 sm:h-20 sm:w-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="{{ $feature['icon'] }}"></path></svg>
+                        </div>
+                        <h3 class="mt-5 text-lg font-bold text-[#003049]">{{ $feature['title'] }}</h3>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $feature['description'] }}</p>
                     </article>
                 @endforeach
             </div>
-            <div class="mt-8">
+        </div>
+    </section>
+
+    <section class="relative isolate overflow-hidden border-y border-white/10 bg-[#003049]">
+        <img src="{{ asset('images/steps-background.jpg') }}" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" aria-hidden="true">
+        <div class="absolute inset-0 -z-10 bg-[#003049]/90"></div>
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="mx-auto max-w-2xl text-center">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#4ade80]">Your route</p>
+                <h2 class="mt-4 text-3xl font-bold text-white">Four steps, no guesswork</h2>
+            </div>
+            <div class="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-white/20">
+                @foreach ($steps as $step)
+                    <article class="px-2 text-center sm:px-6">
+                        <p class="text-3xl font-bold text-[#4ade80]">{{ $step['number'] }}</p>
+                        <h3 class="mt-4 text-lg font-bold text-white">{{ $step['title'] }}</h3>
+                        <p class="mt-3 text-sm leading-7 text-slate-300">{{ $step['description'] }}</p>
+                        @if (! $loop->last)
+                            <div class="mt-6 flex justify-center xl:hidden" aria-hidden="true">
+                                <svg class="h-5 w-5 text-[#4ade80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+                            </div>
+                        @endif
+                    </article>
+                @endforeach
+            </div>
+            <div class="mt-10 text-center">
                 <a href="{{ route('investment.plan') }}" class="inline-flex rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Review investment plans</a>
             </div>
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div class="grid items-center gap-10 lg:grid-cols-2">
-            <div class="rounded-2xl border border-white/10 bg-[#003049] p-6 sm:p-8">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">Copy trading</p>
-                <h2 class="mt-4 text-3xl font-bold text-white">Follow skill with boundaries</h2>
-                <p class="mt-4 leading-8 text-slate-300">Browse traders, review their profile and choose who to copy. The optional $3,000 Elite add-on unlocks premium signals, while a $1,000 or more stop loss threshold defines the maximum copied-capital loss you are comfortable with.</p>
-                <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-xl bg-[#1d3557] p-5">
-                        <p class="text-2xl font-bold text-white">$3,000</p>
-                        <p class="mt-1 text-xs text-slate-300">Elite add-on</p>
+    <section class="border-y border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Copy trading</p>
+                    <h2 class="mt-4 max-w-xl text-3xl font-bold text-[#003049] sm:text-4xl">Copy a strategy. Keep the final say.</h2>
+                    <p class="mt-5 max-w-xl leading-8 text-slate-600">Review verified trader profiles, set your own stop loss boundary and keep every copied position visible in one CapitalPath workspace.</p>
+                    <div class="mt-8 space-y-5">
+                        <div class="flex gap-4">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#003049] text-xs font-bold text-white">01</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-[#003049]">Review the trader profile</h3>
+                                <p class="mt-1 text-sm leading-7 text-slate-600">See strategy focus, review status and the controls available before you commit.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#003049] text-xs font-bold text-white">02</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-[#003049]">Define your risk boundary</h3>
+                                <p class="mt-1 text-sm leading-7 text-slate-600">Set a $1,000 or higher stop loss threshold that matches your own capital plan.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#003049] text-xs font-bold text-white">03</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-[#003049]">Track every copied position</h3>
+                                <p class="mt-1 text-sm leading-7 text-slate-600">Keep outcomes, requests and performance records visible in your dashboard.</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="rounded-xl bg-[#1d3557] p-5">
-                        <p class="text-2xl font-bold text-white">$1,000+</p>
-                        <p class="mt-1 text-xs text-slate-300">Stop loss threshold</p>
+                    <a href="{{ route('copy.trading') }}" class="mt-8 inline-flex rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Explore copy trading</a>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -top-3 left-6 z-10 rounded-full bg-[#0CA24B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white">Risk-first copying</div>
+                    <div class="rounded-3xl bg-[#003049] p-6 shadow-2xl sm:p-8">
+                        <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-6">
+                            <div class="flex items-center gap-4">
+                                <img src="{{ asset('images/traders/bitbull.jpeg') }}" alt="CapitalPath trader" class="h-14 w-14 rounded-full border border-white/20 object-cover">
+                                <div>
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#4ade80]">Verified trader</p>
+                                    <h3 class="mt-1 text-lg font-bold text-white">BitBull Strategy</h3>
+                                    <p class="text-xs text-slate-300">Crypto and forex focus</p>
+                                </div>
+                            </div>
+                            <span class="rounded-full border border-[#0CA24B]/40 bg-[#0CA24B]/15 px-3 py-1 text-[10px] font-bold text-[#4ade80]">ACTIVE</span>
+                        </div>
+
+                        <div class="mt-6 grid grid-cols-2 gap-3">
+                            <div class="rounded-xl bg-[#1d3557] p-4">
+                                <p class="text-[10px] uppercase tracking-wider text-slate-400">Elite add-on</p>
+                                <p class="mt-2 text-2xl font-bold text-white">$3,000</p>
+                                <p class="mt-1 text-xs text-slate-400">Premium signals</p>
+                            </div>
+                            <div class="rounded-xl bg-[#1d3557] p-4">
+                                <p class="text-[10px] uppercase tracking-wider text-slate-400">Stop loss</p>
+                                <p class="mt-2 text-2xl font-bold text-white">$1,000+</p>
+                                <p class="mt-1 text-xs text-slate-400">Your boundary</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 rounded-2xl border border-white/10 bg-[#1d3557] p-5">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Your copy controls</p>
+                                <span class="text-[10px] font-bold text-[#4ade80]">VISIBLE</span>
+                            </div>
+                            <dl class="mt-4 space-y-3 text-sm">
+                                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                    <dt class="text-slate-300">Trader selection</dt>
+                                    <dd class="font-bold text-white">Verified profiles</dd>
+                                </div>
+                                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                    <dt class="text-slate-300">Risk boundary</dt>
+                                    <dd class="font-bold text-white">$1,000+ stop loss</dd>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <dt class="text-slate-300">Elite access</dt>
+                                    <dd class="font-bold text-white">$3,000 add-on</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <a href="{{ route('copy.trading') }}" class="mt-6 flex w-full items-center justify-center rounded-lg border border-white/20 px-5 py-3 text-sm font-bold text-white transition hover:border-white/50">Review copy strategies</a>
+                        <p class="mt-4 text-[11px] leading-5 text-slate-400">Copy trading involves risk. A stop loss threshold helps define your boundary, but it does not remove market risk.</p>
                     </div>
                 </div>
-                <a href="{{ route('copy.trading') }}" class="mt-7 inline-flex rounded-lg border border-white/20 px-5 py-3 text-sm font-bold text-white transition hover:border-white/50">Explore copy trading</a>
             </div>
-            <div class="rounded-2xl border border-white/10 bg-[#1d3557] p-6 sm:p-8">
-                <div class="flex items-center gap-4 border-b border-white/10 pb-6">
-                    <img src="{{ asset('images/traders/bitbull.jpeg') }}" alt="CapitalPath trader" class="h-14 w-14 rounded-full border border-white/20 object-cover">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Verified trader profiles</h3>
-                        <p class="text-xs text-slate-300">Review before you copy</p>
-                    </div>
+        </div>
+    </section>
+
+    <section class="border-y border-white/10 bg-[#2a3042]">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="max-w-2xl">
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#4ade80]">Investor stories</p>
+                    <h2 class="mt-4 text-3xl font-bold text-white">Clearer decisions, in their own words.</h2>
                 </div>
-                <dl class="mt-6 space-y-4">
-                    <div class="flex items-center justify-between rounded-lg bg-[#003049] px-4 py-3">
-                        <dt class="text-sm text-slate-300">Strategy focus</dt>
-                        <dd class="text-sm font-bold text-white">Crypto and forex</dd>
-                    </div>
-                    <div class="flex items-center justify-between rounded-lg bg-[#003049] px-4 py-3">
-                        <dt class="text-sm text-slate-300">Review status</dt>
-                        <dd class="text-sm font-bold text-[#4ade80]">Visible in dashboard</dd>
-                    </div>
-                    <div class="flex items-center justify-between rounded-lg bg-[#003049] px-4 py-3">
-                        <dt class="text-sm text-slate-300">Risk control</dt>
-                        <dd class="text-sm font-bold text-white">Your stop loss</dd>
-                    </div>
-                </dl>
+                <p class="max-w-sm text-sm leading-7 text-slate-300">A snapshot of how investors use CapitalPath to review plans, copy strategies and keep capital activity visible.</p>
+            </div>
+            <div class="mt-10 grid gap-5 lg:grid-cols-3">
+                @foreach ($testimonials as $testimonial)
+                    <figure class="flex h-full flex-col rounded-2xl border border-white/10 bg-[#1d3557] p-6">
+                        <div class="flex items-center gap-4">
+                            <div data-testimonial-avatar class="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-[#003049] text-sm font-bold text-white">{{ $testimonial['initials'] }}</div>
+                            <div>
+                                <figcaption class="text-sm font-bold text-white">{{ $testimonial['name'] }}</figcaption>
+                                <p class="mt-1 text-xs text-slate-400">{{ $testimonial['role'] }}</p>
+                            </div>
+                        </div>
+                        <blockquote class="mt-5 flex-1 text-sm leading-7 text-slate-300">“{{ $testimonial['quote'] }}”</blockquote>
+                    </figure>
+                @endforeach
             </div>
         </div>
     </section>
@@ -223,21 +311,23 @@
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-2">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">Common questions</p>
-                <h2 class="mt-4 text-3xl font-bold text-white">Answers before you begin</h2>
-                <p class="mt-4 leading-8 text-slate-300">These are the basics most investors ask about. The full FAQ covers requests, copy trading and reporting in more detail.</p>
-                <a href="{{ route('faq') }}" class="mt-6 inline-flex rounded-lg border border-white/20 px-5 py-3 text-sm font-bold text-white transition hover:border-white/50">Read all FAQs</a>
-            </div>
-            <div class="space-y-4">
-                @foreach ($faqs as $faq)
-                    <details class="rounded-xl border border-white/10 bg-[#1d3557] px-5 py-4">
-                        <summary class="cursor-pointer text-sm font-bold text-white">{{ $faq['question'] }}</summary>
-                        <p class="mt-3 text-sm leading-7 text-slate-300">{{ $faq['answer'] }}</p>
-                    </details>
-                @endforeach
+    <section class="border-y border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="grid gap-10 lg:grid-cols-2">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Common questions</p>
+                    <h2 class="mt-4 text-3xl font-bold text-[#003049]">Answers before you begin</h2>
+                    <p class="mt-4 leading-8 text-slate-600">These are the basics most investors ask about. The full FAQ covers requests, copy trading and reporting in more detail.</p>
+                    <a href="{{ route('faq') }}" class="mt-6 inline-flex rounded-lg border border-slate-300 px-5 py-3 text-sm font-bold text-[#003049] transition hover:border-[#003049]">Read all FAQs</a>
+                </div>
+                <div class="space-y-4">
+                    @foreach ($faqs as $faq)
+                        <details class="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4">
+                            <summary class="cursor-pointer text-sm font-bold text-[#003049]">{{ $faq['question'] }}</summary>
+                            <p class="mt-3 text-sm leading-7 text-slate-600">{{ $faq['answer'] }}</p>
+                        </details>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>

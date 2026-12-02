@@ -10,38 +10,38 @@
         ];
     @endphp
 
-    <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h2 class="text-2xl font-bold text-white">Notes from the CapitalPath team</h2>
-                <p class="mt-2 text-sm text-slate-300">Market notes, platform updates and investor education.</p>
+    <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Insights</p>
+                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Notes from the CapitalPath team</h2>
+                <p class="mt-4 leading-8 text-slate-600">Market notes, platform updates and investor education.</p>
+                <p class="mt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">{{ count($articles) }} articles published</p>
             </div>
-            <span class="rounded-full border border-white/15 bg-[#1d3557] px-4 py-2 text-xs text-slate-200">{{ count($articles) }} articles published</span>
-        </div>
 
-        <div class="mt-10 grid gap-6 md:grid-cols-2">
-            @foreach ($articles as $article)
-                <article class="rounded-2xl border border-white/10 bg-[#1d3557] p-6 sm:p-8">
-                    <div class="flex items-center justify-between gap-4">
-                        <span class="rounded-full bg-[#0CA24B]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#4ade80]">{{ $article['category'] }}</span>
-                        <span class="text-xs text-slate-400">{{ $article['read'] }}</span>
-                    </div>
-                    <h3 class="mt-5 text-xl font-bold text-white">{{ $article['title'] }}</h3>
-                    <p class="mt-3 text-sm leading-7 text-slate-300">{{ $article['description'] }}</p>
-                    <div class="mt-6 h-1 w-12 bg-[#0CA24B]"></div>
-                </article>
-            @endforeach
+            <div class="mt-12 grid gap-6 md:grid-cols-2">
+                @foreach ($articles as $article)
+                    <article class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+                        <div class="flex items-center justify-between gap-4">
+                            <span class="rounded-full bg-[#0CA24B]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#087F3C]">{{ $article['category'] }}</span>
+                            <span class="text-xs text-slate-500">{{ $article['read'] }}</span>
+                        </div>
+                        <h3 class="mt-5 text-xl font-bold text-[#003049]">{{ $article['title'] }}</h3>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $article['description'] }}</p>
+                        <div class="mt-6 h-1 w-12 bg-[#0CA24B]"></div>
+                    </article>
+                @endforeach
+            </div>
         </div>
     </section>
 
-    <section class="border-y border-white/10 bg-[#003049]">
-        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:px-8">
+    <section class="border-t border-white/10 bg-[#003049]">
+        <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center lg:px-8">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">Stay close to the market</p>
-                <h2 class="mt-4 text-3xl font-bold text-white">Live context on the landing page</h2>
-                <p class="mt-4 leading-8 text-slate-300">The CapitalPath home page includes TradingView charts and market tables so you can place investment decisions alongside current market context.</p>
+                <h2 class="text-2xl font-bold text-white">Stay close to the market</h2>
+                <p class="mt-2 text-sm text-slate-300">The CapitalPath home page includes TradingView charts and market tables so you can place investment decisions alongside current market context.</p>
             </div>
-            <a href="{{ route('home') }}" class="inline-flex w-fit rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white">Open the landing page</a>
+            <a href="{{ route('home') }}" class="rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Open the landing page</a>
         </div>
     </section>
 </x-layouts.public>

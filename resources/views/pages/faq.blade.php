@@ -26,27 +26,29 @@
         ];
     @endphp
 
-    <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div class="max-w-2xl">
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">Answers in detail</p>
-            <h2 class="mt-4 text-3xl font-bold text-white">Everything investors ask us</h2>
-            <p class="mt-4 leading-8 text-slate-300">Find the answer by topic. If you cannot see what you need, the contact page connects you to the support team.</p>
-        </div>
+    <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Answers in detail</p>
+                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Everything investors ask us</h2>
+                <p class="mt-4 leading-8 text-slate-600">Find the answer by topic. If you cannot see what you need, the contact page connects you to the support team.</p>
+            </div>
 
-        <div class="mt-10 grid gap-6 lg:grid-cols-2">
-            @foreach ($groups as $group)
-                <section class="rounded-2xl border border-white/10 bg-[#1d3557] p-6 sm:p-8">
-                    <h3 class="text-lg font-bold text-white">{{ $group['title'] }}</h3>
-                    <div class="mt-5 space-y-3">
-                        @foreach ($group['items'] as $item)
-                            <details class="rounded-xl border border-white/10 bg-[#003049] px-4 py-4">
-                                <summary class="cursor-pointer text-sm font-bold text-white">{{ $item[0] }}</summary>
-                                <p class="mt-3 text-sm leading-7 text-slate-300">{{ $item[1] }}</p>
-                            </details>
-                        @endforeach
-                    </div>
-                </section>
-            @endforeach
+            <div class="mt-12 grid gap-10 lg:grid-cols-2">
+                @foreach ($groups as $group)
+                    <section class="px-2">
+                        <h3 class="text-lg font-bold text-[#003049]">{{ $group['title'] }}</h3>
+                        <div class="mt-5 space-y-3">
+                            @foreach ($group['items'] as $item)
+                                <details class="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4">
+                                    <summary class="cursor-pointer text-sm font-bold text-[#003049]">{{ $item[0] }}</summary>
+                                    <p class="mt-3 text-sm leading-7 text-slate-600">{{ $item[1] }}</p>
+                                </details>
+                            @endforeach
+                        </div>
+                    </section>
+                @endforeach
+            </div>
         </div>
     </section>
 
@@ -56,7 +58,7 @@
                 <h2 class="text-2xl font-bold text-white">Still have a question?</h2>
                 <p class="mt-2 text-sm text-slate-300">Send a message and we will help you find the right next step.</p>
             </div>
-            <a href="{{ route('contact') }}" class="rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white">Contact us</a>
+            <a href="{{ route('contact') }}" class="rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Contact us</a>
         </div>
     </section>
 </x-layouts.public>

@@ -18,62 +18,77 @@
         ];
     @endphp
 
-    <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div class="max-w-3xl">
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">How we think about safety</p>
-            <h2 class="mt-4 text-3xl font-bold text-white">Visibility is part of protection</h2>
-            <p class="mt-5 leading-8 text-slate-300">CapitalPath is built so that important actions are reviewed, recorded and easy to trace. The goal is not to hide complexity behind a button, but to show what happened to your capital at every step.</p>
-        </div>
-        <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            @foreach ($pillars as $pillar)
-                <article class="rounded-2xl border border-white/10 bg-[#1d3557] p-6">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 text-[#0CA24B]">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $pillar['icon'] }}"></path></svg>
-                    </span>
-                    <h3 class="mt-5 text-lg font-bold text-white">{{ $pillar['title'] }}</h3>
-                    <p class="mt-3 text-sm leading-7 text-slate-300">{{ $pillar['description'] }}</p>
-                </article>
-            @endforeach
-        </div>
-    </section>
-
-    <section class="border-y border-white/10 bg-[#003049]">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 lg:grid-cols-2 lg:px-8">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#0CA24B]">Review flow</p>
-                <h2 class="mt-4 text-3xl font-bold text-white">Every request leaves a trail</h2>
-                <p class="mt-5 leading-8 text-slate-300">From deposit to withdrawal, the platform keeps the request status and resulting balance change connected. That makes it simpler to reconcile what you submitted with what appears in your wallet.</p>
+    <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">How we think about safety</p>
+                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Visibility is part of protection</h2>
+                <p class="mt-4 leading-8 text-slate-600">CapitalPath is built so that important actions are reviewed, recorded and easy to trace. The goal is not to hide complexity behind a button, but to show what happened to your capital at every step.</p>
             </div>
-            <div class="space-y-3">
-                @foreach ($workflow as $item)
-                    <div class="rounded-xl border border-white/10 bg-[#1d3557] p-5">
-                        <h3 class="text-sm font-bold text-white">{{ $item[0] }}</h3>
-                        <p class="mt-2 text-sm leading-7 text-slate-300">{{ $item[1] }}</p>
-                    </div>
+            <div class="mt-12 grid gap-10 md:grid-cols-2 xl:grid-cols-3">
+                @foreach ($pillars as $pillar)
+                    <article class="px-2 text-center">
+                        <div class="flex justify-center text-slate-500">
+                            <svg class="h-16 w-16 sm:h-20 sm:w-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="{{ $pillar['icon'] }}"></path></svg>
+                        </div>
+                        <h3 class="mt-5 text-lg font-bold text-[#003049]">{{ $pillar['title'] }}</h3>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $pillar['description'] }}</p>
+                    </article>
                 @endforeach
             </div>
         </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-[1fr_0.8fr]">
-            <div>
-                <h2 class="text-2xl font-bold text-white">Practice good account hygiene</h2>
-                <ul class="mt-6 space-y-4">
-                    @foreach (['Use a unique password for your CapitalPath account.', 'Keep your email address current so request updates reach you.', 'Review your history after every accepted profit, loss, credit or deduction.', 'Set a stop loss threshold that reflects your own risk plan before copying.', 'Contact support if a request or balance looks unfamiliar.'] as $item)
-                        <li class="flex items-start gap-3 rounded-xl border border-white/10 bg-[#1d3557] p-4">
-                            <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#0CA24B]"></span>
-                            <span class="text-sm leading-7 text-slate-300">{{ $item }}</span>
-                        </li>
-                    @endforeach
-                </ul>
+    <section class="relative isolate overflow-hidden border-y border-white/10 bg-[#003049]">
+        <img src="{{ asset('images/steps-background.jpg') }}" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" aria-hidden="true">
+        <div class="absolute inset-0 -z-10 bg-[#003049]/90"></div>
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#4ade80]">Review flow</p>
+                <h2 class="mt-4 text-3xl font-bold text-white">Every request leaves a trail</h2>
+                <p class="mt-4 leading-8 text-slate-300">From deposit to withdrawal, the platform keeps the request status and resulting balance change connected. That makes it simpler to reconcile what you submitted with what appears in your wallet.</p>
             </div>
-            <div class="rounded-2xl border border-white/10 bg-[#003049] p-6">
-                <h3 class="text-lg font-bold text-white">Need to check something?</h3>
-                <p class="mt-3 text-sm leading-7 text-slate-300">Open a support ticket or send a message with the request type and date. The team can help you trace the status and the balance effect.</p>
-                <div class="mt-6 flex flex-wrap gap-3">
-                    <a href="{{ route('contact') }}" class="rounded-lg bg-[#0CA24B] px-5 py-3 text-sm font-bold text-white">Contact support</a>
-                    <a href="{{ route('faq') }}" class="rounded-lg border border-white/20 px-5 py-3 text-sm font-bold text-white">Read FAQ</a>
+            <div class="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-white/20">
+                @foreach ($workflow as $item)
+                    <article class="px-2 text-center sm:px-6">
+                        <p class="text-3xl font-bold text-[#4ade80]">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
+                        <h3 class="mt-4 text-lg font-bold text-white">{{ $item[0] }}</h3>
+                        <p class="mt-3 text-sm leading-7 text-slate-300">{{ $item[1] }}</p>
+                        @if (! $loop->last)
+                            <div class="mt-6 flex justify-center xl:hidden" aria-hidden="true">
+                                <svg class="h-5 w-5 text-[#4ade80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+                            </div>
+                        @endif
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="grid items-start gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Account hygiene</p>
+                    <h2 class="mt-4 text-3xl font-bold text-[#003049]">Practice good account habits</h2>
+                    <ul class="mt-8 space-y-5">
+                        @foreach (['Use a unique password for your CapitalPath account.', 'Keep your email address current so request updates reach you.', 'Review your history after every accepted profit, loss, credit or deduction.', 'Set a stop loss threshold that reflects your own risk plan before copying.', 'Contact support if a request or balance looks unfamiliar.'] as $item)
+                            <li class="flex items-start gap-3">
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0CA24B]/10 text-[#087F3C]">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                                </span>
+                                <span class="text-sm leading-7 text-slate-600">{{ $item }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div class="rounded-3xl bg-[#003049] p-6 sm:p-8">
+                    <h3 class="text-lg font-bold text-white">Need to check something?</h3>
+                    <p class="mt-3 text-sm leading-7 text-slate-300">Open a support ticket or send a message with the request type and date. The team can help you trace the status and the balance effect.</p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="{{ route('contact') }}" class="rounded-lg bg-[#0CA24B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Contact support</a>
+                        <a href="{{ route('faq') }}" class="rounded-lg border border-white/20 px-5 py-3 text-sm font-bold text-white transition hover:border-white/50">Read FAQ</a>
+                    </div>
                 </div>
             </div>
         </div>

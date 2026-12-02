@@ -305,6 +305,19 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('market-slide', false);
     }
 
+    public function test_dashboard_renders_tradingview_market_overview(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Market overview')
+            ->assertSee('embed-widget-market-overview.js')
+            ->assertSee('market-overview-logo')
+            ->assertSee('FOREXCOM:SPXUSD');
+    }
+
     public function test_dashboard_performance_chart_uses_recorded_profit_and_loss_outcomes(): void
     {
         $user = User::factory()->create();
