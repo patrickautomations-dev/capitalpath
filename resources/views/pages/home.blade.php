@@ -14,12 +14,6 @@
             ['number' => '03', 'title' => 'Choose a strategy', 'description' => 'Select an investment plan or copy a verified trader with a stop loss threshold you control.'],
             ['number' => '04', 'title' => 'Track every outcome', 'description' => 'Review performance, transaction history and requests from the same workspace you use to invest.'],
         ];
-        $markets = [
-            ['BTC/USD', '92,840.25', '+1.24%', true],
-            ['EUR/USD', '1.1624', '-0.06%', false],
-            ['S&P 500', '6,812.44', '+0.42%', true],
-            ['ETH/USD', '3,318.70', '+0.83%', true],
-        ];
         $faqs = [
             ['question' => 'What is CapitalPath?', 'answer' => 'CapitalPath is an investment workspace for planned investment plans, copy trading and clear capital reporting.'],
             ['question' => 'How much do I need to start?', 'answer' => 'The minimum investment is $1,000. You can review each plan before deciding how to fund it.'],
@@ -28,69 +22,21 @@
         ];
     @endphp
 
-    <section class="border-b border-white/10 bg-[#003049]">
-        <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
-            <div>
+    <section class="relative isolate flex min-h-[50svh] items-center overflow-hidden border-b border-white/10 bg-[#003049] lg:min-h-screen 2xl:min-h-[50vh]">
+        <video class="absolute inset-0 -z-20 h-full w-full object-cover" autoplay muted loop playsinline preload="metadata" poster="{{ asset('images/crypto-hero-poster.jpg') }}" aria-hidden="true">
+            <source src="{{ asset('videos/crypto-hero.mp4') }}" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 -z-10 bg-[#003049]/85"></div>
+        <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:py-16 lg:px-8 lg:py-24">
+            <div class="max-w-3xl">
                 <span class="inline-flex rounded-full border border-[#0CA24B]/40 bg-[#0CA24B]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#4ade80]">Capital growth workspace</span>
-                <h1 class="mt-6 max-w-2xl text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">A clearer path from capital to confidence.</h1>
-                <p class="mt-6 max-w-xl text-base leading-8 text-slate-300">
+                <h1 class="mt-6 max-w-3xl text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">A clearer path from capital to confidence.</h1>
+                <p class="mt-6 max-w-2xl text-base leading-8 text-slate-300">
                     CapitalPath brings investment plans, copy trading, live market context and transparent reporting into one focused workspace. Every action is easy to review, fund and follow.
                 </p>
                 <div class="mt-9 flex flex-wrap gap-4">
                     <a href="{{ route('register') }}" class="rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Start investing</a>
                     <a href="{{ route('how.it.works') }}" class="rounded-lg border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:border-white/50">See how it works</a>
-                </div>
-                <dl class="mt-12 grid max-w-xl gap-4 sm:grid-cols-3">
-                    <div class="rounded-xl border border-white/10 bg-[#1d3557] p-4">
-                        <dt class="text-xs uppercase tracking-wider text-slate-400">Minimum</dt>
-                        <dd class="mt-2 text-xl font-bold text-white">$1,000</dd>
-                    </div>
-                    <div class="rounded-xl border border-white/10 bg-[#1d3557] p-4">
-                        <dt class="text-xs uppercase tracking-wider text-slate-400">Wallet</dt>
-                        <dd class="mt-2 text-xl font-bold text-white">One balance</dd>
-                    </div>
-                    <div class="rounded-xl border border-white/10 bg-[#1d3557] p-4">
-                        <dt class="text-xs uppercase tracking-wider text-slate-400">Support</dt>
-                        <dd class="mt-2 text-xl font-bold text-white">24/7</dd>
-                    </div>
-                </dl>
-            </div>
-
-            <div class="rounded-2xl border border-white/10 bg-[#1d3557] p-5 shadow-2xl">
-                <div class="flex items-center justify-between border-b border-white/10 pb-4">
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">CapitalPath overview</p>
-                        <h2 class="mt-1 text-lg font-bold text-white">Today in your workspace</h2>
-                    </div>
-                    <span class="rounded-full bg-[#0CA24B]/20 px-3 py-1 text-[10px] font-bold text-[#4ade80]">LIVE VIEW</span>
-                </div>
-                <div class="mt-4 space-y-3">
-                    @foreach ($markets as $market)
-                        <div class="flex items-center justify-between rounded-xl bg-[#003049] px-4 py-3">
-                            <span class="text-sm font-semibold text-white">{{ $market[0] }}</span>
-                            <div class="text-right">
-                                <p class="text-sm text-slate-200">{{ $market[1] }}</p>
-                                <p class="text-xs font-bold {{ $market[3] ? 'text-[#4ade80]' : 'text-red-400' }}">{{ $market[2] }}</p>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <div class="mt-5 rounded-xl border border-white/10 bg-[#003049] p-5">
-                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Workspace snapshot</p>
-                    <div class="mt-4 grid grid-cols-3 gap-3 text-center">
-                        <div>
-                            <p class="text-lg font-bold text-white">4</p>
-                            <p class="text-[11px] text-slate-400">Plan types</p>
-                        </div>
-                        <div>
-                            <p class="text-lg font-bold text-white">10</p>
-                            <p class="text-[11px] text-slate-400">Traders</p>
-                        </div>
-                        <div>
-                            <p class="text-lg font-bold text-white">1</p>
-                            <p class="text-[11px] text-slate-400">Wallet</p>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

@@ -17,7 +17,18 @@ class PublicPagesTest extends TestCase
             ->assertSee('A clearer path from capital to confidence')
             ->assertSee('Built around the decisions investors actually make')
             ->assertSee('Market context from TradingView')
-            ->assertSee('Ready to put your capital on a clear path?');
+            ->assertSee('Ready to put your capital on a clear path?')
+            ->assertSee('videos/crypto-hero.mp4')
+            ->assertSee('data-mobile-menu-toggle', false)
+            ->assertSee('id="public-mobile-menu"', false)
+            ->assertSee('translate-x-full', false)
+            ->assertSee('min-h-[50svh]', false)
+            ->assertSee('lg:min-h-screen', false)
+            ->assertSee('2xl:min-h-[50vh]', false)
+            ->assertDontSee('CapitalPath overview')
+            ->assertDontSee('Today in your workspace')
+            ->assertDontSee('Workspace snapshot')
+            ->assertDontSee('One balance');
     }
 
     public function test_public_content_pages_render(): void

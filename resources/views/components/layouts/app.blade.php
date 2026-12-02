@@ -46,6 +46,37 @@
     {{ $slot }}
 
     <script>
+        const setMobileMenu = (isOpen) => {
+            const menu = document.getElementById('public-mobile-menu');
+
+            if (!menu) {
+                return;
+            }
+
+            menu.classList.toggle('translate-x-full', !isOpen);
+            menu.classList.toggle('translate-x-0', isOpen);
+            menu.setAttribute('aria-hidden', String(!isOpen));
+            menu.inert = !isOpen;
+
+            const backdrop = document.querySelector('[data-mobile-menu-backdrop]');
+
+            if (backdrop) {
+                backdrop.classList.toggle('hidden', !isOpen);
+            }
+
+            document.querySelectorAll('[data-mobile-menu-toggle]').forEach((button) => {
+                button.setAttribute('aria-expanded', String(isOpen));
+            });
+
+            document.body.classList.toggle('overflow-hidden', isOpen);
+        };
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                setMobileMenu(false);
+            }
+        });
+
         document.addEventListener('click', function (event) {
             const toggle = event.target.closest('[data-password-toggle]');
 
@@ -65,6 +96,18 @@
                 if (menu) {
                     menu.classList.toggle('hidden');
                 }
+            }
+
+            if (event.target.closest('[data-mobile-menu-toggle]')) {
+                setMobileMenu(true);
+            }
+
+            if (event.target.closest('[data-mobile-menu-close]') || event.target.closest('[data-mobile-menu-backdrop]')) {
+                setMobileMenu(false);
+            }
+
+            if (event.target.closest('#public-mobile-menu a')) {
+                setMobileMenu(false);
             }
 
             const languageButton = event.target.closest('[data-language-toggle]');
