@@ -21,8 +21,22 @@ class AdminPagesTest extends TestCase
             ->assertSee('Sign in to Admin');
     }
 
-    public function test_admin_login_rejects_regular_user(): void
+    public function test_first_user_to_log_in_becomes_admin_when_no_admin_exists(): void
     {
+        $user = User::factory()->create();
+
+        $this->post('/admin/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue($user->fresh()->is_admin);
+    }
+
+    public function test_admin_login_rejects_regular_user_when_admin_exists(): void
+    {
+        User::factory()->admin()->create();
         $user = User::factory()->create();
 
         $this->post('/admin/login', [
@@ -32,6 +46,7 @@ class AdminPagesTest extends TestCase
             ->assertSessionHasErrors('email');
 
         $this->assertGuest();
+        $this->assertFalse($user->fresh()->is_admin);
     }
 
     public function test_admin_can_log_in_and_open_all_admin_pages(): void

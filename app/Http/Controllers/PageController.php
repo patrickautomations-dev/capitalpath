@@ -55,7 +55,7 @@ class PageController extends Controller
 
     public function investmentPlan(): View
     {
-        return view('pages.investment-plan', [
+        return view(Auth::check() ? 'user.investment-plan' : 'pages.investment-plan', [
             'plans' => $this->investmentPlans(),
         ]);
     }

@@ -39,10 +39,18 @@ class AdminController extends Controller
             ])->onlyInput('email');
         }
 
-        if (Auth::attempt($credentials, $request->boolean('remember')) && Auth::user()->is_admin) {
-            $request->session()->regenerate();
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $user = Auth::user();
 
-            return redirect()->intended(route('admin.dashboard'));
+            if (! $user->is_admin && ! User::query()->where('is_admin', true)->exists()) {
+                $user->forceFill(['is_admin' => true])->save();
+            }
+
+            if ($user->is_admin) {
+                $request->session()->regenerate();
+
+                return redirect()->intended(route('admin.dashboard'));
+            }
         }
 
         Auth::logout();

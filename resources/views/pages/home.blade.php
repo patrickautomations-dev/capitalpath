@@ -15,9 +15,11 @@
             ['number' => '04', 'title' => 'Track every outcome', 'description' => 'Review performance, transaction history and requests from the same workspace you use to invest.'],
         ];
         $testimonials = [
-            ['initials' => 'AO', 'name' => 'Adaeze O.', 'role' => 'Long-term investor', 'quote' => 'The plan terms and wallet activity are in one place, so I can review a decision without jumping between different screens.'],
-            ['initials' => 'MT', 'name' => 'Marcus T.', 'role' => 'Portfolio manager', 'quote' => 'Copy trading feels clearer when the stop loss boundary is set before anything starts. That visibility matters to me.'],
-            ['initials' => 'LR', 'name' => 'Leila R.', 'role' => 'Private investor', 'quote' => 'Requests, outcomes and history stay visible. I always know what stage each capital action is at.'],
+            ['image' => 'claudia.jpg', 'name' => 'Claudia Bennett', 'role' => 'Private investor', 'quote' => 'The plan terms and wallet activity are in one place, so I can review a decision without jumping between different screens.'],
+            ['image' => 'crian.jpg', 'name' => 'Crian Whitfield', 'role' => 'Portfolio manager', 'quote' => 'Copy trading feels clearer when the stop loss boundary is set before anything starts. That visibility matters to me.'],
+            ['image' => 'jenny.jpg', 'name' => 'Jenny Alvarez', 'role' => 'Long-term investor', 'quote' => 'Requests, outcomes and history stay visible. I always know what stage each capital action is at.'],
+            ['image' => 'malcome.jpg', 'name' => 'Malcome Reid', 'role' => 'Business owner', 'quote' => 'Funding my account and tracking every accepted outcome in one ledger gives me a much cleaner view of my capital.'],
+            ['image' => 'mike.jpg', 'name' => 'Mike Harrison', 'role' => 'Copy trader', 'quote' => 'I can review a strategy, set my limits and follow the results without losing sight of my available balance.'],
         ];
         $faqs = [
             ['question' => 'What is CapitalPath?', 'answer' => 'CapitalPath is an investment workspace for planned investment plans, copy trading and clear capital reporting.'],
@@ -209,15 +211,18 @@
                 </div>
                 <p class="max-w-sm text-sm leading-7 text-slate-300">A snapshot of how investors use CapitalPath to review plans, copy strategies and keep capital activity visible.</p>
             </div>
-            <div class="mt-10 grid gap-5 lg:grid-cols-3">
+            <div class="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($testimonials as $testimonial)
                     <figure class="flex h-full flex-col rounded-2xl border border-white/10 bg-[#1d3557] p-6">
                         <div class="flex items-center gap-4">
-                            <div data-testimonial-avatar class="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-[#003049] text-sm font-bold text-white">{{ $testimonial['initials'] }}</div>
+                            <div data-testimonial-avatar class="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#0CA24B]/40 bg-[#003049]">
+                                <img src="{{ asset('images/testimonials/'.$testimonial['image']) }}" alt="{{ $testimonial['name'] }}" class="h-full w-full object-cover object-center" loading="lazy">
+                            </div>
                             <div>
                                 <figcaption class="text-sm font-bold text-white">{{ $testimonial['name'] }}</figcaption>
                                 <p class="mt-1 text-xs text-slate-400">{{ $testimonial['role'] }}</p>
                             </div>
+                            <svg class="ml-auto h-7 w-7 shrink-0 text-[#0CA24B]/50" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 5C6.5 6.5 5 9 5 12v7h6v-7H8c0-2 .8-3.6 2.8-4.6L9.5 5zm9 0c-3 1.5-4.5 4-4.5 7v7h6v-7h-3c0-2 .8-3.6 2.8-4.6L18.5 5z"></path></svg>
                         </div>
                         <blockquote class="mt-5 flex-1 text-sm leading-7 text-slate-300">“{{ $testimonial['quote'] }}”</blockquote>
                     </figure>

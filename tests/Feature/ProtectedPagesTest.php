@@ -79,6 +79,28 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('images/capitalpath-logo-white.svg');
     }
 
+    public function test_admin_sees_admin_panel_link_on_user_dashboard(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Admin Panel')
+            ->assertSee(route('admin.dashboard'), false);
+    }
+
+    public function test_regular_user_does_not_see_admin_panel_link_on_user_dashboard(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Admin Panel')
+            ->assertDontSee(route('admin.dashboard'), false);
+    }
+
     public function test_deposit_and_withdrawal_forms_validate_amount(): void
     {
         Storage::fake('public');
@@ -278,6 +300,21 @@ class ProtectedPagesTest extends TestCase
         ])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Verification submitted for Amina Rahman. Awaiting admin review.');
+    }
+
+    public function test_authenticated_investment_plan_uses_dashboard_layout(): void
+    {
+        $user = User::factory()->create(['main_balance' => 2500]);
+
+        $this->actingAs($user)
+            ->get(route('investment.plan'))
+            ->assertOk()
+            ->assertSee('Available balance')
+            ->assertSee('$2,500.00')
+            ->assertSee('Invest with new deposit')
+            ->assertSee('Invest using balance')
+            ->assertSee('Account balance')
+            ->assertDontSee('All Right Reserved');
     }
 
     public function test_dashboard_shows_zero_balances_for_new_users(): void

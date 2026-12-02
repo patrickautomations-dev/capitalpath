@@ -21,6 +21,11 @@
             ['route' => 'traders', 'label' => 'CopyTrader', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87'],
             ['route' => 'user.history', 'label' => 'History', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
         ];
+
+        if (Auth::user()?->is_admin) {
+            $navItems[] = ['route' => 'admin.dashboard', 'label' => 'Admin Panel', 'icon' => 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'];
+        }
+
         $sidebarBalance = '$'.number_format((float) (Auth::user()?->main_balance ?? 0), 2);
     @endphp
 
@@ -132,6 +137,12 @@
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg>
                     <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#ff7e3d]"></span>
                 </button>
+                @if (Auth::user()?->is_admin)
+                    <a href="{{ route('admin.dashboard') }}" class="flex h-10 items-center gap-2 rounded-full border border-[#0CA24B] px-3 text-xs font-bold text-[#4ade80] transition hover:bg-[#0CA24B] hover:text-white">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>
+                        <span class="hidden sm:inline">Admin</span>
+                    </a>
+                @endif
                 <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#0CA24B] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
             </div>
         </header>
