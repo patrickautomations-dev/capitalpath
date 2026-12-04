@@ -14,23 +14,28 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('A clearer path from capital to confidence')
-            ->assertSee('Built around the decisions investors actually make')
-            ->assertSee('Market context from TradingView')
-            ->assertSee('Ready to put your capital on a clear path?')
-            ->assertSee('videos/crypto-hero.mp4')
+            ->assertSee('Your gateway to global trading success.')
+            ->assertSee('Empowering traders, one decision at a time.')
+            ->assertSee('Chart your course to financial freedom.')
+            ->assertSee('Tools that remove hesitation from the process.')
+            ->assertSee('Put your capital on a clear path.')
+            ->assertSee('data-hero-carousel', false)
+            ->assertSee('data-hero-slide', false)
+            ->assertSee('data-hero-panel', false)
+            ->assertSee('data-hero-dot', false)
+            ->assertSee('data-page-loader', false)
+            ->assertSee('images/capitalpath-icon.svg')
+            ->assertSee('images/crypto-hero-poster.jpg')
+            ->assertSee('images/steps-background.jpg')
+            ->assertDontSee('videos/crypto-hero.mp4')
             ->assertSee('data-mobile-menu-toggle', false)
             ->assertSee('id="public-mobile-menu"', false)
             ->assertSee('translate-x-full', false)
-            ->assertSee('min-h-[50svh]', false)
-            ->assertSee('lg:min-h-screen', false)
-            ->assertSee('2xl:min-h-[50vh]', false)
-            ->assertSee('border-slate-200 bg-white', false)
-            ->assertSee('images/steps-background.jpg')
-            ->assertSee('Four steps, no guesswork')
-            ->assertSee('xl:divide-x', false)
-            ->assertSee('Copy a strategy. Keep the final say.')
-            ->assertSee('Investor stories')
+            ->assertSee('min-h-[92svh]', false)
+            ->assertSee('Markets we cover')
+            ->assertSee('Testimonials')
+            ->assertSee('Seven steps from signup to withdrawal.')
+            ->assertSee('A wider view of the platform.')
             ->assertSee('Clearer decisions, in their own words.')
             ->assertSee('data-testimonial-avatar', false)
             ->assertSee('images/testimonials/claudia.jpg')
@@ -67,6 +72,42 @@ class PublicPagesTest extends TestCase
         }
     }
 
+    public function test_market_pages_render(): void
+    {
+        foreach ([
+            '/crypto' => 'Cryptocurrency',
+            '/precious-metals' => 'Precious Metals',
+            '/stock-options' => 'Stock Options',
+            '/futures' => 'Futures',
+            '/green-energy' => 'Green Energy',
+        ] as $uri => $heading) {
+            $this->get($uri)
+                ->assertOk()
+                ->assertSee($heading)
+                ->assertSee('Review before you move.');
+        }
+    }
+
+    public function test_newsletter_subscription_is_recorded(): void
+    {
+        $this->post('/newsletter', ['email' => 'reader@example.com'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Thanks for subscribing. Market notes will arrive at reader@example.com.');
+
+        $this->assertDatabaseHas('user_requests', [
+            'type' => UserRequest::TYPE_NEWSLETTER,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'Newsletter subscription',
+            'method' => 'reader@example.com',
+        ]);
+    }
+
+    public function test_newsletter_requires_a_valid_email(): void
+    {
+        $this->post('/newsletter', ['email' => 'not-an-email'])
+            ->assertSessionHasErrors('email');
+    }
+
     public function test_landing_page_renders_tradingview_widgets(): void
     {
         $this->get('/')
@@ -79,7 +120,7 @@ class PublicPagesTest extends TestCase
 
     public function test_public_pages_do_not_use_gradients(): void
     {
-        foreach (['/', '/about', '/how-it-works', '/copy-trading', '/security', '/faq', '/blogs', '/investment/plan', '/contact'] as $uri) {
+        foreach (['/', '/about', '/how-it-works', '/copy-trading', '/security', '/faq', '/blogs', '/investment/plan', '/contact', '/crypto', '/precious-metals', '/stock-options', '/futures', '/green-energy'] as $uri) {
             $this->get($uri)
                 ->assertOk()
                 ->assertDontSee('bg-gradient')
@@ -93,7 +134,7 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Choose a plan that fits your goals')
             ->assertSee('All Right Reserved')
-            ->assertSee('How it works');
+            ->assertSee('How it Works');
     }
 
     public function test_investment_plan_page_shows_one_thousand_minimum(): void
@@ -165,6 +206,8 @@ class PublicPagesTest extends TestCase
         $imageUrl = url('images/og-capitalpath.png');
 
         $this->assertFileExists(public_path('images/og-capitalpath.png'));
+        $this->assertFileExists(public_path('images/capitalpath-icon.svg'));
+        $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
 
         $this->get('/')
             ->assertOk()
@@ -173,7 +216,8 @@ class PublicPagesTest extends TestCase
             ->assertSee('property="og:image:width" content="1200"', false)
             ->assertSee('name="twitter:card" content="summary_large_image"', false)
             ->assertSee('name="twitter:image" content="'.$imageUrl.'"', false)
-            ->assertSee('images/logoipsum-custom-logo (1).svg');
+            ->assertSee('images/capitalpath-icon.svg')
+            ->assertSee('favicon.ico');
 
         $this->get('/about')
             ->assertOk()

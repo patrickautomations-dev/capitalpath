@@ -25,6 +25,8 @@ class UserRequest extends Model
 
     public const TYPE_CONTACT = 'contact';
 
+    public const TYPE_NEWSLETTER = 'newsletter';
+
     public const TYPE_CREDIT = 'credit';
 
     public const TYPE_PROFIT = 'profit';
@@ -88,6 +90,7 @@ class UserRequest extends Model
             self::TYPE_TICKET => 'Ticket',
             self::TYPE_COPY_TRADER => 'Copy Trader',
             self::TYPE_CONTACT => 'Contact',
+            self::TYPE_NEWSLETTER => 'Newsletter',
             self::TYPE_CREDIT => 'Credit',
             self::TYPE_PROFIT => 'Profit',
             self::TYPE_DEDUCT => 'Deduct',

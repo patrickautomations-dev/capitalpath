@@ -1,135 +1,85 @@
 <x-layouts.public title="CapitalPath LLC - How it works">
-    <x-page-hero title="How CapitalPath works" crumb="How it works" />
+    <x-page-hero title="How CapitalPath works" crumb="How it Works" />
 
     @php
-        $setup = [
-            ['title' => 'Register', 'description' => 'Create your investor profile with a name, email and password. Your account becomes the home for every capital action.', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
-            ['title' => 'Verify', 'description' => 'Submit identity documents when requested so the review team can match requests to the right account.', 'icon' => 'M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7zM9 12l2 2 4-4'],
-            ['title' => 'Fund', 'description' => 'Add a wallet address, submit a deposit request and follow its status until the amount is credited.', 'icon' => 'M4 7h16v13H4zM4 10h16M8 15h4'],
-            ['title' => 'Invest', 'description' => 'Choose a plan or a trader, confirm the amount and keep tracking the result from your dashboard.', 'icon' => 'M4 19V9m5 10V5m5 14v-7m5 7V7'],
-        ];
-        $requestTypes = [
-            ['Deposit', 'Reviewed before funds are credited to your wallet.'],
-            ['Investment', 'Checked against your available balance and selected plan.'],
-            ['Withdrawal', 'Reviewed against your wallet and request details.'],
-            ['Profit or loss', 'Recorded by admin and reflected in history and performance.'],
-            ['KYC and tickets', 'Tracked through the same visible request workflow.'],
-        ];
-        $tracking = [
-            ['Balance', 'Available deposit balance, total investment and current investment.', 'M4 7h16v13H4zM4 10h16M8 15h4'],
-            ['Performance', 'Cumulative result from accepted profit and loss records.', 'M4 19V9m5 10V5m5 14v-7m5 7V7'],
-            ['History', 'Signed ledger entries with category filters and effect on balance.', 'M5 4h14v16l-3-2-4 2-4-2-3 2zM9 9h6M9 13h4'],
-            ['Requests', 'Pending and completed actions with status you can follow.', 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
+        $steps = [
+            ['title' => 'Sign Up and Verify Your Account', 'body' => 'Create an account with a simple registration form, then complete verification with the requested identification documents so the team can secure your profile.', 'points' => ['Register with your name, email and account details.', 'Submit identity documents when requested.']],
+            ['title' => 'Fund Your Account', 'body' => 'Choose from supported payment methods and submit a deposit request with proof. Your available balance updates after review.', 'points' => ['Choose a secure payment method.', 'Manage deposits, withdrawals and balance from one dashboard.']],
+            ['title' => 'Explore the Trading Platform', 'body' => 'Navigate a workspace designed for new and experienced investors, with market data, charts and technical context in view.', 'points' => ['Use the dashboard to review live market context.', 'Open plan and copy trading tools from the same account.']],
+            ['title' => 'Develop and Implement Trading Strategies', 'body' => 'Use the educational library and risk tools to shape an approach. Define the amount, duration and boundary before committing capital.', 'points' => ['Review risk management tools and stop loss controls.', 'Use automated options only when the strategy is clear.']],
+            ['title' => 'Execute Trades', 'body' => 'Select the market and amount that fit your plan. Monitor open positions, account balance and performance from the dashboard.', 'points' => ['Choose the market and submit the request.', 'Monitor positions and outcomes as they are recorded.']],
+            ['title' => 'Access Expert Support', 'body' => 'Reach the support team for strategy questions, account requests or technical issues, with a written trail attached to your account.', 'points' => ['Open a ticket or send a contact request.', 'Keep the request type and date available for follow-up.']],
+            ['title' => 'Withdraw Your Earnings', 'body' => 'Request a withdrawal through the dashboard and follow the review status until the outcome is reflected in your history.', 'points' => ['Choose a supported withdrawal method.', 'Track the status through to the final balance effect.']],
         ];
     @endphp
 
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+    <section class="border-b border-line bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div class="mx-auto max-w-3xl text-center">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">The full route</p>
-                <h2 class="mt-4 text-3xl font-bold text-[#003049]">One workspace from signup to review</h2>
-                <p class="mt-4 leading-8 text-slate-600">CapitalPath keeps the mechanics of investing visible. You can see what you submitted, what was approved, how your balance changed and where each result came from.</p>
+                <p class="font-script text-2xl text-brand">The full route</p>
+                <h2 class="mt-1 font-display text-4xl font-bold text-ink sm:text-5xl">How it works.</h2>
+                <p class="mt-4 text-base leading-8 text-muted">At CapitalPath, the platform is built to make trading and investing accessible at every level. Here is the step-by-step route.</p>
             </div>
-            <div class="mt-12 grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
-                @foreach ($setup as $item)
-                    <article class="px-2 text-center">
-                        <div class="flex justify-center text-slate-500">
-                            <svg class="h-16 w-16 sm:h-20 sm:w-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="{{ $item['icon'] }}"></path></svg>
+            <div class="mt-12 grid gap-5 md:grid-cols-2">
+                @foreach ($steps as $step)
+                    <article class="rounded-2xl border border-line bg-mist p-6">
+                        <div class="flex items-start gap-4">
+                            <p class="font-display text-3xl font-bold text-brand">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-ink">{{ $step['title'] }}</h3>
+                                <p class="mt-2 text-sm leading-7 text-muted">{{ $step['body'] }}</p>
+                            </div>
                         </div>
-                        <p class="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-[#087F3C]">Step {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
-                        <h3 class="mt-2 text-lg font-bold text-[#003049]">{{ $item['title'] }}</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $item['description'] }}</p>
+                        <ul class="mt-4 space-y-2 pl-12">
+                            @foreach ($step['points'] as $point)
+                                <li class="flex items-start gap-2 text-sm leading-6 text-muted">
+                                    <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand"></span>
+                                    {{ $point }}
+                                </li>
+                            @endforeach
+                        </ul>
                     </article>
                 @endforeach
-            </div>
-        </div>
-    </section>
-
-    <section class="relative isolate overflow-hidden border-y border-white/10 bg-[#003049]">
-        <img src="{{ asset('images/steps-background.jpg') }}" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" aria-hidden="true">
-        <div class="absolute inset-0 -z-10 bg-[#003049]/90"></div>
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#4ade80]">Funding</p>
-                <h2 class="mt-4 text-3xl font-bold text-white">Add funds without losing visibility</h2>
-                <p class="mt-4 leading-8 text-slate-300">Your deposit is a request first, not a silent transfer. Submit the amount and payment reference, then watch the status move from pending to accepted or rejected. Once accepted, the amount is added to your single capital wallet, which is the same balance used for investments, copy trading and withdrawals.</p>
-            </div>
-            <div class="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-white/20">
-                @foreach (['Submitted' => 'Your request enters the review queue.', 'Under review' => 'An admin checks the details against your account.', 'Accepted' => 'The request updates your balance or plan.', 'Rejected' => 'The request stays on record with its outcome.'] as $status => $description)
-                    <article class="px-2 text-center sm:px-6">
-                        <p class="text-3xl font-bold text-[#4ade80]">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
-                        <h3 class="mt-4 text-lg font-bold text-white">{{ $status }}</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-300">{{ $description }}</p>
-                        @if (! $loop->last)
-                            <div class="mt-6 flex justify-center xl:hidden" aria-hidden="true">
-                                <svg class="h-5 w-5 text-[#4ade80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
-                            </div>
-                        @endif
-                    </article>
-                @endforeach
-            </div>
-            <div class="mt-10 text-center">
-                <a href="{{ route('register') }}" class="inline-flex rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Open an account</a>
-            </div>
-        </div>
-    </section>
-
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Choose</p>
-                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Plan investing or copy trading</h2>
-                <p class="mt-4 leading-8 text-slate-600">Use a fixed investment plan when you want defined terms. Use copy trading when you want to follow a selected trader with your own stop loss boundary.</p>
-                <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    <a href="{{ route('investment.plan') }}" class="rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Review investment plans</a>
-                    <a href="{{ route('copy.trading') }}" class="rounded-lg border border-slate-300 px-6 py-3 text-sm font-bold text-[#003049] transition hover:border-[#003049]">Explore copy trading</a>
-                </div>
-            </div>
-            <div class="mt-12 border-t border-slate-200 pt-12">
-                <div class="mx-auto max-w-3xl text-center">
-                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Dashboard</p>
-                    <h2 class="mt-4 text-3xl font-bold text-[#003049]">What the dashboard tracks</h2>
-                </div>
-                <div class="mt-12 grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
-                    @foreach ($tracking as $item)
-                        <article class="px-2 text-center">
-                            <div class="flex justify-center text-slate-500">
-                                <svg class="h-16 w-16 sm:h-20 sm:w-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="{{ $item[2] }}"></path></svg>
-                            </div>
-                            <h3 class="mt-5 text-lg font-bold text-[#003049]">{{ $item[0] }}</h3>
-                            <p class="mt-3 text-sm leading-7 text-slate-600">{{ $item[1] }}</p>
-                        </article>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Requests</p>
-                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Requests handled in one place</h2>
-                <p class="mt-4 leading-8 text-slate-600">Every capital action follows the same visible review flow, so you always know what was submitted and what changed.</p>
-            </div>
-            <div class="mx-auto mt-10 max-w-4xl divide-y divide-slate-200 border-y border-slate-200">
-                @foreach ($requestTypes as $request)
-                    <div class="flex flex-col gap-2 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="text-sm font-bold text-[#003049]">{{ $request[0] }}</p>
-                        <p class="text-sm text-slate-600">{{ $request[1] }}</p>
+                <article class="flex flex-col justify-between rounded-2xl bg-ink p-7 text-white">
+                    <div>
+                        <p class="font-script text-2xl text-rose">Ready when you are</p>
+                        <h3 class="mt-1 font-display text-3xl font-bold">Start with a clear first step.</h3>
+                        <p class="mt-3 text-sm leading-7 text-faint">Create your account, fund your wallet and choose the strategy that fits your plan.</p>
                     </div>
-                @endforeach
+                    <a href="{{ route('register') }}" class="mt-8 inline-flex w-fit rounded-lg bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark">Open an account</a>
+                </article>
             </div>
         </div>
     </section>
 
-    <section class="border-t border-white/10 bg-[#003049]">
-        <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center lg:px-8">
+    <section class="border-b border-line bg-mist">
+        <div class="mx-auto grid max-w-7xl gap-12 px-4 py-16 lg:grid-cols-2 lg:px-8">
             <div>
-                <h2 class="text-2xl font-bold text-white">Start with a clear first step</h2>
-                <p class="mt-2 text-sm text-slate-300">Create your account, fund your wallet and choose the strategy that fits your plan.</p>
+                <p class="font-script text-2xl text-brand">Choose your route</p>
+                <h2 class="mt-1 font-display text-4xl font-bold text-ink">Plan investing or copy trading.</h2>
+                <p class="mt-4 text-base leading-8 text-muted">Use a fixed investment plan when you want defined terms. Use copy trading when you want to follow a selected trader with your own stop loss boundary.</p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="{{ route('investment.plan') }}" class="rounded-lg bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark">Review investment plans</a>
+                    <a href="{{ route('copy.trading') }}" class="rounded-lg border border-line px-6 py-3 text-sm font-bold text-ink transition hover:border-brand hover:text-brand">Explore copy trading</a>
+                </div>
             </div>
-            <a href="{{ route('register') }}" class="rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Create your account</a>
+            <div class="rounded-3xl border border-line bg-white p-7">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand">Dashboard</p>
+                <h3 class="mt-2 font-display text-2xl font-bold text-ink">What the workspace tracks</h3>
+                <ul class="mt-5 space-y-4">
+                    @foreach ([['Balance', 'Available capital, total investment and current investment.'], ['Performance', 'Accepted profit and loss with a cumulative total.'], ['History', 'Every signed ledger entry and its effect on your balance.'], ['Requests', 'Pending and completed actions with a status you can follow.']] as $item)
+                        <li class="flex items-start gap-3 border-b border-line pb-4 last:border-0 last:pb-0">
+                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"></path></svg>
+                            </span>
+                            <div>
+                                <p class="text-sm font-bold text-ink">{{ $item[0] }}</p>
+                                <p class="mt-1 text-sm leading-6 text-muted">{{ $item[1] }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </div>
     </section>
 </x-layouts.public>

@@ -18,7 +18,8 @@ class AuthenticationTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Welcome, Login to your account!');
+            ->assertSee('Welcome Back')
+            ->assertSee('Please login to continue');
     }
 
     public function test_user_can_log_in_with_valid_credentials(): void
@@ -64,7 +65,8 @@ class AuthenticationTest extends TestCase
     {
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Email Address');
+            ->assertSee('Welcome to CapitalPath')
+            ->assertSee('Please sign up to continue');
     }
 
     public function test_user_can_register_and_is_logged_in(): void

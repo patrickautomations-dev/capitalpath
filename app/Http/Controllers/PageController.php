@@ -38,6 +38,183 @@ class PageController extends Controller
         return view('pages.security');
     }
 
+    public function crypto(): View
+    {
+        return $this->market('crypto');
+    }
+
+    public function preciousMetals(): View
+    {
+        return $this->market('metals');
+    }
+
+    public function stockOptions(): View
+    {
+        return $this->market('stocks');
+    }
+
+    public function futures(): View
+    {
+        return $this->market('futures');
+    }
+
+    public function greenEnergy(): View
+    {
+        return $this->market('energy');
+    }
+
+    private function market(string $key): View
+    {
+        $markets = $this->markets();
+
+        abort_if(! isset($markets[$key]), 404);
+
+        return view('pages.market', [
+            'market' => $markets[$key],
+        ]);
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private function markets(): array
+    {
+        return [
+            'crypto' => [
+                'name' => 'Cryptocurrency',
+                'eyebrow' => 'Digital assets, actively managed',
+                'hero' => 'Your gateway to cryptocurrency and beyond',
+                'intro' => 'Access digital asset investment services with active management, algorithmic support and a clear view of every capital decision.',
+                'image' => 'images/crypto-hero-poster.jpg',
+                'secondary_image' => 'images/el-2.png',
+                'sections' => [
+                    [
+                        'title' => 'How cryptocurrency markets work',
+                        'body' => [
+                            'Cryptocurrency markets run across a global network rather than being issued by a central authority. Digital assets are bought and sold through exchanges and held in wallets, with ownership recorded on a blockchain.',
+                            'CapitalPath brings this market into the same workspace as the rest of your capital. Review available plans, follow market context and keep the outcome of each request connected to your dashboard.',
+                        ],
+                    ],
+                    [
+                        'title' => 'A measured route into digital assets',
+                        'body' => [
+                            'Digital assets can move quickly. A clear plan, a defined amount and a visible record matter more than chasing every headline.',
+                            'Choose an investment plan that fits your goals, or review a copy strategy with a stop loss boundary before any capital is committed.',
+                        ],
+                    ],
+                ],
+                'highlights' => ['Plan-based exposure', 'Visible request review', 'Single capital wallet'],
+            ],
+            'metals' => [
+                'name' => 'Precious Metals',
+                'eyebrow' => 'Gold and silver exposure',
+                'hero' => 'Want to invest in gold and silver?',
+                'intro' => 'Precious metals can play a different role in a portfolio when investors are preparing for uncertainty and looking beyond traditional assets.',
+                'image' => 'images/steps-background.jpg',
+                'secondary_image' => 'images/el-2.png',
+                'sections' => [
+                    [
+                        'title' => 'How you can invest in gold and silver',
+                        'body' => [
+                            'Investors can gain exposure through physical metals, exchange-traded funds or shares in mining companies. Each route carries different costs, storage considerations and tax treatment.',
+                        ],
+                        'bullets' => [
+                            'Physical metals: bars and coins held through a third-party depository or delivered for personal storage.',
+                            'Exchange-traded funds: fund shares that track metal prices without requiring physical storage.',
+                            'Mining stocks and funds: exposure to companies that explore for, mine and produce gold and silver.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Fit metals into a wider plan',
+                        'body' => [
+                            'The right allocation depends on your goals, time horizon and tolerance for price movement. Review the role of metals alongside your other investments rather than in isolation.',
+                            'CapitalPath keeps funding, investment requests and outcomes together so you can see how a position fits your overall capital plan.',
+                        ],
+                    ],
+                ],
+                'highlights' => ['Physical, fund or equity exposure', 'Portfolio diversification', 'Visible capital records'],
+            ],
+            'stocks' => [
+                'name' => 'Stock Options',
+                'eyebrow' => 'Equities and options',
+                'hero' => 'The better place for stock market traders',
+                'intro' => 'Research, plan and act on equity opportunities with tools that keep the terms, the market and your available capital in view.',
+                'image' => 'images/steps-background.jpg',
+                'secondary_image' => 'images/el-2.png',
+                'sections' => [
+                    [
+                        'title' => 'How stock options work',
+                        'body' => [
+                            'Options give traders the right, but not the obligation, to buy or sell an underlying stock at a set price before a set date. They can be used to express a view on direction, manage risk or define a limited opportunity.',
+                            'Review the contract, expiration and potential loss before acting. CapitalPath keeps the request and the resulting capital movement visible in your workspace.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Reasons to consider stocks and options',
+                        'body' => [
+                            'Equities offer participation in businesses and long-term market growth. Options can add defined strategies around that exposure, but they require a clear risk plan.',
+                        ],
+                        'bullets' => [
+                            'Own a share of businesses you understand and follow.',
+                            'Use market growth as part of a long-term wealth plan.',
+                            'Diversify across companies, sectors and strategies.',
+                            'Define the amount at risk before you commit capital.',
+                        ],
+                    ],
+                ],
+                'highlights' => ['Equity market access', 'Defined strategy terms', 'Transparent request workflow'],
+            ],
+            'futures' => [
+                'name' => 'Futures',
+                'eyebrow' => 'Contract-based market access',
+                'hero' => 'Your gateway to futures trading',
+                'intro' => 'Trade a view on where an asset may move without owning the underlying asset itself, with leverage and risk made explicit before you act.',
+                'image' => 'images/crypto-hero-poster.jpg',
+                'secondary_image' => 'images/el-2.png',
+                'sections' => [
+                    [
+                        'title' => 'How futures trading works',
+                        'body' => [
+                            'A futures contract sets a price for an asset on a future date. Traders can go long if they expect the price to rise or short if they expect it to fall, potentially profiting in either direction.',
+                            'Leverage allows a larger position with less capital, which amplifies both potential gains and potential losses. A defined risk boundary is essential.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Keep leverage under control',
+                        'body' => [
+                            'Futures markets can move quickly. Review the contract size, margin requirement and maximum loss before submitting a request.',
+                            'CapitalPath keeps the request details and accepted outcomes connected so every change to your capital remains traceable.',
+                        ],
+                    ],
+                ],
+                'highlights' => ['Long and short exposure', 'Leverage awareness', 'Visible capital history'],
+            ],
+            'energy' => [
+                'name' => 'Green Energy',
+                'eyebrow' => 'Renewable energy investing',
+                'hero' => 'Investing in green energy',
+                'intro' => 'Follow the transition to cleaner energy through a market shaped by solar, wind, water and other renewable technologies.',
+                'image' => 'images/steps-background.jpg',
+                'secondary_image' => 'images/el-2.png',
+                'sections' => [
+                    [
+                        'title' => 'What is green energy?',
+                        'body' => [
+                            'Green energy is generated from natural resources such as sunlight, wind and water. These sources can produce power without the greenhouse gas emissions associated with many traditional energy sources.',
+                            'Solar, wind, geothermal, biomass and hydroelectric technologies each work differently, but they share a focus on cleaner generation.',
+                        ],
+                    ],
+                    [
+                        'title' => 'Why investors watch the transition',
+                        'body' => [
+                            'Renewable capacity has attracted significant investment as costs have fallen and global generating capacity has grown.',
+                            'The theme is long-term, but individual companies and projects still carry risk. Review the opportunity, the time horizon and your overall allocation before committing capital.',
+                        ],
+                    ],
+                ],
+                'highlights' => ['Long-term thematic exposure', 'Multiple renewable technologies', 'Clear capital tracking'],
+            ],
+        ];
+    }
+
     public function faq(): View
     {
         return view('pages.faq');
@@ -375,6 +552,22 @@ class PageController extends Controller
         $request->user()->update(['password' => $validated['password']]);
 
         return back()->with('status', 'Password updated successfully.');
+    }
+
+    public function newsletter(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+
+        UserRequest::query()->create([
+            'type' => UserRequest::TYPE_NEWSLETTER,
+            'title' => 'Newsletter subscription',
+            'method' => $validated['email'],
+            'details' => 'Subscribed from the public website newsletter form.',
+        ]);
+
+        return back()->with('status', 'Thanks for subscribing. Market notes will arrive at '.$validated['email'].'.');
     }
 
     public function contactSubmit(Request $request): RedirectResponse

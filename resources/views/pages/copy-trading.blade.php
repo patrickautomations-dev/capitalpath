@@ -1,141 +1,120 @@
 <x-layouts.public title="CapitalPath LLC - Copy trading">
-    <x-page-hero title="Copy trading with boundaries" crumb="Copy trading" />
+    <x-page-hero title="Copy trading with boundaries" crumb="Copy Trading" parent="Trading" :parent-url="route('markets.crypto')" />
 
     @php
-        $traders = [
-            ['name' => 'BitBull', 'focus' => 'Crypto momentum', 'image' => 'images/traders/bitbull.jpeg', 'detail' => 'Tracks major digital assets with a measured entry approach.'],
-            ['name' => 'Crypto Sage', 'focus' => 'Portfolio rotation', 'image' => 'images/traders/cryptosage26-ai.jpeg', 'detail' => 'Rebalances exposure as market conditions change.'],
-            ['name' => 'Giovanni', 'focus' => 'Multi-market', 'image' => 'images/traders/giovanni-santostasi.jpeg', 'detail' => 'Combines forex and digital asset opportunities.'],
-        ];
         $steps = [
-            ['Review the trader', 'Open a profile and understand the strategy focus, market and reporting history before copying.'],
-            ['Set your boundary', 'Choose a stop loss threshold of $1,000 or more so copied capital has a defined limit.'],
-            ['Add Elite if needed', 'The optional $3,000 Elite add-on unlocks premium signals for traders who want them.'],
-            ['Follow the outcome', 'Accepted profit and loss records appear in your dashboard and history ledger.'],
+            ['title' => 'Join the Community', 'description' => 'Share ideas and connect with a broad community of investors reviewing strategies and market context.'],
+            ['title' => 'Copy Strategies', 'description' => 'Follow a strategy you have reviewed, mirror its activity and keep your stop loss threshold visible.'],
+            ['title' => 'Share Your Own', 'description' => 'Share your own approach with followers and keep every copied outcome connected to your dashboard.'],
         ];
-        $controls = [
-            ['Stop loss', 'Your threshold is part of the copy request, not an afterthought.', 'M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7zM12 8v4M12 16h.01'],
-            ['Single wallet', 'Copying uses the same capital wallet you use for plans and withdrawals.', 'M4 7h16v13H4zM4 10h16M8 15h4'],
-            ['Visible records', 'Each accepted outcome is shown with a signed amount and running total.', 'M4 19V9m5 10V5m5 14v-7m5 7V7'],
-            ['Admin review', 'Copy requests follow the same visible workflow as other capital actions.', 'M9 5h6M9 12h6M9 19h6M5 5h.01M5 12h.01M5 19h.01'],
+        $faqs = [
+            ['question' => 'How does copy trading work?', 'answer' => 'As an investor, you choose a strategy and decide how much to allocate. Activity within that strategy is replicated in your portfolio. As a strategy manager, you share an approach and can earn a share of follower profits.'],
+            ['question' => 'Can I be a strategy manager and an investor?', 'answer' => 'Yes. The same account can review and follow other strategies while also sharing its own approach, provided you understand the risks and boundaries involved.'],
+            ['question' => 'Is copy trading good for new traders?', 'answer' => 'It can be a useful way to observe how experienced traders approach the market. It does not remove risk, so start with a clear amount and a stop loss threshold you understand.'],
+        ];
+        $traders = [
+            ['name' => 'BitBull', 'focus' => 'Crypto momentum', 'image' => 'images/traders/bitbull.jpeg', 'return' => '91%'],
+            ['name' => 'Crypto Sage', 'focus' => 'Portfolio rotation', 'image' => 'images/traders/cryptosage26-ai.jpeg', 'return' => '96%'],
+            ['name' => 'Giovanni', 'focus' => 'Multi-market', 'image' => 'images/traders/giovanni-santostasi.jpeg', 'return' => '99.67%'],
         ];
     @endphp
 
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">What it means</p>
-                    <h2 class="mt-4 max-w-xl text-3xl font-bold text-[#003049] sm:text-4xl">Follow a strategy, keep the decision</h2>
-                    <p class="mt-5 max-w-xl leading-8 text-slate-600">Copy trading lets you mirror the activity of a trader you have reviewed. CapitalPath keeps the trader profile, your request and the resulting outcomes connected so you can see exactly what you are following.</p>
-                    <p class="mt-4 max-w-xl leading-8 text-slate-600">You remain in control of the boundary. A stop loss threshold of at least $1,000 must be set before copying, and the optional $3,000 Elite add-on is only added when you choose it.</p>
-                </div>
-                <div class="rounded-3xl bg-[#003049] p-6 shadow-2xl sm:p-8">
-                    <h3 class="text-lg font-bold text-white">Copy request summary</h3>
-                    <dl class="mt-5 space-y-3">
-                        <div class="flex items-center justify-between rounded-xl bg-[#1d3557] px-4 py-3">
-                            <dt class="text-sm text-slate-300">Trader</dt>
-                            <dd class="text-sm font-bold text-white">You choose</dd>
-                        </div>
-                        <div class="flex items-center justify-between rounded-xl bg-[#1d3557] px-4 py-3">
-                            <dt class="text-sm text-slate-300">Stop loss</dt>
-                            <dd class="text-sm font-bold text-white">$1,000 minimum</dd>
-                        </div>
-                        <div class="flex items-center justify-between rounded-xl bg-[#1d3557] px-4 py-3">
-                            <dt class="text-sm text-slate-300">Elite add-on</dt>
-                            <dd class="text-sm font-bold text-white">Optional $3,000</dd>
-                        </div>
-                        <div class="flex items-center justify-between rounded-xl bg-[#1d3557] px-4 py-3">
-                            <dt class="text-sm text-slate-300">Funding</dt>
-                            <dd class="text-sm font-bold text-white">Available balance</dd>
-                        </div>
-                    </dl>
-                    <a href="{{ route('register') }}" class="mt-7 inline-flex rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Start copy trading</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Trader directory</p>
-                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Review before you copy</h2>
-                <p class="mt-4 leading-8 text-slate-600">Profiles are presented with clear context so your choice is based on strategy fit, not a badge alone.</p>
-            </div>
-            <div class="mt-12 grid gap-10 md:grid-cols-3">
-                @foreach ($traders as $trader)
-                    <article class="px-2 text-center">
-                        <div class="flex justify-center">
-                            <img src="{{ asset($trader['image']) }}" alt="{{ $trader['name'] }}" class="h-24 w-24 rounded-full object-cover ring-1 ring-slate-200">
-                        </div>
-                        <h3 class="mt-5 text-lg font-bold text-[#003049]">{{ $trader['name'] }}</h3>
-                        <p class="mt-1 text-xs font-semibold uppercase tracking-wider text-[#087F3C]">{{ $trader['focus'] }}</p>
-                        <p class="mt-4 text-sm leading-7 text-slate-600">{{ $trader['detail'] }}</p>
-                    </article>
-                @endforeach
-            </div>
-            <div class="mt-10 text-center">
-                <a href="{{ route('register') }}" class="inline-flex rounded-lg border border-slate-300 px-5 py-3 text-sm font-bold text-[#003049] transition hover:border-[#003049]">View the full trader list</a>
-            </div>
-        </div>
-    </section>
-
-    <section class="relative isolate overflow-hidden border-y border-white/10 bg-[#003049]">
-        <img src="{{ asset('images/steps-background.jpg') }}" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" aria-hidden="true">
-        <div class="absolute inset-0 -z-10 bg-[#003049]/90"></div>
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#4ade80]">How to copy</p>
-                <h2 class="mt-4 text-3xl font-bold text-white">Four steps with clear limits</h2>
-                <p class="mt-4 leading-8 text-slate-300">Review the trader, define your boundary and keep every copied outcome connected to your dashboard.</p>
-            </div>
-            <div class="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-white/20">
-                @foreach ($steps as $step)
-                    <article class="px-2 text-center sm:px-6">
-                        <p class="text-3xl font-bold text-[#4ade80]">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
-                        <h3 class="mt-4 text-lg font-bold text-white">{{ $step[0] }}</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-300">{{ $step[1] }}</p>
-                        @if (! $loop->last)
-                            <div class="mt-6 flex justify-center xl:hidden" aria-hidden="true">
-                                <svg class="h-5 w-5 text-[#4ade80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
-                            </div>
-                        @endif
-                    </article>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#087F3C]">Controls</p>
-                <h2 class="mt-4 text-3xl font-bold text-[#003049]">Controls that stay visible</h2>
-                <p class="mt-4 leading-8 text-slate-600">The important limits stay in view before, during and after a copy request.</p>
-            </div>
-            <div class="mt-12 grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
-                @foreach ($controls as $control)
-                    <article class="px-2 text-center">
-                        <div class="flex justify-center text-slate-500">
-                            <svg class="h-16 w-16 sm:h-20 sm:w-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="{{ $control[2] }}"></path></svg>
-                        </div>
-                        <h3 class="mt-5 text-lg font-bold text-[#003049]">{{ $control[0] }}</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-600">{{ $control[1] }}</p>
-                    </article>
-                @endforeach
-            </div>
-            <p class="mx-auto mt-10 max-w-2xl text-center text-xs leading-6 text-slate-500">Copy trading involves risk. Set a threshold that matches your own plan and review outcomes regularly.</p>
-        </div>
-    </section>
-
-    <section class="border-t border-white/10 bg-[#003049]">
-        <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center lg:px-8">
+    <section class="border-b border-line bg-white">
+        <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:px-8 lg:py-20">
             <div>
-                <h2 class="text-2xl font-bold text-white">Copy with a boundary you choose</h2>
-                <p class="mt-2 text-sm text-slate-300">Review a trader, set your stop loss and keep every outcome visible.</p>
+                <p class="font-script text-2xl text-brand">Copy trading</p>
+                <h2 class="mt-1 max-w-xl font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Trade like an expert in no time at all.</h2>
+                <h3 class="mt-4 max-w-xl font-display text-2xl font-semibold text-brand">Or earn a share of profits from your own strategies.</h3>
+                <p class="mt-5 max-w-xl text-base leading-8 text-muted">
+                    You do not need to be an expert to participate like one, or spend every hour in front of a chart. Follow a strategy you have reviewed, set a boundary and keep the outcome visible.
+                </p>
+                <a href="{{ route('register') }}" class="mt-7 inline-flex rounded-lg bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark">Start Copy Trading</a>
             </div>
-            <a href="{{ route('register') }}" class="rounded-lg bg-[#0CA24B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Create your account</a>
+            <div class="relative">
+                <div class="overflow-hidden rounded-3xl border border-line bg-ink">
+                    <img src="{{ asset('images/el-2.png') }}" alt="Copy trading" class="h-[430px] w-full object-cover sm:h-[500px]">
+                </div>
+                <div class="absolute -bottom-6 left-6 right-6 rounded-2xl bg-ink p-5 text-white shadow-2xl sm:right-auto sm:w-72">
+                    <p class="font-script text-2xl text-rose">You keep the final say</p>
+                    <p class="mt-1 font-display text-xl font-bold">Set the boundary first.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="border-b border-line bg-mist">
+        <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">
+            <div class="grid gap-5 lg:grid-cols-3">
+                @foreach ($steps as $step)
+                    <article class="rounded-2xl border border-line bg-white p-7">
+                        <p class="font-display text-4xl font-bold text-brand">0{{ $loop->iteration }}</p>
+                        <h3 class="mt-4 font-display text-2xl font-bold text-ink">{{ $step['title'] }}</h3>
+                        <p class="mt-3 text-sm leading-7 text-muted">{{ $step['description'] }}</p>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="border-b border-line bg-white">
+        <div class="mx-auto grid max-w-7xl gap-12 px-4 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-20">
+            <div>
+                <p class="font-script text-2xl text-brand">A large community</p>
+                <h2 class="mt-1 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">There is no shortage of strategies to review.</h2>
+                <p class="mt-5 max-w-xl text-base leading-8 text-muted">
+                    Our community brings together investors and strategy managers across multiple markets. Review the focus, the approach and the boundary before you follow any strategy.
+                </p>
+                <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    @foreach (['Forex', 'Indices', 'Crypto', 'Commodities'] as $market)
+                        <div class="rounded-xl border border-line bg-mist px-4 py-4 text-center text-sm font-bold text-ink">{{ $market }}</div>
+                    @endforeach
+                </div>
+                <a href="{{ route('register') }}" class="mt-8 inline-flex rounded-lg bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark">Join the community</a>
+            </div>
+            <div class="rounded-3xl border border-line bg-mist p-7">
+                <p class="font-script text-2xl text-brand">Review before you copy</p>
+                <div class="mt-5 space-y-4">
+                    @foreach ($traders as $trader)
+                        <a href="{{ route('register') }}" class="flex items-center gap-4 rounded-xl border border-line bg-white p-4 transition hover:border-brand/40">
+                            <img src="{{ asset($trader['image']) }}" alt="{{ $trader['name'] }}" class="h-12 w-12 rounded-full object-cover">
+                            <div>
+                                <p class="text-sm font-bold text-ink">{{ $trader['name'] }}</p>
+                                <p class="text-xs text-muted">{{ $trader['focus'] }}</p>
+                            </div>
+                            <p class="ml-auto text-sm font-bold text-brand">{{ $trader['return'] }}</p>
+                        </a>
+                    @endforeach
+                </div>
+                <p class="mt-5 text-xs leading-5 text-faint">Past performance does not guarantee future results. Copy trading involves risk.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="border-b border-line bg-mist">
+        <div class="mx-auto max-w-4xl px-4 py-16 lg:px-8">
+            <div class="text-center">
+                <p class="font-script text-2xl text-brand">Have any question?</p>
+                <h2 class="mt-1 font-display text-4xl font-bold text-ink sm:text-5xl">Frequently asked questions.</h2>
+            </div>
+            <div class="mt-10 space-y-3">
+                @foreach ($faqs as $faq)
+                    <details class="rounded-xl border border-line bg-white px-5 py-4">
+                        <summary class="cursor-pointer text-sm font-bold text-ink">{{ $faq['question'] }}</summary>
+                        <p class="mt-3 text-sm leading-7 text-muted">{{ $faq['answer'] }}</p>
+                    </details>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-ink">
+        <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-16 sm:flex-row sm:items-center lg:px-8">
+            <div>
+                <p class="font-script text-2xl text-rose">Copy with a boundary you choose</p>
+                <h2 class="mt-1 font-display text-3xl font-bold text-white">Review a trader and set your stop loss.</h2>
+                <p class="mt-2 text-sm text-faint">Keep every outcome visible from the same account.</p>
+            </div>
+            <a href="{{ route('register') }}" class="rounded-lg bg-brand px-7 py-3.5 text-sm font-bold text-white transition hover:bg-brand-dark">Create your account</a>
         </div>
     </section>
 </x-layouts.public>
