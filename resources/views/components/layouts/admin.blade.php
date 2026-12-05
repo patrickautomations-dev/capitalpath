@@ -30,11 +30,6 @@
                 ['route' => 'admin.withdraw.pending', 'label' => 'Pending Withdrawals', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'active' => 'admin.withdraw.pending', 'badge' => $pendingWithdrawals],
                 ['route' => 'admin.wallets', 'label' => 'Wallet Addresses', 'icon' => 'M12 3v18M5 10l7-7 7 7', 'active' => 'admin.wallets'],
             ]],
-            ['heading' => 'Content', 'links' => [
-                ['route' => 'admin.plans', 'label' => 'Investment Plans', 'icon' => 'M4 7h16M4 12h16M4 17h10', 'active' => 'admin.plans'],
-                ['route' => 'admin.pages', 'label' => 'Pages', 'icon' => 'M6 3h9l5 5v13H6z', 'active' => 'admin.pages'],
-                ['route' => 'admin.languages', 'label' => 'Languages', 'icon' => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18', 'active' => 'admin.languages'],
-            ]],
             ['heading' => 'Account', 'links' => [
                 ['route' => 'admin.profile', 'label' => 'Profile', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', 'active' => 'admin.profile'],
             ]],
@@ -61,24 +56,24 @@
     </style>
 
     <div class="min-h-screen bg-[#f4f6fb] text-slate-800">
-        <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-            <div class="flex h-20 shrink-0 items-center border-b border-slate-200 px-6">
+        <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/10 bg-[#003049] lg:flex">
+            <div class="flex h-20 shrink-0 items-center border-b border-white/10 px-6">
                 <a href="{{ route('admin.dashboard') }}">
-                    <img src="{{ asset('images/capitalpath-logo.svg') }}" alt="CapitalPath" class="h-10 w-auto">
+                    <img src="{{ asset('images/capitalpath-logo-white.svg') }}" alt="CapitalPath" class="h-10 w-auto">
                 </a>
             </div>
-            <div class="mx-4 mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Account overview</p>
+            <div class="mx-4 mt-4 rounded-xl border border-white/10 bg-white/5 p-4">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">Account overview</p>
                 <div class="mt-3 space-y-2 text-xs">
-                    <div class="flex items-center justify-between font-semibold text-slate-600">
+                    <div class="flex items-center justify-between font-semibold text-slate-200">
                         <span>Active accounts</span>
                         <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">{{ number_format($activeAccounts) }}</span>
                     </div>
-                    <a href="{{ route('admin.users', ['status' => 'suspended']) }}" class="flex items-center justify-between font-semibold text-slate-600 transition hover:text-[#FF1493]">
+                    <a href="{{ route('admin.users', ['status' => 'suspended']) }}" class="flex items-center justify-between font-semibold text-slate-200 transition hover:text-[#FF1493]">
                         <span>Deactivated</span>
                         <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">{{ number_format($deactivatedAccounts) }}</span>
                     </a>
-                    <a href="{{ route('admin.requests', ['type' => 'admin_activity']) }}" class="flex items-center justify-between font-semibold text-slate-600 transition hover:text-[#FF1493]">
+                    <a href="{{ route('admin.requests', ['type' => 'admin_activity']) }}" class="flex items-center justify-between font-semibold text-slate-200 transition hover:text-[#FF1493]">
                         <span>Deleted accounts</span>
                         <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ number_format($deletedAccounts) }}</span>
                     </a>
@@ -101,13 +96,13 @@
                                         $isActive = $isActive && request()->query($queryKey) !== $queryValue;
                                     }
                                 @endphp
-                                <a href="{{ route($link['route'], $link['query'] ?? []) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ $isActive ? 'bg-[#FF1493] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
+                                <a href="{{ route($link['route'], $link['query'] ?? []) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ $isActive ? 'bg-[#FF1493] text-white shadow-sm' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $link['icon'] }}"></path></svg>
                                     <span class="flex-1">{{ $link['label'] }}</span>
                                     @if (($link['badge'] ?? 0) > 0)
                                         <span class="flex items-center gap-1">
                                             <svg class="h-3.5 w-3.5 shrink-0 sidebar-bell-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-5-5.9V4a1 1 0 1 0-2 0v1.1A6 6 0 0 0 6 11v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"></path></svg>
-                                            <span class="rounded-full bg-[#003049] px-1.5 py-0.5 text-[10px] font-bold text-white">{{ $link['badge'] }}</span>
+                                            <span class="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#003049]">{{ $link['badge'] }}</span>
                                         </span>
                                     @endif
                                 </a>
@@ -120,27 +115,27 @@
 
         <div class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden" data-admin-menu-backdrop></div>
 
-        <aside class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:hidden" data-admin-menu>
-            <div class="flex h-20 shrink-0 items-center justify-between border-b border-slate-200 px-5">
+        <aside class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-white/10 bg-[#003049] transition-transform duration-300 lg:hidden" data-admin-menu>
+            <div class="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
                 <a href="{{ route('admin.dashboard') }}">
-                    <img src="{{ asset('images/capitalpath-logo.svg') }}" alt="CapitalPath" class="h-9 w-auto">
+                    <img src="{{ asset('images/capitalpath-logo-white.svg') }}" alt="CapitalPath" class="h-9 w-auto">
                 </a>
-                <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600" data-admin-menu-close aria-label="Close menu">
+                <button type="button" class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-slate-200" data-admin-menu-close aria-label="Close menu">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
                 </button>
             </div>
-            <div class="mx-4 mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Account overview</p>
+            <div class="mx-4 mt-4 rounded-xl border border-white/10 bg-white/5 p-4">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">Account overview</p>
                 <div class="mt-3 space-y-2 text-xs">
-                    <div class="flex items-center justify-between font-semibold text-slate-600">
+                    <div class="flex items-center justify-between font-semibold text-slate-200">
                         <span>Active accounts</span>
                         <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">{{ number_format($activeAccounts) }}</span>
                     </div>
-                    <a href="{{ route('admin.users', ['status' => 'suspended']) }}" class="flex items-center justify-between font-semibold text-slate-600 transition hover:text-[#FF1493]">
+                    <a href="{{ route('admin.users', ['status' => 'suspended']) }}" class="flex items-center justify-between font-semibold text-slate-200 transition hover:text-[#FF1493]">
                         <span>Deactivated</span>
                         <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">{{ number_format($deactivatedAccounts) }}</span>
                     </a>
-                    <a href="{{ route('admin.requests', ['type' => 'admin_activity']) }}" class="flex items-center justify-between font-semibold text-slate-600 transition hover:text-[#FF1493]">
+                    <a href="{{ route('admin.requests', ['type' => 'admin_activity']) }}" class="flex items-center justify-between font-semibold text-slate-200 transition hover:text-[#FF1493]">
                         <span>Deleted accounts</span>
                         <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ number_format($deletedAccounts) }}</span>
                     </a>
@@ -163,13 +158,13 @@
                                         $isActive = $isActive && request()->query($queryKey) !== $queryValue;
                                     }
                                 @endphp
-                                <a href="{{ route($link['route'], $link['query'] ?? []) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ $isActive ? 'bg-[#FF1493] text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                                <a href="{{ route($link['route'], $link['query'] ?? []) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ $isActive ? 'bg-[#FF1493] text-white' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $link['icon'] }}"></path></svg>
                                     <span class="flex-1">{{ $link['label'] }}</span>
                                     @if (($link['badge'] ?? 0) > 0)
                                         <span class="flex items-center gap-1">
                                             <svg class="h-3.5 w-3.5 shrink-0 sidebar-bell-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-5-5.9V4a1 1 0 1 0-2 0v1.1A6 6 0 0 0 6 11v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"></path></svg>
-                                            <span class="rounded-full bg-[#003049] px-1.5 py-0.5 text-[10px] font-bold text-white">{{ $link['badge'] }}</span>
+                                            <span class="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#003049]">{{ $link['badge'] }}</span>
                                         </span>
                                     @endif
                                 </a>
@@ -180,7 +175,7 @@
 
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
-                    <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-slate-600 transition hover:bg-slate-100">Logout</button>
+                    <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-slate-200 transition hover:bg-white/10 hover:text-white">Logout</button>
                 </form>
             </nav>
         </aside>
