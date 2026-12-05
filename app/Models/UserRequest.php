@@ -35,6 +35,8 @@ class UserRequest extends Model
 
     public const TYPE_LOSS = 'loss';
 
+    public const TYPE_ADMIN_ACTIVITY = 'admin_activity';
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_ACCEPTED = 'accepted';
@@ -95,6 +97,7 @@ class UserRequest extends Model
             self::TYPE_PROFIT => 'Profit',
             self::TYPE_DEDUCT => 'Deduct',
             self::TYPE_LOSS => 'Loss',
+            self::TYPE_ADMIN_ACTIVITY => 'Admin Activity',
             default => ucfirst(str_replace('_', ' ', (string) $this->type)),
         };
     }

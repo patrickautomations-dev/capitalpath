@@ -5,7 +5,7 @@
             <p class="mt-1 text-xs text-slate-500">Review and reply to client requests.</p>
         </div>
         <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <thead class="bg-[#003049] text-xs uppercase tracking-wider text-white">
                 <tr><th class="px-6 py-3">Subject</th><th class="px-6 py-3">User</th><th class="px-6 py-3">Updated</th><th class="px-6 py-3">Status</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">

@@ -206,7 +206,7 @@ class ProtectedPagesTest extends TestCase
                 'proof' => UploadedFile::fake()->image('proof.png'),
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Deposit proof uploaded via USDT (TRC20). Awaiting admin approval.');
+            ->assertSessionHas('status', 'Deposit proof uploaded via USDT (TRC20). Awaiting funds to reflect on the blockchain.');
 
         $this->assertCount(1, Storage::disk('public')->allFiles('deposit-proofs'));
         $this->assertDatabaseHas('user_requests', [

@@ -5,7 +5,7 @@
             <a href="{{ route('admin.page.create') }}" class="rounded-lg bg-[#FF1493] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d90f7f]">Add page</a>
         </div>
         <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <thead class="bg-[#003049] text-xs uppercase tracking-wider text-white">
                 <tr><th class="px-6 py-3">Title</th><th class="px-6 py-3">Slug</th><th class="px-6 py-3">Updated</th><th class="px-6 py-3">Status</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">

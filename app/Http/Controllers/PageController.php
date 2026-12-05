@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CopyTrader;
 use App\Models\User;
 use App\Models\UserRequest;
 use App\Models\WalletAddress;
@@ -496,7 +497,7 @@ class PageController extends Controller
             'proof_path' => $proofPath,
         ]);
 
-        return redirect()->route('deposit')->with('status', 'Deposit proof uploaded via '.$wallet->network.'. Awaiting admin approval.');
+        return redirect()->route('deposit')->with('status', 'Deposit proof uploaded via '.$wallet->network.'. Awaiting funds to reflect on the blockchain.');
     }
 
     public function storeInvestment(Request $request): RedirectResponse
@@ -657,17 +658,31 @@ class PageController extends Controller
 
     private function copyTraders(): array
     {
+        $traders = CopyTrader::query()->active()->get();
+
+        if ($traders->isEmpty()) {
+            return $this->legacyCopyTraders();
+        }
+
+        return $traders->map(fn (CopyTrader $trader): array => $trader->toTraderArray())->all();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function legacyCopyTraders(): array
+    {
         return [
-            ['id' => 1, 'name' => 'Ben Crypto', 'image' => 'ben-crypto.jpeg', 'return_rate' => '97%', 'followers' => '47,487', 'copiers' => '17,487', 'accuracy' => '97.65%'],
-            ['id' => 2, 'name' => 'Bitbull', 'image' => 'bitbull.jpeg', 'return_rate' => '91%', 'followers' => '46,843', 'copiers' => '15,840', 'accuracy' => '97%'],
-            ['id' => 5, 'name' => 'Crypto Crush', 'image' => 'crypto-crush.jpeg', 'return_rate' => '96.90%', 'followers' => '54,043', 'copiers' => '19,316', 'accuracy' => '97%'],
-            ['id' => 6, 'name' => 'Crypto Hulk', 'image' => 'crypto-hulk.jpg', 'return_rate' => '95.79%', 'followers' => '64,071', 'copiers' => '27,122', 'accuracy' => '96%'],
-            ['id' => 7, 'name' => 'Crypto Jack', 'image' => 'crypto-jack.jpeg', 'return_rate' => '98.95%', 'followers' => '78,653', 'copiers' => '57,983', 'accuracy' => '98%'],
-            ['id' => 8, 'name' => 'Crypto Kid', 'image' => 'crypto-kid.jpeg', 'return_rate' => '94%', 'followers' => '56,265', 'copiers' => '22,714', 'accuracy' => '99%'],
-            ['id' => 9, 'name' => 'Cryptoes', 'image' => 'cryptoes.jpeg', 'return_rate' => '90.09%', 'followers' => '54,616', 'copiers' => '18,320', 'accuracy' => '91%'],
-            ['id' => 10, 'name' => 'Cryptosage26_AI', 'image' => 'cryptosage26-ai.jpeg', 'return_rate' => '96%', 'followers' => '50,099', 'copiers' => '19,122', 'accuracy' => '98%'],
-            ['id' => 11, 'name' => 'Crypto Daily Trade Signals', 'image' => 'crypto-daily-trade-signals.jpeg', 'return_rate' => '98%', 'followers' => '39,060', 'copiers' => '11,348', 'accuracy' => '98%'],
-            ['id' => 12, 'name' => 'Giovanni Santostasi', 'image' => 'giovanni-santostasi.jpeg', 'return_rate' => '99.67%', 'followers' => '53,083', 'copiers' => '11,713', 'accuracy' => '96%'],
+            ['id' => 1, 'name' => 'Ben Crypto', 'handle' => '@BenCrypto', 'image' => 'ben-crypto.jpeg', 'return_rate' => '97%', 'followers' => '47,487', 'copiers' => '17,487', 'accuracy' => '97.65%'],
+            ['id' => 2, 'name' => 'Bitbull', 'handle' => '@Bitbull', 'image' => 'bitbull.jpeg', 'return_rate' => '91%', 'followers' => '46,843', 'copiers' => '15,840', 'accuracy' => '97%'],
+            ['id' => 5, 'name' => 'Crypto Crush', 'handle' => '@CryptoCrush', 'image' => 'crypto-crush.jpeg', 'return_rate' => '96.90%', 'followers' => '54,043', 'copiers' => '19,316', 'accuracy' => '97%'],
+            ['id' => 6, 'name' => 'Crypto Hulk', 'handle' => '@CryptoHulk', 'image' => 'crypto-hulk.jpg', 'return_rate' => '95.79%', 'followers' => '64,071', 'copiers' => '27,122', 'accuracy' => '96%'],
+            ['id' => 7, 'name' => 'Crypto Jack', 'handle' => '@CryptoJack', 'image' => 'crypto-jack.jpeg', 'return_rate' => '98.95%', 'followers' => '78,653', 'copiers' => '57,983', 'accuracy' => '98%'],
+            ['id' => 8, 'name' => 'Crypto Kid', 'handle' => '@CryptoKid', 'image' => 'crypto-kid.jpeg', 'return_rate' => '94%', 'followers' => '56,265', 'copiers' => '22,714', 'accuracy' => '99%'],
+            ['id' => 9, 'name' => 'Cryptoes', 'handle' => '@Cryptoes', 'image' => 'cryptoes.jpeg', 'return_rate' => '90.09%', 'followers' => '54,616', 'copiers' => '18,320', 'accuracy' => '91%'],
+            ['id' => 10, 'name' => 'Cryptosage26_AI', 'handle' => '@Cryptosage26AI', 'image' => 'cryptosage26-ai.jpeg', 'return_rate' => '96%', 'followers' => '50,099', 'copiers' => '19,122', 'accuracy' => '98%'],
+            ['id' => 11, 'name' => 'Crypto Daily Trade Signals', 'handle' => '@CryptoDailyTradeSignals', 'image' => 'crypto-daily-trade-signals.jpeg', 'return_rate' => '98%', 'followers' => '39,060', 'copiers' => '11,348', 'accuracy' => '98%'],
+            ['id' => 12, 'name' => 'Giovanni Santostasi', 'handle' => '@GiovanniSantostasi', 'image' => 'giovanni-santostasi.jpeg', 'return_rate' => '99.67%', 'followers' => '53,083', 'copiers' => '11,713', 'accuracy' => '96%'],
         ];
     }
 }

@@ -42,14 +42,18 @@
             <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @forelse ($traders as $trader)
                     @php
-                        $handle = '@'.str_replace(' ', '', $trader['name']);
+                        $handle = $trader['handle'] ?? '@'.str_replace(' ', '', $trader['name']);
                         $investors = (int) str_replace(',', '', $trader['copiers']);
                         $totalInvestments = $investors * 500;
                     @endphp
 
                     <article class="flex h-full flex-col rounded-xl border border-white/10 bg-[#0D2B40] p-4 shadow-none">
                         <div class="flex items-start gap-3">
-                            <img src="{{ asset('images/traders/'.$trader['image']) }}" alt="{{ $trader['name'] }}" class="h-14 w-14 shrink-0 rounded-lg object-cover">
+                            @if (! empty($trader['image']) && file_exists(public_path('images/traders/'.$trader['image'])))
+                                <img src="{{ asset('images/traders/'.$trader['image']) }}" alt="{{ $trader['name'] }}" class="h-14 w-14 shrink-0 rounded-lg object-cover">
+                            @else
+                                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#FF1493] text-lg font-bold text-white">{{ strtoupper(Str::substr($trader['name'], 0, 1)) }}</div>
+                            @endif
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-white">{{ $trader['name'] }}</p>
                                 <p class="truncate text-xs text-slate-400">({{ $handle }})</p>

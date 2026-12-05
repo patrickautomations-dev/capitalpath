@@ -14,15 +14,19 @@
 
                 <div class="mt-4 grid gap-5 md:grid-cols-[220px_1fr]">
                     <div class="trader-image mx-auto max-w-[200px] overflow-hidden rounded-lg border-4 border-slate-200">
-                        <img src="{{ asset('images/traders/'.$trader['image']) }}" alt="{{ $trader['name'] }}" class="w-full">
+                        @if (! empty($trader['image']) && file_exists(public_path('images/traders/'.$trader['image'])))
+                            <img src="{{ asset('images/traders/'.$trader['image']) }}" alt="{{ $trader['name'] }}" class="w-full">
+                        @else
+                            <div class="flex aspect-square w-full items-center justify-center bg-[#FF1493] text-6xl font-bold text-white">{{ strtoupper(Str::substr($trader['name'], 0, 1)) }}</div>
+                        @endif
                     </div>
 
                     <div class="overflow-hidden rounded-lg border border-slate-200">
                         <table class="w-full text-left text-sm">
                             <tbody class="divide-y divide-slate-200">
                                 <tr class="odd:bg-slate-50"><th class="w-[30%] px-4 py-3 font-semibold">Trader Name</th><td class="px-4 py-3">{{ $trader['name'] }}</td></tr>
-                                <tr><th class="px-4 py-3 font-semibold">Trading Style</th><td class="px-4 py-3"></td></tr>
-                                <tr class="odd:bg-slate-50"><th class="px-4 py-3 font-semibold">Markets Traded</th><td class="px-4 py-3"></td></tr>
+                                <tr><th class="px-4 py-3 font-semibold">Trading Style</th><td class="px-4 py-3">{{ $trader['trading_style'] ?? '—' }}</td></tr>
+                                <tr class="odd:bg-slate-50"><th class="px-4 py-3 font-semibold">Markets Traded</th><td class="px-4 py-3">{{ $trader['markets'] ?? '—' }}</td></tr>
                                 <tr><th class="px-4 py-3 font-semibold">Followers</th><td class="px-4 py-3">{{ str_replace(',', '', $trader['followers']) }}</td></tr>
                                 <tr class="odd:bg-slate-50"><th class="px-4 py-3 font-semibold">Copiers</th><td class="px-4 py-3">{{ str_replace(',', '', $trader['copiers']) }}</td></tr>
                                 <tr>

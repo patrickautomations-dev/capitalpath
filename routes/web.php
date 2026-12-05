@@ -66,6 +66,7 @@ Route::middleware(['auth', 'suspended'])->group(function (): void {
     Route::post('/reset-password', [PageController::class, 'updatePassword'])->name('user.password.update');
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/impersonate/leave', [AdminController::class, 'leaveImpersonation'])->name('impersonate.leave');
 });
 
 Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(function (): void {
@@ -74,9 +75,20 @@ Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(functi
     Route::get('/plan', [AdminController::class, 'plans'])->name('admin.plans');
     Route::get('/plan/create', [AdminController::class, 'planCreate'])->name('admin.plan.create');
     Route::get('/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('admin.users.show');
+    Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
     Route::post('/users/{user}/balance', [AdminController::class, 'adjustBalance'])->name('admin.users.balance');
     Route::post('/users/{user}/suspend', [AdminController::class, 'toggleSuspension'])->name('admin.users.suspend');
+    Route::post('/users/{user}/impersonate', [AdminController::class, 'impersonate'])->name('admin.users.impersonate');
     Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+    Route::get('/copy-traders', [AdminController::class, 'copyTraders'])->name('admin.copy-traders');
+    Route::post('/copy-traders', [AdminController::class, 'storeCopyTrader'])->name('admin.copy-traders.store');
+    Route::get('/copy-traders/{copyTrader}/edit', [AdminController::class, 'editCopyTrader'])->name('admin.copy-traders.edit');
+    Route::put('/copy-traders/{copyTrader}', [AdminController::class, 'updateCopyTrader'])->name('admin.copy-traders.update');
+    Route::post('/copy-traders/{copyTrader}/toggle', [AdminController::class, 'toggleCopyTrader'])->name('admin.copy-traders.toggle');
+    Route::delete('/copy-traders/{copyTrader}', [AdminController::class, 'destroyCopyTrader'])->name('admin.copy-traders.destroy');
+    Route::get('/reports/investments', [AdminController::class, 'investmentReport'])->name('admin.reports.investments');
+    Route::get('/reports/withdrawals', [AdminController::class, 'withdrawalReport'])->name('admin.reports.withdrawals');
     Route::get('/pages', [AdminController::class, 'pages'])->name('admin.pages');
     Route::get('/pages/create', [AdminController::class, 'pageCreate'])->name('admin.page.create');
     Route::get('/gateway', [AdminController::class, 'gateways'])->name('admin.gateways');

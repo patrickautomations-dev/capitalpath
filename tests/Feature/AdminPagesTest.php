@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\CopyTrader;
 use App\Models\User;
 use App\Models\UserRequest;
 use App\Models\WalletAddress;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminPagesTest extends TestCase
@@ -64,6 +67,9 @@ class AdminPagesTest extends TestCase
             '/admin/plan',
             '/admin/plan/create',
             '/admin/users',
+            '/admin/copy-traders',
+            '/admin/reports/investments',
+            '/admin/reports/withdrawals',
             '/admin/pages',
             '/admin/pages/create',
             '/admin/gateway',
@@ -115,7 +121,7 @@ class AdminPagesTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_dashboard_shows_real_user_activity(): void
+    public function test_admin_dashboard_shows_real_user_and_money_totals(): void
     {
         $admin = User::factory()->admin()->create();
         $user = User::factory()->create(['name' => 'Dashboard User']);
@@ -137,13 +143,14 @@ class AdminPagesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Registered users')
-            ->assertSee('1,250.00')
+            ->assertSee('Total users')
+            ->assertSee('Total active users')
+            ->assertSee('Total deactivated users')
             ->assertSee('300.00')
             ->assertSee('Dashboard User')
-            ->assertSee('Deposit')
-            ->assertSee('Withdrawal')
-            ->assertSee('New registration')
+            ->assertDontSee('Recent user activity')
+            ->assertDontSee('Quick links')
+            ->assertDontSee('Pending money requests')
             ->assertDontSee('1,284')
             ->assertDontSee('$248,600')
             ->assertDontSee('$8,420');
@@ -422,9 +429,35 @@ class AdminPagesTest extends TestCase
             ->get(route('admin.requests'))
             ->assertOk()
             ->assertSee('User requests')
+            ->assertSee('Pending money requests')
             ->assertSee('Verification for Request User')
             ->assertSee('Accept')
             ->assertSee('Reject');
+    }
+
+    public function test_admin_can_see_deposit_proof_on_requests_page(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Proof User']);
+        $proofPath = UploadedFile::fake()->image('proof.png')->store('deposit-proofs', 'public');
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'title' => 'Deposit via Ethereum (ETH)',
+            'amount' => 50,
+            'proof_path' => $proofPath,
+            'status' => UserRequest::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.requests'))
+            ->assertOk()
+            ->assertSee('Proof User')
+            ->assertSee('View proof')
+            ->assertSee(Storage::disk('public')->url($proofPath), false);
     }
 
     public function test_admin_can_accept_deposit_request_and_credit_balance(): void
@@ -581,5 +614,209 @@ class AdminPagesTest extends TestCase
         $this->assertSame('0.00', $user->total_copy);
         $this->assertSame('0.00', $user->active_copy);
         $this->assertSame(UserRequest::STATUS_REJECTED, $userRequest->fresh()->status);
+    }
+
+    public function test_admin_can_create_update_and_delete_copy_traders(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.copy-traders.store'), [
+                'name' => 'Test Trader',
+                'handle' => '@TestTrader',
+                'return_rate' => '99%',
+                'accuracy' => '98.5%',
+                'followers' => 1200,
+                'copiers' => 640,
+                'trading_style' => 'Swing trading',
+                'markets' => 'Crypto',
+                'sort_order' => 3,
+                'is_active' => 1,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Copy trader Test Trader added successfully.');
+
+        $trader = CopyTrader::query()->where('name', 'Test Trader')->firstOrFail();
+
+        $this->assertDatabaseHas('user_requests', [
+            'type' => UserRequest::TYPE_ADMIN_ACTIVITY,
+            'title' => 'Added copy trader: Test Trader',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.copy-traders.edit', $trader))
+            ->assertOk()
+            ->assertSee('Edit copy trader');
+
+        $this->actingAs($user)
+            ->get(route('traders'))
+            ->assertOk()
+            ->assertSee('Test Trader')
+            ->assertSee('@TestTrader');
+
+        $this->actingAs($admin)
+            ->put(route('admin.copy-traders.update', $trader), [
+                'name' => 'Test Trader Updated',
+                'handle' => '@TestTraderUpdated',
+                'return_rate' => '97%',
+                'accuracy' => '96%',
+                'followers' => 1500,
+                'copiers' => 700,
+                'sort_order' => 4,
+                'is_active' => 1,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Copy trader Test Trader Updated updated successfully.');
+
+        $this->assertDatabaseHas('copy_traders', [
+            'id' => $trader->id,
+            'name' => 'Test Trader Updated',
+            'followers' => 1500,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.copy-traders.destroy', $trader))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Copy trader Test Trader Updated removed.');
+
+        $this->assertDatabaseMissing('copy_traders', ['id' => $trader->id]);
+    }
+
+    public function test_admin_can_toggle_copy_trader_visibility(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $trader = CopyTrader::factory()->create(['name' => 'Toggle Trader', 'is_active' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.copy-traders.toggle', $trader))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Copy trader Toggle Trader is now paused.');
+
+        $this->assertFalse($trader->fresh()->is_active);
+    }
+
+    public function test_admin_can_update_user_profile_details(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Profile User']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.users.update', $user), [
+                'name' => 'Updated Profile User',
+                'username' => 'updated_profile',
+                'email' => $user->email,
+                'phone' => '+15550001111',
+                'country' => 'Canada',
+                'currency' => 'CAD',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Profile updated for Updated Profile User.');
+
+        $user->refresh();
+        $this->assertSame('Updated Profile User', $user->name);
+        $this->assertSame('updated_profile', $user->username);
+        $this->assertSame('+15550001111', $user->phone);
+        $this->assertSame('Canada', $user->country);
+        $this->assertSame('CAD', $user->currency);
+    }
+
+    public function test_admin_can_process_a_withdrawal_from_user_balance(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create([
+            'name' => 'Withdrawal Target',
+            'main_balance' => 1000,
+            'total_withdrawals' => 0,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.balance', $user), ['action' => 'withdraw_balance', 'amount' => 250])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Processed $250.00 withdrawal for Withdrawal Target.');
+
+        $user->refresh();
+        $this->assertSame('750.00', $user->main_balance);
+        $this->assertSame('250.00', $user->total_withdrawals);
+
+        $this->assertDatabaseHas('user_requests', [
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_WITHDRAWAL,
+            'title' => 'Withdrawal processed',
+            'amount' => 250,
+        ]);
+    }
+
+    public function test_admin_can_impersonate_a_user_and_return_to_admin(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Impersonating Admin']);
+        $user = User::factory()->create(['name' => 'Impersonated User']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.impersonate', $user))
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user->fresh());
+        $this->assertSame($admin->id, session('impersonator_id'));
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Admin impersonation active')
+            ->assertSee('Impersonated User');
+
+        $this->assertDatabaseHas('user_requests', [
+            'type' => UserRequest::TYPE_ADMIN_ACTIVITY,
+            'title' => 'Started impersonating Impersonated User',
+        ]);
+
+        $this->post(route('impersonate.leave'))
+            ->assertRedirect(route('admin.users'));
+
+        $this->assertAuthenticatedAs($admin->fresh());
+        $this->assertNull(session('impersonator_id'));
+    }
+
+    public function test_admin_cannot_impersonate_admins_or_suspended_users(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $otherAdmin = User::factory()->admin()->create();
+        $suspended = User::factory()->create(['is_suspended' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.impersonate', $otherAdmin))
+            ->assertSessionHas('status', 'Administrator accounts cannot be impersonated.');
+
+        $this->assertAuthenticatedAs($admin);
+
+        $this->post(route('admin.users.impersonate', $suspended))
+            ->assertSessionHas('status', 'Suspended accounts cannot be impersonated.');
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_admin_user_detail_page_shows_profile_and_history(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create([
+            'name' => 'Detail User',
+            'phone' => '+15551234567',
+            'country' => 'Nigeria',
+        ]);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'title' => 'Detail deposit request',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee('Detail User')
+            ->assertSee('+15551234567')
+            ->assertSee('Nigeria')
+            ->assertSee('Manage funds')
+            ->assertSee('contact details')
+            ->assertSee('Detail deposit request');
     }
 }

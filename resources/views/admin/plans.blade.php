@@ -8,7 +8,7 @@
             <a href="{{ route('admin.plan.create') }}" class="rounded-lg bg-[#FF1493] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d90f7f]">Add plan</a>
         </div>
         <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <thead class="bg-[#003049] text-xs uppercase tracking-wider text-white">
                 <tr><th class="px-6 py-3">Name</th><th class="px-6 py-3">Return</th><th class="px-6 py-3">Capital range</th><th class="px-6 py-3">Status</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">

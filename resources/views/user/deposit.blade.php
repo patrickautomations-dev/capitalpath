@@ -10,10 +10,6 @@
     @endphp
 
     <div class="mx-auto max-w-6xl">
-        @if (session('status'))
-            <div class="mb-4 rounded-xl border border-[#0CA24B]/40 bg-[#0CA24B]/10 px-4 py-3 text-sm text-emerald-200">{{ session('status') }}</div>
-        @endif
-
         @if ($errors->any())
             <div class="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 <ul class="list-inside list-disc space-y-1">

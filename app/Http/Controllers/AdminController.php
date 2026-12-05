@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CopyTrader;
 use App\Models\User;
 use App\Models\UserRequest;
 use App\Models\WalletAddress;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -87,44 +89,16 @@ class AdminController extends Controller
 
     public function dashboard(): View
     {
-        $requests = UserRequest::query()->with('user')->latest()->limit(10)->get();
-        $recentUsers = User::query()->where('is_admin', false)->latest()->limit(10)->get();
-
-        $requestActivity = $requests->map(function (UserRequest $userRequest): array {
-            return [
-                'user' => $userRequest->user?->name ?? 'Guest',
-                'activity' => $userRequest->typeLabel(),
-                'amount' => $userRequest->amount === null ? '—' : '$'.number_format((float) $userRequest->amount, 2),
-                'status' => $userRequest->statusLabel(),
-                'date' => $userRequest->created_at?->format('M d, Y') ?? '—',
-                'timestamp' => $userRequest->created_at?->timestamp ?? 0,
-            ];
-        });
-
-        $registrationActivity = $recentUsers->map(function (User $user): array {
-            return [
-                'user' => $user->name,
-                'activity' => 'New registration',
-                'amount' => '—',
-                'status' => $user->is_suspended ? 'Suspended' : 'Joined',
-                'date' => $user->created_at?->format('M d, Y') ?? '—',
-                'timestamp' => $user->created_at?->timestamp ?? 0,
-            ];
-        });
-
-        $recentActivity = $requestActivity->concat($registrationActivity)
-            ->sortByDesc('timestamp')
-            ->take(10)
-            ->values()
-            ->all();
-
         return view('admin.dashboard', [
             'totalUsers' => User::query()->where('is_admin', false)->count(),
-            'pendingRequests' => UserRequest::query()->pending()->count(),
-            'approvedDeposits' => (float) UserRequest::query()->where('type', UserRequest::TYPE_DEPOSIT)->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
+            'activeUsers' => User::query()->where('is_admin', false)->where('is_suspended', false)->count(),
+            'deactivatedUsers' => User::query()->where('is_admin', false)->where('is_suspended', true)->count(),
+            'totalInvested' => (float) UserRequest::query()->where('type', UserRequest::TYPE_INVESTMENT)->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
+            'pendingInvestments' => (float) UserRequest::query()->where('type', UserRequest::TYPE_INVESTMENT)->where('status', UserRequest::STATUS_PENDING)->sum('amount'),
+            'totalProfit' => (float) User::query()->where('is_admin', false)->sum('profit_balance'),
+            'totalWithdrawn' => (float) UserRequest::query()->where('type', UserRequest::TYPE_WITHDRAWAL)->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
             'pendingWithdrawals' => (float) UserRequest::query()->where('type', UserRequest::TYPE_WITHDRAWAL)->where('status', UserRequest::STATUS_PENDING)->sum('amount'),
-            'openTickets' => UserRequest::query()->where('type', UserRequest::TYPE_TICKET)->where('status', UserRequest::STATUS_PENDING)->count(),
-            'recentActivity' => $recentActivity,
+            'users' => User::query()->where('is_admin', false)->latest()->paginate(10, ['*'], 'users_page'),
         ]);
     }
 
@@ -190,11 +164,115 @@ class AdminController extends Controller
         return back()->with('status', 'Wallet addresses updated successfully.');
     }
 
-    public function users(): View
+    public function users(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', '');
+
+        $query = User::query()->where('is_admin', false)->latest();
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search): void {
+                $builder->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhere('phone', 'like', '%'.$search.'%')
+                    ->orWhere('username', 'like', '%'.$search.'%');
+            });
+        }
+
+        if ($status === 'suspended') {
+            $query->where('is_suspended', true);
+        } elseif ($status === 'active') {
+            $query->where('is_suspended', false);
+        }
+
         return view('admin.users', [
-            'users' => User::query()->orderBy('id')->get(),
+            'users' => $query->paginate(15)->withQueryString(),
+            'search' => $search,
+            'status' => $status,
         ]);
+    }
+
+    public function showUser(User $user): View
+    {
+        return view('admin.user-detail', [
+            'user' => $user,
+            'requests' => $user->requests()->with('reviewer')->latest()->limit(30)->get(),
+        ]);
+    }
+
+    public function updateUser(Request $request, User $user): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'currency' => ['nullable', 'string', 'max:10'],
+        ]);
+
+        $user->update($validated);
+
+        if (! $request->user()->is($user)) {
+            $this->logActivity('Updated profile for '.$user->name, 'Admin edited contact and profile details.', $user->id);
+        }
+
+        return back()->with('status', 'Profile updated for '.$user->name.'.');
+    }
+
+    public function impersonate(Request $request, User $user): RedirectResponse
+    {
+        $admin = $request->user();
+
+        if ($user->is($admin)) {
+            return back()->with('status', 'You are already signed in as this account.');
+        }
+
+        if ($user->is_admin) {
+            return back()->with('status', 'Administrator accounts cannot be impersonated.');
+        }
+
+        if ($user->is_suspended) {
+            return back()->with('status', 'Suspended accounts cannot be impersonated.');
+        }
+
+        $this->logActivity('Started impersonating '.$user->name, 'Admin launched a login-as session.', $user->id);
+
+        $request->session()->put('impersonator_id', $admin->id);
+        $request->session()->put('impersonator_name', $admin->name);
+        $request->session()->regenerate();
+
+        Auth::login($user);
+
+        return redirect()->route('dashboard')->with('status', 'You are now viewing '.$user->name.'\'s account.');
+    }
+
+    public function leaveImpersonation(Request $request): RedirectResponse
+    {
+        $adminId = (int) $request->session()->pull('impersonator_id', 0);
+        $request->session()->forget('impersonator_name');
+
+        if ($adminId === 0) {
+            return redirect()->route('dashboard');
+        }
+
+        $admin = User::query()->find($adminId);
+
+        if ($admin === null) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login');
+        }
+
+        Auth::login($admin);
+        $request->session()->regenerate();
+
+        $this->logActivity('Returned to admin from impersonation', 'Admin ended the login-as session.', $admin->id);
+
+        return redirect()->route('admin.users')->with('status', 'Returned to the admin panel.');
     }
 
     public function adjustBalance(Request $request, User $user): RedirectResponse
@@ -204,7 +282,7 @@ class AdminController extends Controller
         }
 
         $validated = $request->validate([
-            'action' => ['required', Rule::in(['credit_balance', 'debit_balance', 'add_profit', 'deduct_profit'])],
+            'action' => ['required', Rule::in(['credit_balance', 'debit_balance', 'add_profit', 'deduct_profit', 'withdraw_balance'])],
             'amount' => ['required', 'numeric', 'min:0.01', 'max:1000000000'],
         ]);
 
@@ -215,7 +293,7 @@ class AdminController extends Controller
         return DB::transaction(function () use ($action, $amount, $user, $adminId): RedirectResponse {
             $account = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            if ($action === 'debit_balance' && $amount > (float) $account->main_balance) {
+            if (in_array($action, ['debit_balance', 'withdraw_balance'], true) && $amount > (float) $account->main_balance) {
                 return back()->withErrors(['amount' => 'The amount exceeds the user balance.']);
             }
 
@@ -228,6 +306,7 @@ class AdminController extends Controller
                 'debit_balance' => $account->decrement('main_balance', $amount),
                 'add_profit' => $this->creditProfit($account, $amount),
                 'deduct_profit' => $account->decrement('profit_balance', $amount),
+                'withdraw_balance' => $this->debitWithdrawal($account, $amount),
             };
 
             $ledger = [
@@ -235,6 +314,7 @@ class AdminController extends Controller
                 'debit_balance' => ['type' => UserRequest::TYPE_DEDUCT, 'title' => 'Balance debited', 'details' => 'Debited $'.number_format($amount, 2).' from available balance.'],
                 'add_profit' => ['type' => UserRequest::TYPE_PROFIT, 'title' => 'Profit', 'details' => 'Encountered a profit of $'.number_format($amount, 2).'.'],
                 'deduct_profit' => ['type' => UserRequest::TYPE_LOSS, 'title' => 'Loss', 'details' => 'Encountered a loss of $'.number_format($amount, 2).'.'],
+                'withdraw_balance' => ['type' => UserRequest::TYPE_WITHDRAWAL, 'title' => 'Withdrawal processed', 'details' => 'Admin processed a withdrawal of $'.number_format($amount, 2).' from available balance.'],
             ];
 
             $account->requests()->create([
@@ -252,7 +332,10 @@ class AdminController extends Controller
                 'debit_balance' => 'Debited $'.number_format($amount, 2).' from '.$account->name.'.',
                 'add_profit' => 'Added $'.number_format($amount, 2).' profit to '.$account->name.'.',
                 'deduct_profit' => 'Deducted $'.number_format($amount, 2).' profit from '.$account->name.'.',
+                'withdraw_balance' => 'Processed $'.number_format($amount, 2).' withdrawal for '.$account->name.'.',
             ];
+
+            $this->logActivity($messages[$action], 'Funds adjusted by an administrator.', $account->id);
 
             return back()->with('status', $messages[$action]);
         });
@@ -267,6 +350,12 @@ class AdminController extends Controller
         $user->is_suspended = ! $user->is_suspended;
         $user->save();
 
+        $this->logActivity(
+            ($user->is_suspended ? 'Deactivated account for ' : 'Reactivated account for ').$user->name,
+            'Account status changed by an administrator.',
+            $user->id,
+        );
+
         return back()->with('status', ($user->is_suspended ? 'Suspended account for ' : 'Reactivated account for ').$user->name.'.');
     }
 
@@ -279,7 +368,157 @@ class AdminController extends Controller
         $name = $user->name;
         $user->delete();
 
+        $this->logActivity('Deleted account for '.$name, 'Account removed by an administrator.');
+
         return back()->with('status', 'Deleted account for '.$name.'.');
+    }
+
+    public function copyTraders(): View
+    {
+        return view('admin.copy-traders', [
+            'traders' => CopyTrader::query()->orderBy('sort_order')->orderBy('id')->get(),
+        ]);
+    }
+
+    public function storeCopyTrader(Request $request): RedirectResponse
+    {
+        $validated = $this->validateCopyTrader($request);
+
+        $trader = CopyTrader::query()->create([
+            ...$this->copyTraderAttributes($validated),
+            'image' => $this->storeTraderImage($request),
+        ]);
+
+        $this->logActivity('Added copy trader: '.$trader->name, 'New strategy published to the copy trading page.');
+
+        return back()->with('status', 'Copy trader '.$trader->name.' added successfully.');
+    }
+
+    public function editCopyTrader(CopyTrader $copyTrader): View
+    {
+        return view('admin.copy-trader-edit', [
+            'trader' => $copyTrader,
+        ]);
+    }
+
+    public function updateCopyTrader(Request $request, CopyTrader $copyTrader): RedirectResponse
+    {
+        $validated = $this->validateCopyTrader($request, $copyTrader);
+
+        $copyTrader->update([
+            ...$this->copyTraderAttributes($validated),
+            'image' => $this->storeTraderImage($request, $copyTrader->image),
+        ]);
+
+        $this->logActivity('Updated copy trader: '.$copyTrader->name, 'Strategy details were changed by an administrator.');
+
+        return redirect()->route('admin.copy-traders')->with('status', 'Copy trader '.$copyTrader->name.' updated successfully.');
+    }
+
+    public function destroyCopyTrader(CopyTrader $copyTrader): RedirectResponse
+    {
+        $name = $copyTrader->name;
+        $copyTrader->delete();
+
+        $this->logActivity('Removed copy trader: '.$name, 'Strategy was removed from the copy trading page.');
+
+        return back()->with('status', 'Copy trader '.$name.' removed.');
+    }
+
+    public function toggleCopyTrader(CopyTrader $copyTrader): RedirectResponse
+    {
+        $copyTrader->update(['is_active' => ! $copyTrader->is_active]);
+
+        $this->logActivity(
+            ($copyTrader->is_active ? 'Activated' : 'Paused').' copy trader: '.$copyTrader->name,
+            'Strategy visibility was toggled by an administrator.',
+        );
+
+        return back()->with('status', 'Copy trader '.$copyTrader->name.' is now '.($copyTrader->is_active ? 'active' : 'paused').'.');
+    }
+
+    public function investmentReport(Request $request): View
+    {
+        return $this->renderReport(UserRequest::TYPE_INVESTMENT, (string) $request->query('status', ''), 'admin.reports.investments');
+    }
+
+    public function withdrawalReport(Request $request): View
+    {
+        return $this->renderReport(UserRequest::TYPE_WITHDRAWAL, (string) $request->query('status', ''), 'admin.reports.withdrawals');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function copyTraderAttributes(array $validated): array
+    {
+        return [
+            'name' => $validated['name'],
+            'handle' => $validated['handle'] ?? null,
+            'return_rate' => $validated['return_rate'],
+            'accuracy' => $validated['accuracy'],
+            'followers' => (int) ($validated['followers'] ?? 0),
+            'copiers' => (int) ($validated['copiers'] ?? 0),
+            'trading_style' => $validated['trading_style'] ?? null,
+            'markets' => $validated['markets'] ?? null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => (bool) ($validated['is_active'] ?? false),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateCopyTrader(Request $request, ?CopyTrader $copyTrader = null): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'handle' => ['nullable', 'string', 'max:100'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'return_rate' => ['required', 'string', 'max:20'],
+            'accuracy' => ['required', 'string', 'max:20'],
+            'followers' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'copiers' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'trading_style' => ['nullable', 'string', 'max:100'],
+            'markets' => ['nullable', 'string', 'max:100'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+    }
+
+    private function storeTraderImage(Request $request, ?string $current = null): ?string
+    {
+        if (! $request->hasFile('image')) {
+            return $current;
+        }
+
+        $file = $request->file('image');
+        $filename = Str::slug((string) $request->input('name', 'trader')).'-'.Str::random(6).'.'.$file->getClientOriginalExtension();
+        $file->move(public_path('images/traders'), $filename);
+
+        return $filename;
+    }
+
+    private function renderReport(string $type, string $status, string $view): View
+    {
+        $query = UserRequest::query()->with('user')->ofType($type)->latest();
+
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+
+        return view($view, [
+            'requests' => $query->paginate(25)->withQueryString(),
+            'status' => $status,
+            'totals' => [
+                'all' => (float) UserRequest::query()->ofType($type)->sum('amount'),
+                'accepted' => (float) UserRequest::query()->ofType($type)->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
+                'pending' => (float) UserRequest::query()->ofType($type)->where('status', UserRequest::STATUS_PENDING)->sum('amount'),
+                'rejected' => (float) UserRequest::query()->ofType($type)->where('status', UserRequest::STATUS_REJECTED)->sum('amount'),
+                'count' => UserRequest::query()->ofType($type)->count(),
+            ],
+        ]);
     }
 
     public function plans(): View
@@ -389,10 +628,23 @@ class AdminController extends Controller
             $query->where('status', $status);
         }
 
+        $moneyRequestTypes = [UserRequest::TYPE_DEPOSIT, UserRequest::TYPE_WITHDRAWAL, UserRequest::TYPE_INVESTMENT];
+
         return view('admin.requests', [
             'requests' => $query->get(),
             'type' => $type,
             'status' => $status,
+            'pendingMoneyRequests' => UserRequest::query()
+                ->whereIn('type', $moneyRequestTypes)
+                ->where('status', UserRequest::STATUS_PENDING)
+                ->count(),
+            'recentPendingMoneyRequests' => UserRequest::query()
+                ->with('user')
+                ->whereIn('type', $moneyRequestTypes)
+                ->where('status', UserRequest::STATUS_PENDING)
+                ->latest()
+                ->limit(5)
+                ->get(),
         ]);
     }
 
@@ -457,6 +709,25 @@ class AdminController extends Controller
     {
         $account->increment('profit_balance', $amount);
         $account->increment('main_balance', $amount);
+    }
+
+    private function debitWithdrawal(User $account, float $amount): void
+    {
+        $account->decrement('main_balance', $amount);
+        $account->increment('total_withdrawals', $amount);
+    }
+
+    private function logActivity(string $title, ?string $details = null, ?int $userId = null): void
+    {
+        UserRequest::query()->create([
+            'user_id' => $userId ?? Auth::id(),
+            'type' => UserRequest::TYPE_ADMIN_ACTIVITY,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'title' => $title,
+            'details' => $details,
+            'reviewed_by' => Auth::id(),
+            'reviewed_at' => now(),
+        ]);
     }
 
     public function profile(): View
