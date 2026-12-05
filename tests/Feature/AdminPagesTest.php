@@ -462,12 +462,14 @@ class AdminPagesTest extends TestCase
         $admin = User::factory()->admin()->create();
         $user = User::factory()->create(['name' => 'Withdraw User', 'main_balance' => 2000]);
 
-        $this->actingAs($user)->post(route('withdraw.submit'), [
-            'amount' => 500,
-            'method' => 'usdt',
-            'wallet_address' => 'TDemoReceivingWallet',
-            'transfer_code' => 'ABC123',
-        ])->assertSessionHasNoErrors();
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => now()->unix()])
+            ->post(route('withdraw.submit'), [
+                'amount' => 500,
+                'method' => 'usdt',
+                'wallet_address' => 'TDemoReceivingWallet',
+                'transfer_code' => 'ABC123',
+            ])->assertSessionHasNoErrors();
 
         $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_WITHDRAWAL)->firstOrFail();
 
@@ -525,17 +527,15 @@ class AdminPagesTest extends TestCase
         $this->assertSame('100.00', $user->fresh()->main_balance);
     }
 
-    public function test_admin_can_accept_copy_request_and_activate_elite_signals(): void
+    public function test_admin_can_accept_copy_request(): void
     {
         $admin = User::factory()->admin()->create();
-        $user = User::factory()->create(['name' => 'Elite User', 'main_balance' => 3000]);
+        $user = User::factory()->create(['name' => 'Copy User', 'main_balance' => 3000]);
 
         $this->actingAs($user)
             ->post(route('traders.copy'), [
                 'trader_id' => 1,
                 'amount' => 3000,
-                'stop_loss' => 1500,
-                'signal_mode' => 'priority',
                 'agreement' => '1',
             ])
             ->assertSessionHasNoErrors();
@@ -545,7 +545,7 @@ class AdminPagesTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.requests.update', [$userRequest, 'accept']))
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Accepted Copy Trader request for Elite User.');
+            ->assertSessionHas('status', 'Accepted Copy Trader request for Copy User.');
 
         $user->refresh();
         $this->assertSame('0.00', $user->main_balance);
@@ -564,7 +564,6 @@ class AdminPagesTest extends TestCase
             ->post(route('traders.copy'), [
                 'trader_id' => 2,
                 'amount' => 2000,
-                'stop_loss' => 1000,
                 'agreement' => '1',
             ])
             ->assertSessionHasNoErrors();

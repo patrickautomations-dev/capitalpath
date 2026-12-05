@@ -15,7 +15,7 @@
             <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email</label>
             <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="Enter your email" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-800 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/20">
         </div>
-        <button type="submit" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white transition hover:bg-[#0b8a40]">Send Reset Code</button>
+        <button type="submit" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white transition hover:bg-[#d90f7f]">Send Reset Code</button>
         <p class="text-center text-sm text-slate-500">
             <a href="{{ route('admin.login') }}" class="text-[#0CA24B] hover:underline">Login Here</a>
         </p>

@@ -23,7 +23,7 @@
             ['title' => 'Market Analysis and Research', 'description' => 'Daily context across major markets, helping you review direction before you commit capital.'],
             ['title' => 'Educational Resources', 'description' => 'Guides, articles and platform notes that explain the mechanics behind each decision.'],
             ['title' => 'Personalized Trading Support', 'description' => 'Direct help with strategy questions, account requests and technical issues.'],
-            ['title' => 'Risk Management Tools', 'description' => 'Stop loss thresholds, defined plan terms and a single view of available capital.'],
+            ['title' => 'Risk Management Tools', 'description' => 'Defined plan terms, clear request reviews and a single view of available capital.'],
             ['title' => 'Automated Trading Solutions', 'description' => 'Rules-based execution for investors who want a disciplined, hands-off process.'],
             ['title' => 'Account Management Services', 'description' => 'A structured route for clients who prefer support managing their capital activity.'],
             ['title' => 'Social Trading Network', 'description' => 'Review experienced traders and follow a strategy with boundaries you control.'],
@@ -31,7 +31,7 @@
         ];
         $testimonials = [
             ['image' => 'images/testimonials/claudia.jpg', 'name' => 'Claudia Bennett', 'role' => 'Private investor', 'quote' => 'The plan terms and wallet activity are in one place, so I can review a decision without jumping between different screens.'],
-            ['image' => 'images/testimonials/crian.jpg', 'name' => 'Crian Whitfield', 'role' => 'Portfolio manager', 'quote' => 'Copy trading feels clearer when the stop loss boundary is set before anything starts. That visibility matters to me.'],
+            ['image' => 'images/testimonials/crian.jpg', 'name' => 'Crian Whitfield', 'role' => 'Portfolio manager', 'quote' => 'Copy trading feels clearer when I can review the strategy and choose the amount before anything starts. That visibility matters to me.'],
             ['image' => 'images/testimonials/jenny.jpg', 'name' => 'Jenny Alvarez', 'role' => 'Long-term investor', 'quote' => 'Requests, outcomes and history stay visible. I always know what stage each capital action is at.'],
             ['image' => 'images/testimonials/malcome.jpg', 'name' => 'Malcome Reid', 'role' => 'Business owner', 'quote' => 'Funding my account and tracking every accepted outcome in one ledger gives me a much cleaner view of my capital.'],
             ['image' => 'images/testimonials/mike.jpg', 'name' => 'Mike Harrison', 'role' => 'Copy trader', 'quote' => 'I can review a strategy, set my limits and follow the results without losing sight of my available balance.'],
@@ -39,7 +39,7 @@
         ];
         $articles = [
             ['category' => 'Investing', 'title' => 'How to read an investment plan before you commit', 'description' => 'A practical walkthrough of minimums, maximums, duration, ROI and capital-back terms.', 'read' => '1 min read', 'image' => 'images/el-2.png'],
-            ['category' => 'Copy trading', 'title' => 'Why a stop loss threshold matters', 'description' => 'How a defined copied-capital limit keeps a strategy aligned with your own risk plan.', 'read' => '1 min read', 'image' => 'images/steps-background.jpg'],
+            ['category' => 'Copy trading', 'title' => 'How to review a copy trading strategy', 'description' => 'What to check before following a trader, from recent returns to the minimum trade amount.', 'read' => '1 min read', 'image' => 'images/steps-background.jpg'],
             ['category' => 'Markets', 'title' => 'Using market context without chasing noise', 'description' => 'A calm approach to reading charts, currency rates and crypto strength before acting.', 'read' => '3 min read', 'image' => 'images/frontend_login_image.png'],
             ['category' => 'Platform', 'title' => 'What a visible request workflow changes', 'description' => 'How status, review and history work together to make capital movement easier to follow.', 'read' => '3 min read', 'image' => 'images/crypto-hero-poster.jpg'],
         ];
@@ -52,7 +52,7 @@
             ['title' => 'Sign Up and Verify Your Account', 'points' => ['Register with your name, email and account details.', 'Submit identity documents when requested so the team can verify your account.']],
             ['title' => 'Fund Your Account', 'points' => ['Choose a payment method and submit a deposit request with proof.', 'Manage deposits, withdrawals and your available balance from one dashboard.']],
             ['title' => 'Explore the Trading Platform', 'points' => ['Navigate a workspace designed for new and experienced investors.', 'Review live market data, charts and technical context before acting.']],
-            ['title' => 'Develop and Implement Trading Strategies', 'points' => ['Use educational resources, risk tools and automated options.', 'Set a stop loss boundary and keep every term visible before you commit.']],
+            ['title' => 'Develop and Implement Trading Strategies', 'points' => ['Use educational resources, risk tools and automated options.', 'Define the amount and terms and keep them visible before you commit.']],
             ['title' => 'Execute Trades', 'points' => ['Choose the market and the amount that fits your plan.', 'Monitor positions, account balance and performance from the dashboard.']],
             ['title' => 'Access Expert Support', 'points' => ['Reach the team for strategy questions or technical issues.', 'Open a ticket any time and keep the written trail attached to your account.']],
             ['title' => 'Withdraw Your Earnings', 'points' => ['Request a withdrawal through the account dashboard.', 'Follow the review status until the outcome is reflected in your history.']],

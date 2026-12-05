@@ -39,11 +39,16 @@ Route::post('/admin/password/reset', [AdminController::class, 'passwordReset'])-
 Route::middleware(['auth', 'suspended'])->group(function (): void {
     Route::get('/home', [PageController::class, 'home']);
     Route::get('/dashboard', [PageController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard/crypto-prices', [PageController::class, 'cryptoPrices'])->name('dashboard.crypto.prices');
     Route::get('/deposit', [PageController::class, 'deposit'])->name('deposit');
+    Route::get('/deposit/payment', [PageController::class, 'depositPayment'])->name('deposit.payment');
+    Route::get('/dashboard/payment', [PageController::class, 'depositPayment'])->name('dashboard.payment');
     Route::post('/deposit', [PageController::class, 'storeDeposit'])->name('deposit.submit');
     Route::post('/invest', [PageController::class, 'storeInvestment'])->name('invest.submit');
-    Route::get('/withdraw', [PageController::class, 'withdraw'])->name('withdraw');
-    Route::post('/withdraw', [PageController::class, 'storeWithdraw'])->name('withdraw.submit');
+    Route::get('/confirm-password', [AuthController::class, 'showConfirmPassword'])->name('password.confirm');
+    Route::post('/confirm-password', [AuthController::class, 'confirmPassword'])->name('password.confirm.store');
+    Route::get('/withdraw', [PageController::class, 'withdraw'])->middleware('password.confirm')->name('withdraw');
+    Route::post('/withdraw', [PageController::class, 'storeWithdraw'])->middleware('password.confirm')->name('withdraw.submit');
     Route::get('/ticket', [PageController::class, 'ticket'])->name('ticket');
     Route::post('/ticket', [PageController::class, 'storeTicket'])->name('ticket.submit');
     Route::get('/kyc', [PageController::class, 'kyc'])->name('kyc');

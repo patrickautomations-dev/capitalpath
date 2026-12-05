@@ -32,7 +32,7 @@
                     <input type="file" name="document" class="w-full text-xs">
                 </div>
             </div>
-            <button type="submit" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white transition hover:bg-[#0b8a40]">Submit Verification</button>
+            <button type="submit" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white transition hover:bg-[#d90f7f]">Submit Verification</button>
         </form>
     </div>
 </x-layouts.user>

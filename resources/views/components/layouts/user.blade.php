@@ -39,7 +39,7 @@
 
             <div class="mx-5 mt-5 rounded-xl border border-white/10 bg-[#1d3557] p-4">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0CA24B] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF1493] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
                     <div class="min-w-0">
                         <p class="truncate text-sm font-bold text-white">{{ Auth::user()?->name }}</p>
                         <p class="truncate text-xs text-slate-400">{{ Auth::user()?->email }}</p>
@@ -49,7 +49,7 @@
                     <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Account balance</p>
                     <p class="mt-1 text-2xl font-bold text-white">{{ $sidebarBalance }}</p>
                     <div class="mt-3 grid grid-cols-2 gap-2">
-                        <a href="{{ route('deposit') }}" class="rounded-lg bg-[#0CA24B] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#0b8a40]">Deposit</a>
+                        <a href="{{ route('deposit') }}" class="rounded-lg bg-[#FF1493] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#d90f7f]">Deposit</a>
                         <a href="{{ route('investment.plan') }}" class="rounded-lg bg-[#315cf0] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#2549c4]">Invest</a>
                     </div>
                 </div>
@@ -57,7 +57,7 @@
 
             <nav class="mt-5 flex-1 space-y-1 overflow-y-auto px-4 pb-6 text-sm">
                 @foreach ($navItems as $item)
-                    <a href="{{ route($item['route']) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($item['route']) ? 'bg-[#0CA24B] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                    <a href="{{ route($item['route']) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($item['route']) ? 'bg-[#FF1493] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $item['icon'] }}"></path></svg>
                         {{ $item['label'] }}
                     </a>
@@ -87,7 +87,7 @@
 
             <div class="mx-5 mt-5 rounded-xl border border-white/10 bg-[#1d3557] p-4">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0CA24B] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF1493] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
                     <div class="min-w-0">
                         <p class="truncate text-sm font-bold text-white">{{ Auth::user()?->name }}</p>
                         <p class="truncate text-xs text-slate-400">{{ Auth::user()?->email }}</p>
@@ -97,7 +97,7 @@
                     <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Account balance</p>
                     <p class="mt-1 text-2xl font-bold text-white">{{ $sidebarBalance }}</p>
                     <div class="mt-3 grid grid-cols-2 gap-2">
-                        <a href="{{ route('deposit') }}" class="rounded-lg bg-[#0CA24B] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#0b8a40]">Deposit</a>
+                        <a href="{{ route('deposit') }}" class="rounded-lg bg-[#FF1493] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#d90f7f]">Deposit</a>
                         <a href="{{ route('investment.plan') }}" class="rounded-lg bg-[#315cf0] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#2549c4]">Invest</a>
                     </div>
                 </div>
@@ -105,7 +105,7 @@
 
             <nav class="mt-5 flex-1 space-y-1 overflow-y-auto px-4 pb-6 text-sm">
                 @foreach ($navItems as $item)
-                    <a href="{{ route($item['route']) }}" class="mobile-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($item['route']) ? 'bg-[#0CA24B] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+                    <a href="{{ route($item['route']) }}" class="mobile-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($item['route']) ? 'bg-[#FF1493] text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $item['icon'] }}"></path></svg>
                         {{ $item['label'] }}
                     </a>
@@ -123,7 +123,7 @@
 
         <header class="fixed inset-x-0 top-0 z-30 flex h-20 items-center justify-between border-b border-white/10 bg-[#003049] px-4 sm:px-6 lg:left-[300px] lg:px-10">
             <div class="flex items-center gap-3">
-                <button id="open-sidebar" type="button" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white transition hover:border-[#0CA24B] lg:hidden" aria-label="Open menu">
+                <button id="open-sidebar" type="button" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white transition hover:border-[#FF1493] lg:hidden" aria-label="Open menu">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
                 </button>
                 <div>
@@ -138,12 +138,12 @@
                     <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#ff7e3d]"></span>
                 </button>
                 @if (Auth::user()?->is_admin)
-                    <a href="{{ route('admin.dashboard') }}" class="flex h-10 items-center gap-2 rounded-full border border-[#0CA24B] px-3 text-xs font-bold text-[#4ade80] transition hover:bg-[#0CA24B] hover:text-white">
+                    <a href="{{ route('admin.dashboard') }}" class="flex h-10 items-center gap-2 rounded-full border border-[#FF1493] px-3 text-xs font-bold text-[#FF69B4] transition hover:bg-[#FF1493] hover:text-white">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"></path></svg>
                         <span class="hidden sm:inline">Admin</span>
                     </a>
                 @endif
-                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#0CA24B] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF1493] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
             </div>
         </header>
 

@@ -15,7 +15,7 @@
                 <label for="password" class="mb-2 block text-sm font-medium text-slate-700">New password</label>
                 <input id="password" name="password" type="password" placeholder="Leave blank to keep current password" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/20">
             </div>
-            <button type="button" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white hover:bg-[#0b8a40]">Save Changes</button>
+            <button type="button" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white hover:bg-[#d90f7f]">Save Changes</button>
         </form>
     </div>
 </x-layouts.admin>

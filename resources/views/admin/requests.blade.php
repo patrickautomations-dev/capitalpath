@@ -22,7 +22,7 @@
                         <option value="{{ $option }}" @selected($status === $option)>{{ ucfirst($option) }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="rounded-lg bg-[#0CA24B] px-5 py-2 text-sm font-semibold text-white">Filter</button>
+                <button type="submit" class="rounded-lg bg-[#FF1493] px-5 py-2 text-sm font-semibold text-white">Filter</button>
             </form>
         </div>
 
@@ -66,7 +66,7 @@
                                         <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'accept']) }}">
                                             @csrf
                                             <input type="hidden" name="admin_note" value="">
-                                            <button type="submit" class="rounded-lg bg-[#0CA24B] px-3 py-1.5 text-xs font-semibold text-white">Accept</button>
+                                            <button type="submit" class="rounded-lg bg-[#FF1493] px-3 py-1.5 text-xs font-semibold text-white">Accept</button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'reject']) }}">
                                             @csrf

@@ -35,7 +35,7 @@
             <h2 class="text-base font-bold text-slate-900">Quick links</h2>
             <div class="mt-5 grid gap-3">
                 @foreach ([['admin.requests', 'Review requests'], ['admin.users', 'Manage users'], ['admin.wallets', 'Manage wallets'], ['admin.plans', 'Manage plans'], ['admin.pages', 'Edit pages']] as $link)
-                    <a href="{{ route($link[0]) }}" class="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#0CA24B] hover:text-[#0CA24B]">{{ $link[1] }}</a>
+                    <a href="{{ route($link[0]) }}" class="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#FF1493] hover:text-[#FF1493]">{{ $link[1] }}</a>
                 @endforeach
             </div>
         </div>

@@ -5,7 +5,7 @@
                 <h2 class="font-semibold text-slate-900">Notifications</h2>
                 <p class="mt-1 text-xs text-slate-500">Your latest account updates</p>
             </div>
-            <button type="button" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:border-[#0CA24B] hover:text-[#0CA24B]">Mark all as read</button>
+            <button type="button" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:border-[#FF1493] hover:text-[#FF1493]">Mark all as read</button>
         </div>
         <div class="mt-6 divide-y divide-slate-100">
             @foreach ([['Deposit confirmed', 'Your deposit of $2,000.00 has been credited to your account.', 'Nov 26, 2026'], ['New plan available', 'The Elite plan is now open for new investments.', 'Nov 24, 2026'], ['Security notice', 'A new device signed in to your account.', 'Nov 21, 2026']] as $notification)

@@ -25,7 +25,7 @@
                     ];
                 @endphp
                 @foreach ($links as $link)
-                    <a href="{{ route($link['route']).(isset($link['fragment']) ? '#'.$link['fragment'] : '') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($link['route']) ? 'bg-[#0CA24B] text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                    <a href="{{ route($link['route']).(isset($link['fragment']) ? '#'.$link['fragment'] : '') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($link['route']) ? 'bg-[#FF1493] text-white' : 'text-slate-600 hover:bg-slate-100' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $link['icon'] }}"></path></svg>
                         {{ $link['label'] }}
                     </a>
@@ -44,7 +44,7 @@
                         <p class="text-sm font-semibold text-slate-900">{{ Auth::user()?->name }}</p>
                         <p class="text-xs text-slate-500">Administrator</p>
                     </div>
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#0CA24B] text-sm font-semibold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'Admin', 0, 1)) }}</div>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF1493] text-sm font-semibold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'Admin', 0, 1)) }}</div>
                     <form method="POST" action="{{ route('admin.logout') }}">
                         @csrf
                         <button type="submit" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-red-300 hover:text-red-600">Logout</button>

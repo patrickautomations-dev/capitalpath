@@ -19,7 +19,7 @@
                 <label for="password_confirmation" class="mb-2 block text-sm font-medium text-slate-700">Confirm new password</label>
                 <input id="password_confirmation" name="password_confirmation" type="password" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/20">
             </div>
-            <button type="submit" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white transition hover:bg-[#0b8a40]">Update Password</button>
+            <button type="submit" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white transition hover:bg-[#d90f7f]">Update Password</button>
         </form>
     </div>
 </x-layouts.user>

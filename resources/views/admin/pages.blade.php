@@ -2,7 +2,7 @@
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
             <h2 class="font-semibold text-slate-900">Pages</h2>
-            <a href="{{ route('admin.page.create') }}" class="rounded-lg bg-[#0CA24B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0b8a40]">Add page</a>
+            <a href="{{ route('admin.page.create') }}" class="rounded-lg bg-[#FF1493] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d90f7f]">Add page</a>
         </div>
         <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">

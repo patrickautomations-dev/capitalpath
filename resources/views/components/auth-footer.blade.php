@@ -52,7 +52,7 @@
                 <form class="relative mt-5">
                     @csrf
                     <input type="email" placeholder="Email Address" class="w-full rounded-md border border-gray-700 bg-gray-800 p-3 pr-14 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0CA24B]">
-                    <button type="button" class="absolute right-0 top-0 h-full rounded-r-md bg-[#0CA24B] px-4 text-xs font-semibold text-white transition hover:bg-[#ff7e3d]">Join</button>
+                    <button type="button" class="absolute right-0 top-0 h-full rounded-r-md bg-[#FF1493] px-4 text-xs font-semibold text-white transition hover:bg-[#d90f7f]">Join</button>
                 </form>
             </div>
         </div>

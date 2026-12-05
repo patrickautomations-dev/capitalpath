@@ -14,8 +14,8 @@
                 ['Can I invest using my balance?', 'Yes. If your single capital wallet has enough available balance, you can invest without making a new deposit.'],
             ]],
             ['title' => 'Copy trading', 'items' => [
-                ['What is the Elite add-on?', 'The Elite add-on costs $3,000 and unlocks premium signals for copy traders who want that feature.'],
-                ['What stop loss can I set?', 'Set a stop loss threshold of $1,000 or more. It defines the maximum copied-capital loss you are comfortable with.'],
+                ['What is the minimum copy amount?', 'The minimum copy trading amount is $500. You can enter a higher amount on any strategy card.'],
+                ['How do I start copying a trader?', 'Open the Copy Trader page, review a strategy, enter a trade amount of at least $500 and submit the request for review.'],
                 ['Can I review a trader first?', 'Yes. Open a trader profile from the directory to review strategy focus and reporting before you copy.'],
             ]],
             ['title' => 'Requests and reporting', 'items' => [

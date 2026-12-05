@@ -8,7 +8,7 @@
             ['title' => 'Clear records', 'description' => 'Accepted profit, loss, credit and deduction entries are stored in your history with signed effects.'],
             ['title' => 'Verification', 'description' => 'Identity documents are handled through a dedicated KYC request so account details can be checked consistently.'],
             ['title' => 'Support channel', 'description' => 'Tickets and contact requests give you a written trail when you need help from the team.'],
-            ['title' => 'Defined controls', 'description' => 'Copy trading requires a stop loss threshold, keeping copied capital within a boundary you chose.'],
+            ['title' => 'Defined controls', 'description' => 'Copy trading requests show the selected strategy and trade amount before they enter the review queue.'],
         ];
         $workflow = [
             ['You submit', 'The request appears in your account with its type, amount and supporting details.'],
@@ -65,7 +65,7 @@
                     <p class="font-script text-2xl text-brand">Account hygiene</p>
                     <h2 class="mt-1 font-display text-4xl font-bold text-ink">Practice good account habits.</h2>
                     <ul class="mt-8 space-y-5">
-                        @foreach (['Use a unique password for your CapitalPath account.', 'Keep your email address current so request updates reach you.', 'Review your history after every accepted profit, loss, credit or deduction.', 'Set a stop loss threshold that reflects your own risk plan before copying.', 'Contact support if a request or balance looks unfamiliar.'] as $item)
+                        @foreach (['Use a unique password for your CapitalPath account.', 'Keep your email address current so request updates reach you.', 'Review your history after every accepted profit, loss, credit or deduction.', 'Review the strategy and trade amount before submitting a copy request.', 'Contact support if a request or balance looks unfamiliar.'] as $item)
                             <li class="flex items-start gap-3">
                                 <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>

@@ -1,186 +1,96 @@
-<x-layouts.user title="Deposit">
+<x-layouts.user title="Fund Your Account">
     @php
-        $selectedWallet = $wallets->first();
+        $selectedMethod = old('method', $wallets->first()?->code);
+        $coinIcons = [
+            'USDT' => 'images/coins/usdt.png',
+            'ETH' => 'images/coins/ethereum.png',
+            'BTC' => 'images/coins/bitcoin.png',
+            'BNB' => 'images/coins/bnb.png',
+        ];
     @endphp
 
-    <div class="mx-auto max-w-3xl">
-        <section class="rounded-2xl border border-white/10 bg-[#003049] p-6">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-white">Add funds</h2>
-                    <p class="mt-1 text-xs text-slate-300">View your deposit wallet first, then upload your payment proof.</p>
-                </div>
-                <span class="rounded-full bg-[#ff7e3d]/20 px-3 py-1 text-[10px] font-bold text-[#ff9b62]">MIN $1,000</span>
+    <div class="mx-auto max-w-6xl">
+        @if (session('status'))
+            <div class="mb-4 rounded-xl border border-[#0CA24B]/40 bg-[#0CA24B]/10 px-4 py-3 text-sm text-emerald-200">{{ session('status') }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                <ul class="list-inside list-disc space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
+        @endif
 
-            @error('method')
-                <div class="mt-5 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">{{ $message }}</div>
-            @enderror
-
-            <form id="deposit-form" method="POST" action="{{ route('deposit.submit') }}" enctype="multipart/form-data" class="mt-6 space-y-5">
-                @csrf
-                <input id="deposit-method" type="hidden" name="method" value="{{ $selectedWallet?->code }}">
-
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+            <section class="rounded-2xl border border-white/10 bg-[#003049] p-5 sm:p-7">
                 <div>
-                    <label for="wallet-select" class="mb-2 block text-sm font-semibold text-slate-200">Network</label>
-                    <select id="wallet-select" class="w-full rounded-lg border border-white/10 bg-[#1d3557] px-4 py-3 text-sm text-white focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30" @disabled($wallets->isEmpty())>
-                        @forelse ($wallets as $wallet)
-                            <option value="{{ $wallet->code }}" data-network="{{ $wallet->network }}" data-address="{{ $wallet->address }}" data-currency="{{ $wallet->currency }}">{{ $wallet->network }} ({{ $wallet->currency }})</option>
-                        @empty
-                            <option value="">No wallet addresses configured</option>
-                        @endforelse
-                    </select>
-                    @error('method') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Deposit</p>
+                    <p class="mt-1 text-xs text-slate-300">Enter any amount and choose a payment method to continue.</p>
                 </div>
 
-                <div>
-                    <label for="amount" class="mb-2 block text-sm font-semibold text-slate-200">Amount</label>
-                    <div class="relative">
-                        <span class="absolute left-4 top-3 text-sm text-slate-400">$</span>
-                        <input id="amount" name="amount" type="number" min="1000" step="0.01" value="{{ old('amount') }}" placeholder="1000.00" class="w-full rounded-lg border border-white/10 bg-[#1d3557] py-3 pl-8 pr-4 text-sm text-white placeholder-slate-400 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
-                    </div>
-                    <p class="mt-2 text-xs text-slate-400">Minimum deposit is $1,000.</p>
-                    @error('amount') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
-                </div>
-
-                <button id="show-deposit-wallet" type="button" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-bold text-white transition hover:bg-[#0b8a40]" @disabled($wallets->isEmpty())>Show Deposit Wallet</button>
-            </form>
-        </section>
-    </div>
-
-    <div id="deposit-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 px-4" role="dialog" aria-modal="true" aria-labelledby="deposit-modal-title">
-        <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-[#003049] p-6 shadow-2xl">
-            <div class="flex items-start justify-between gap-4">
-                <div>
-                    <h3 id="deposit-modal-title" class="text-lg font-bold text-white">Deposit wallet</h3>
-                    <p class="mt-1 text-xs text-slate-300">Send your payment only through this network.</p>
-                </div>
-                <button id="close-deposit-modal" type="button" class="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-bold text-white hover:border-[#0CA24B]">Close</button>
-            </div>
-
-            <div id="wallet-step" class="mt-6">
-                <div class="space-y-4 rounded-xl border border-white/10 bg-[#1d3557] p-4">
+                <form method="GET" action="{{ route('deposit.payment') }}" class="mt-6 space-y-6">
                     <div>
-                        <p class="text-xs uppercase tracking-wider text-slate-400">Network</p>
-                        <p id="modal-network" class="mt-1 font-bold text-white"></p>
+                        <label for="amount" class="mb-2 block text-sm font-bold text-white">Enter Amount</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+                            <input id="amount" name="amount" type="number" min="0.01" step="0.01" value="{{ old('amount') }}" placeholder="Enter Amount" required class="w-full rounded-lg border border-white/10 bg-[#1d3557] py-3 pl-8 pr-4 text-sm text-white placeholder-slate-400 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
+                        </div>
+                        <p class="mt-2 text-xs text-slate-400">You can deposit any amount you want.</p>
+                        @error('amount') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
                     </div>
+
                     <div>
-                        <p class="text-xs uppercase tracking-wider text-slate-400">Wallet address</p>
-                        <p id="modal-address" class="mt-1 break-all font-mono text-sm text-[#4ade80]"></p>
+                        <h3 class="text-sm font-bold text-white">Choose payment method from the list below</h3>
+
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                            @forelse ($wallets as $wallet)
+                                <label class="block cursor-pointer">
+                                    <input type="radio" name="method" value="{{ $wallet->code }}" class="peer sr-only" required @checked($selectedMethod === $wallet->code)>
+
+                                    <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#1d3557] px-4 py-3 transition hover:border-white/25 peer-checked:[&_svg]:opacity-100 peer-checked:border-[#0CA24B] peer-checked:bg-[#0CA24B]/10 peer-checked:ring-1 peer-checked:ring-[#0CA24B]/40">
+                                        <span class="flex min-w-0 items-center gap-3">
+                                            <img src="{{ asset($coinIcons[$wallet->currency] ?? 'images/coins/usdt.png') }}" alt="{{ $wallet->currency }}" class="h-7 w-7 rounded-full">
+                                            <span class="min-w-0">
+                                                <span class="block text-sm font-bold text-white">{{ $wallet->currency }}</span>
+                                                <span class="block truncate text-[11px] text-slate-400">{{ $wallet->network }}</span>
+                                            </span>
+                                        </span>
+
+                                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-white/30 bg-transparent">
+                                            <svg class="h-3.5 w-3.5 text-white opacity-0 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"></path></svg>
+                                        </span>
+                                    </div>
+                                </label>
+                            @empty
+                                <p class="rounded-xl border border-white/10 bg-[#1d3557] px-4 py-6 text-center text-sm text-slate-300 sm:col-span-2">No wallet addresses configured.</p>
+                            @endforelse
+                        </div>
+
+                        @error('method') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
                     </div>
-                    <div>
-                        <p class="text-xs uppercase tracking-wider text-slate-400">Amount</p>
-                        <p id="modal-amount" class="mt-1 font-bold text-white"></p>
+
+                    <button type="submit" class="w-full rounded-lg bg-[#315cf0] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#2549c4]" @disabled($wallets->isEmpty())>Proceed to Payment</button>
+                </form>
+            </section>
+
+            <aside class="space-y-4">
+                <div class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+                    <div class="rounded-xl border border-[#315cf0] bg-[#1d3557] p-4 shadow-sm">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">TOTAL DEPOSIT</p>
+                        <p class="mt-2 text-2xl font-bold text-white">${{ number_format($totalDeposit, 2) }}</p>
                     </div>
                 </div>
 
-                <p class="mt-4 text-xs leading-5 text-slate-400">Copy the address and send your payment. Uploading proof is available after this step.</p>
-
-                <button id="copy-modal-address" type="button" class="mt-4 w-full rounded-lg border border-white/20 py-2.5 text-xs font-bold text-white hover:border-[#0CA24B]">Copy wallet address</button>
-                <button id="show-proof-step" type="button" class="mt-3 w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-bold text-white hover:bg-[#0b8a40]">I have sent the payment</button>
-            </div>
-
-            <div id="proof-step" class="mt-6 hidden">
-                <div class="rounded-xl border border-white/10 bg-[#1d3557] p-4">
-                    <p class="text-sm font-bold text-white">Upload payment proof</p>
-                    <p class="mt-1 text-xs text-slate-300">Attach the screenshot of your transfer. Your deposit is confirmed once the payment is received on the blockchain.</p>
-
-                    <label for="proof" class="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-white/20 bg-black/20 px-4 py-7 text-center transition hover:border-[#0CA24B]">
-                        <svg class="h-7 w-7 text-[#4ade80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
-                        <span class="mt-2 text-sm font-bold text-white">Choose deposit screenshot</span>
-                        <span class="mt-1 text-xs text-slate-400">JPG, PNG or WEBP · max 2MB</span>
-                    </label>
-                    <input id="proof" name="proof" form="deposit-form" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
-                    <p id="proof-error" class="mt-2 hidden text-xs text-red-300">Please choose a payment proof image.</p>
+                <div class="rounded-2xl border border-white/10 bg-[#003049] px-5 py-4">
+                    <a href="{{ route('user.history') }}" class="flex items-center justify-between text-sm font-semibold text-slate-200 transition hover:text-white">
+                        View deposit history
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                    </a>
                 </div>
-
-                <button id="confirm-deposit" type="button" class="mt-4 w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-bold text-white hover:bg-[#0b8a40]">Submit deposit proof</button>
-            </div>
+            </aside>
         </div>
     </div>
-
-    <script>
-        const depositForm = document.getElementById('deposit-form');
-        const walletSelect = document.getElementById('wallet-select');
-        const amountInput = document.getElementById('amount');
-        const proofInput = document.getElementById('proof');
-        const proofError = document.getElementById('proof-error');
-        const depositModal = document.getElementById('deposit-modal');
-        const walletStep = document.getElementById('wallet-step');
-        const proofStep = document.getElementById('proof-step');
-        const modalAddress = document.getElementById('modal-address');
-
-        const copyAddress = async (address) => {
-            if (navigator.clipboard) {
-                await navigator.clipboard.writeText(address);
-            } else {
-                const temporaryInput = document.createElement('textarea');
-                temporaryInput.value = address;
-                temporaryInput.style.position = 'fixed';
-                temporaryInput.style.opacity = '0';
-                document.body.appendChild(temporaryInput);
-                temporaryInput.select();
-                document.execCommand('copy');
-                temporaryInput.remove();
-            }
-
-            window.showToast('Wallet address copied.');
-        };
-
-        const resetModal = () => {
-            walletStep.classList.remove('hidden');
-            proofStep.classList.add('hidden');
-            proofError.classList.add('hidden');
-            proofInput.value = '';
-        };
-
-        const openDepositModal = () => {
-            if (!amountInput.checkValidity()) {
-                amountInput.reportValidity();
-                return;
-            }
-
-            if (!walletSelect.value) {
-                return;
-            }
-
-            const option = walletSelect.options[walletSelect.selectedIndex];
-            document.getElementById('deposit-method').value = walletSelect.value;
-            document.getElementById('modal-network').textContent = option.dataset.network || '';
-            modalAddress.textContent = option.dataset.address || '';
-            document.getElementById('modal-amount').textContent = '$' + Number(amountInput.value).toFixed(2);
-            resetModal();
-            depositModal.classList.remove('hidden');
-            depositModal.classList.add('flex');
-        };
-
-        const closeDepositModal = () => {
-            depositModal.classList.add('hidden');
-            depositModal.classList.remove('flex');
-            resetModal();
-        };
-
-        document.getElementById('show-deposit-wallet').addEventListener('click', openDepositModal);
-        document.getElementById('close-deposit-modal').addEventListener('click', closeDepositModal);
-        depositModal.addEventListener('click', (event) => {
-            if (event.target === depositModal) {
-                closeDepositModal();
-            }
-        });
-
-        document.getElementById('copy-modal-address').addEventListener('click', () => copyAddress(modalAddress.textContent));
-        document.getElementById('show-proof-step').addEventListener('click', () => {
-            walletStep.classList.add('hidden');
-            proofStep.classList.remove('hidden');
-        });
-
-        document.getElementById('confirm-deposit').addEventListener('click', () => {
-            if (!proofInput.files.length) {
-                proofError.classList.remove('hidden');
-                return;
-            }
-
-            depositForm.submit();
-        });
-    </script>
 </x-layouts.user>

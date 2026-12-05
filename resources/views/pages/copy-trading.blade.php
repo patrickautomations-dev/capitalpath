@@ -4,13 +4,13 @@
     @php
         $steps = [
             ['title' => 'Join the Community', 'description' => 'Share ideas and connect with a broad community of investors reviewing strategies and market context.'],
-            ['title' => 'Copy Strategies', 'description' => 'Follow a strategy you have reviewed, mirror its activity and keep your stop loss threshold visible.'],
+            ['title' => 'Copy Strategies', 'description' => 'Follow a strategy you have reviewed, mirror its activity and keep every copied outcome visible.'],
             ['title' => 'Share Your Own', 'description' => 'Share your own approach with followers and keep every copied outcome connected to your dashboard.'],
         ];
         $faqs = [
             ['question' => 'How does copy trading work?', 'answer' => 'As an investor, you choose a strategy and decide how much to allocate. Activity within that strategy is replicated in your portfolio. As a strategy manager, you share an approach and can earn a share of follower profits.'],
             ['question' => 'Can I be a strategy manager and an investor?', 'answer' => 'Yes. The same account can review and follow other strategies while also sharing its own approach, provided you understand the risks and boundaries involved.'],
-            ['question' => 'Is copy trading good for new traders?', 'answer' => 'It can be a useful way to observe how experienced traders approach the market. It does not remove risk, so start with a clear amount and a stop loss threshold you understand.'],
+            ['question' => 'Is copy trading good for new traders?', 'answer' => 'It can be a useful way to observe how experienced traders approach the market. It does not remove risk, so start with a clear amount you can afford.'],
         ];
         $traders = [
             ['name' => 'BitBull', 'focus' => 'Crypto momentum', 'image' => 'images/traders/bitbull.jpeg', 'return' => '91%'],
@@ -26,7 +26,7 @@
                 <h2 class="mt-1 max-w-xl font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Trade like an expert in no time at all.</h2>
                 <h3 class="mt-4 max-w-xl font-display text-2xl font-semibold text-brand">Or earn a share of profits from your own strategies.</h3>
                 <p class="mt-5 max-w-xl text-base leading-8 text-muted">
-                    You do not need to be an expert to participate like one, or spend every hour in front of a chart. Follow a strategy you have reviewed, set a boundary and keep the outcome visible.
+                    You do not need to be an expert to participate like one, or spend every hour in front of a chart. Follow a strategy you have reviewed, choose your amount and keep the outcome visible.
                 </p>
                 <a href="{{ route('register') }}" class="mt-7 inline-flex rounded-lg bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark">Start Copy Trading</a>
             </div>
@@ -36,7 +36,7 @@
                 </div>
                 <div class="absolute -bottom-6 left-6 right-6 rounded-2xl bg-ink p-5 text-white shadow-2xl sm:right-auto sm:w-72">
                     <p class="font-script text-2xl text-rose">You keep the final say</p>
-                    <p class="mt-1 font-display text-xl font-bold">Set the boundary first.</p>
+                    <p class="mt-1 font-display text-xl font-bold">Review the strategy first.</p>
                 </div>
             </div>
         </div>
@@ -62,7 +62,7 @@
                 <p class="font-script text-2xl text-brand">A large community</p>
                 <h2 class="mt-1 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">There is no shortage of strategies to review.</h2>
                 <p class="mt-5 max-w-xl text-base leading-8 text-muted">
-                    Our community brings together investors and strategy managers across multiple markets. Review the focus, the approach and the boundary before you follow any strategy.
+                    Our community brings together investors and strategy managers across multiple markets. Review the focus, the approach and the performance record before you follow any strategy.
                 </p>
                 <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
                     @foreach (['Forex', 'Indices', 'Crypto', 'Commodities'] as $market)
@@ -110,8 +110,8 @@
     <section class="bg-ink">
         <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-16 sm:flex-row sm:items-center lg:px-8">
             <div>
-                <p class="font-script text-2xl text-rose">Copy with a boundary you choose</p>
-                <h2 class="mt-1 font-display text-3xl font-bold text-white">Review a trader and set your stop loss.</h2>
+                <p class="font-script text-2xl text-rose">Copy with a strategy you choose</p>
+                <h2 class="mt-1 font-display text-3xl font-bold text-white">Review a trader and start from $500.</h2>
                 <p class="mt-2 text-sm text-faint">Keep every outcome visible from the same account.</p>
             </div>
             <a href="{{ route('register') }}" class="rounded-lg bg-brand px-7 py-3.5 text-sm font-bold text-white transition hover:bg-brand-dark">Create your account</a>

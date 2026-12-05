@@ -26,6 +26,6 @@
             </label>
             <a href="{{ route('admin.password.reset') }}" class="text-[#0CA24B] hover:underline">Forgot Password?</a>
         </div>
-        <button type="submit" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white transition hover:bg-[#0b8a40]">Login</button>
+        <button type="submit" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white transition hover:bg-[#d90f7f]">Login</button>
     </form>
 </x-layouts.admin-auth>

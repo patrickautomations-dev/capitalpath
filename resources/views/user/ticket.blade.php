@@ -14,7 +14,7 @@
                     <textarea id="message" name="message" rows="6" placeholder="Describe your issue" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/20">{{ old('message') }}</textarea>
                     @error('message') <p class="mt-2 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white transition hover:bg-[#0b8a40]">Create Ticket</button>
+                <button type="submit" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white transition hover:bg-[#d90f7f]">Create Ticket</button>
             </form>
         </section>
 

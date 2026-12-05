@@ -57,7 +57,7 @@
             </label>
 
             <div class="flex items-end md:col-span-2 xl:col-span-3">
-                <button type="submit" class="rounded-lg bg-[#0CA24B] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Add wallet address</button>
+                <button type="submit" class="rounded-lg bg-[#FF1493] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#d90f7f]">Add wallet address</button>
             </div>
         </form>
     </section>
@@ -123,7 +123,7 @@
                 </div>
 
                 <div class="border-t border-slate-200 px-6 py-4">
-                    <button type="submit" class="rounded-lg bg-[#0CA24B] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0b8a40]">Save wallet addresses</button>
+                    <button type="submit" class="rounded-lg bg-[#FF1493] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#d90f7f]">Save wallet addresses</button>
                 </div>
             </form>
 

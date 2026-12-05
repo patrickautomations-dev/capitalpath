@@ -5,7 +5,7 @@
                 <h2 class="font-semibold text-slate-900">Investment plans</h2>
                 <p class="mt-1 text-xs text-slate-500">Manage returns, limits and plan duration.</p>
             </div>
-            <a href="{{ route('admin.plan.create') }}" class="rounded-lg bg-[#0CA24B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0b8a40]">Add plan</a>
+            <a href="{{ route('admin.plan.create') }}" class="rounded-lg bg-[#FF1493] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d90f7f]">Add plan</a>
         </div>
         <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">

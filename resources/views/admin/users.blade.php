@@ -58,7 +58,7 @@
                                             @csrf
                                             <input type="hidden" name="action" value="{{ $balanceAction['action'] }}">
                                             <input type="number" name="amount" min="0.01" step="0.01" placeholder="0.00" aria-label="{{ $balanceAction['label'] }} amount for {{ $user->name }}" class="w-20 rounded-md border border-slate-200 px-2 py-1.5 text-xs focus:border-[#0CA24B] focus:outline-none" @disabled(Auth::id() === $user->id)>
-                                            <button type="submit" class="rounded-md border border-slate-200 px-2 py-1.5 text-xs font-bold text-slate-600 transition hover:border-[#0CA24B] hover:text-[#0CA24B]" @disabled(Auth::id() === $user->id)>{{ $balanceAction['label'] }}</button>
+                                            <button type="submit" class="rounded-md border border-slate-200 px-2 py-1.5 text-xs font-bold text-slate-600 transition hover:border-[#FF1493] hover:text-[#FF1493]" @disabled(Auth::id() === $user->id)>{{ $balanceAction['label'] }}</button>
                                         </form>
                                     @endforeach
                                 </div>

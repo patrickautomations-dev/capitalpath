@@ -6,9 +6,13 @@ use App\Models\User;
 use App\Models\UserRequest;
 use App\Models\WalletAddress;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
 class PageController extends Controller
@@ -97,7 +101,7 @@ class PageController extends Controller
                         'title' => 'A measured route into digital assets',
                         'body' => [
                             'Digital assets can move quickly. A clear plan, a defined amount and a visible record matter more than chasing every headline.',
-                            'Choose an investment plan that fits your goals, or review a copy strategy with a stop loss boundary before any capital is committed.',
+                            'Choose an investment plan that fits your goals, or review a copy strategy and its recent performance before any capital is committed.',
                         ],
                     ],
                 ],
@@ -276,19 +280,13 @@ class PageController extends Controller
 
     public function copyTrader(Request $request): RedirectResponse
     {
-        $amount = (float) $request->input('amount', 0);
-        $isElite = abs($amount - 3000.0) < 0.001;
-
         $validated = $request->validate([
             'trader_id' => ['required', Rule::in(array_map('strval', array_column($this->copyTraders(), 'id')))],
-            'amount' => ['required', 'numeric', 'min:1000', 'max:3000'],
-            'stop_loss' => ['required', 'numeric', 'min:1000', 'lte:amount'],
-            'signal_mode' => $isElite ? ['required', Rule::in(['instant', 'priority', 'scheduled'])] : ['nullable'],
+            'amount' => ['required', 'numeric', 'min:500', 'max:3000000'],
             'agreement' => ['accepted'],
         ]);
 
         $copyAmount = (float) $validated['amount'];
-        $stopLoss = (float) $validated['stop_loss'];
         $user = User::query()->findOrFail(Auth::id());
 
         if ((float) $user->main_balance < $copyAmount) {
@@ -296,36 +294,17 @@ class PageController extends Controller
         }
 
         $trader = collect($this->copyTraders())->firstWhere('id', (int) $validated['trader_id']);
-        $tier = $isElite ? 'Elite + Premium Signals' : ($copyAmount >= 2000 ? 'Pro' : 'Starter');
-        $signalModes = [
-            'instant' => 'Instant signals',
-            'priority' => 'Priority signals',
-            'scheduled' => 'Scheduled signals',
-        ];
-
-        $details = 'Tier: '.$tier."\n"
-            .'Copy amount: $'.number_format($copyAmount, 2)."\n"
-            .'Maximum loss / stop loss: $'.number_format($stopLoss, 2)."\n"
-            .'Risk coverage: '.round(($stopLoss / $copyAmount) * 100).'% of copied capital';
-
-        if ($isElite) {
-            $details .= "\nPremium signal mode: ".$signalModes[$validated['signal_mode']];
-            $details .= "\nElite signal pack: mandatory premium trade signals included";
-        }
+        $details = 'Copy amount: $'.number_format($copyAmount, 2);
 
         $user->increment('pending_copy', $copyAmount);
         $this->createUserRequest(UserRequest::TYPE_COPY_TRADER, [
-            'title' => 'Copy '.$trader['name'].' · '.$tier,
+            'title' => 'Copy '.$trader['name'],
             'amount' => $copyAmount,
-            'method' => $isElite ? 'Copy Trader · Elite Signals' : 'Copy Trader',
+            'method' => 'Copy Trader',
             'details' => $details,
         ]);
 
-        $status = $isElite
-            ? 'Elite copy request for '.$trader['name'].' submitted. Premium trade signals are included and awaiting admin review.'
-            : 'Copy request for '.$trader['name'].' submitted for admin review.';
-
-        return back()->with('status', $status);
+        return back()->with('status', 'Copy request for '.$trader['name'].' submitted for admin review.');
     }
 
     public function home(): RedirectResponse
@@ -341,6 +320,36 @@ class PageController extends Controller
         return view('user.dashboard', [
             'wallets' => WalletAddress::active()->get(),
             'performance' => $this->performanceData($user),
+        ]);
+    }
+
+    public function cryptoPrices(): JsonResponse
+    {
+        $prices = Cache::remember('dashboard.crypto.prices', now()->addMinute(), function (): array {
+            try {
+                $response = Http::acceptJson()
+                    ->timeout(8)
+                    ->get('https://api.coingecko.com/api/v3/simple/price', [
+                        'ids' => 'bitcoin,ethereum,solana,ripple,cardano,dogecoin',
+                        'vs_currencies' => 'usd',
+                        'include_24hr_change' => 'true',
+                    ]);
+            } catch (ConnectionException) {
+                return [];
+            }
+
+            if ($response->failed()) {
+                return [];
+            }
+
+            $data = $response->json();
+
+            return is_array($data) ? $data : [];
+        });
+
+        return response()->json([
+            'prices' => $prices,
+            'updated_at' => now()->toIso8601String(),
         ]);
     }
 
@@ -382,8 +391,48 @@ class PageController extends Controller
 
     public function deposit(): View
     {
+        $user = User::query()->findOrFail(Auth::id());
+
         return view('user.deposit', [
             'wallets' => WalletAddress::active()->get(),
+            'totalDeposit' => (float) $user->requests()
+                ->where('type', UserRequest::TYPE_DEPOSIT)
+                ->where('status', UserRequest::STATUS_ACCEPTED)
+                ->sum('amount'),
+        ]);
+    }
+
+    public function depositPayment(Request $request): View|RedirectResponse
+    {
+        $validator = validator($request->query(), [
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'method' => ['required', 'string', Rule::exists('wallet_addresses', 'code')->where('is_active', true)],
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->route('deposit')->withErrors($validator)->withInput($request->query());
+        }
+
+        $validated = $validator->validated();
+        $wallet = WalletAddress::active()->where('code', $validated['method'])->firstOrFail();
+        $amount = (float) $validated['amount'];
+        $formattedAmount = number_format($amount, 2, '.', ',');
+
+        if (str_ends_with($formattedAmount, '.00')) {
+            $formattedAmount = substr($formattedAmount, 0, -3);
+        }
+
+        $networkType = preg_match('/\(([^)]+)\)/', $wallet->network, $matches)
+            ? $matches[1]
+            : trim(str_ireplace($wallet->currency, '', $wallet->network));
+        $networkType = $networkType !== '' ? ucfirst(strtolower($networkType)) : $wallet->currency;
+
+        return view('user.deposit-payment', [
+            'wallet' => $wallet,
+            'amount' => $amount,
+            'amountLabel' => '$'.$formattedAmount,
+            'networkType' => $networkType,
+            'paymentDate' => now()->format('D, j M Y'),
         ]);
     }
 
@@ -432,7 +481,7 @@ class PageController extends Controller
     public function storeDeposit(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1000'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
             'method' => ['required', 'string', Rule::exists('wallet_addresses', 'code')],
             'proof' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
@@ -447,7 +496,7 @@ class PageController extends Controller
             'proof_path' => $proofPath,
         ]);
 
-        return back()->with('status', 'Deposit proof uploaded via '.$wallet->network.'. Awaiting admin approval.');
+        return redirect()->route('deposit')->with('status', 'Deposit proof uploaded via '.$wallet->network.'. Awaiting admin approval.');
     }
 
     public function storeInvestment(Request $request): RedirectResponse

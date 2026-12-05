@@ -98,6 +98,29 @@ class AuthController extends Controller
         return redirect()->route('dashboard')->with('status', 'Welcome to CapitalPath, '.$user->fname.'!');
     }
 
+    public function showConfirmPassword(Request $request): View|RedirectResponse
+    {
+        $confirmedAt = (int) $request->session()->get('auth.password_confirmed_at', 0);
+        $timeout = (int) config('auth.password_timeout', 10800);
+
+        if (now()->unix() - $confirmedAt <= $timeout) {
+            return redirect()->intended(route('withdraw'));
+        }
+
+        return view('auth.confirm-password');
+    }
+
+    public function confirmPassword(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'password' => ['required', 'string', 'current_password:web'],
+        ]);
+
+        $request->session()->put('auth.password_confirmed_at', now()->unix());
+
+        return redirect()->intended(route('withdraw'));
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();

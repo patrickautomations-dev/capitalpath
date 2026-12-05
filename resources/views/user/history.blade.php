@@ -110,9 +110,9 @@
             </div>
 
             <div class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="History filters">
-                <button type="button" data-history-toggle="all" class="history-toggle rounded-lg bg-[#0CA24B] px-4 py-2 text-xs font-bold text-white">All</button>
+                <button type="button" data-history-toggle="all" class="history-toggle rounded-lg bg-[#FF1493] px-4 py-2 text-xs font-bold text-white">All</button>
                 @foreach ($sections as $section)
-                    <button type="button" data-history-toggle="{{ $section['key'] }}" class="history-toggle rounded-lg border border-white/20 px-4 py-2 text-xs font-bold text-slate-300 transition hover:border-[#0CA24B] hover:text-white">{{ $section['label'] }}</button>
+                    <button type="button" data-history-toggle="{{ $section['key'] }}" class="history-toggle rounded-lg border border-white/20 px-4 py-2 text-xs font-bold text-slate-300 transition hover:border-[#FF1493] hover:text-white">{{ $section['label'] }}</button>
                 @endforeach
             </div>
         </section>
@@ -167,7 +167,7 @@
 
                 historyToggles.forEach((toggle) => {
                     const isSelected = toggle === button;
-                    toggle.classList.toggle('bg-[#0CA24B]', isSelected);
+                    toggle.classList.toggle('bg-[#FF1493]', isSelected);
                     toggle.classList.toggle('text-white', isSelected);
                     toggle.classList.toggle('border-white/20', !isSelected);
                     toggle.classList.toggle('text-slate-300', !isSelected);

@@ -7,7 +7,9 @@ use App\Models\UserRequest;
 use App\Models\WalletAddress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -20,7 +22,10 @@ class ProtectedPagesTest extends TestCase
         foreach ([
             '/home',
             '/dashboard',
+            '/dashboard/crypto-prices',
             '/deposit',
+            '/deposit/payment',
+            '/confirm-password',
             '/withdraw',
             '/ticket',
             '/kyc',
@@ -42,14 +47,13 @@ class ProtectedPagesTest extends TestCase
 
         foreach ([
             '/dashboard' => 'Available Deposit Balance',
-            '/deposit' => 'Add funds',
-            '/withdraw' => 'Withdraw Crypto',
+            '/deposit' => 'Fund Your Account',
             '/ticket' => 'Open a ticket',
             '/kyc' => 'Submit your identity documents',
             '/notification' => 'Notifications',
             '/logs' => 'Account activity',
             '/history' => 'Transaction history',
-            '/traders' => 'Top Traders',
+            '/traders' => 'All Strategies',
             '/2fa' => 'Secure your account',
             '/reset-password' => 'Change your password',
         ] as $uri => $heading) {
@@ -58,6 +62,54 @@ class ProtectedPagesTest extends TestCase
                 ->assertOk()
                 ->assertSee($heading);
         }
+    }
+
+    public function test_withdraw_requires_password_confirmation(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/withdraw')
+            ->assertRedirect(route('password.confirm'));
+
+        $this->post('/withdraw', [
+            'amount' => 120,
+            'method' => 'usdt',
+            'wallet_address' => 'TDemoReceivingWallet',
+            'transfer_code' => 'ABC123',
+        ])->assertRedirect(route('password.confirm'));
+
+        $this->assertDatabaseCount('user_requests', 0);
+    }
+
+    public function test_user_can_confirm_password_and_access_withdrawals(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/withdraw')
+            ->assertRedirect(route('password.confirm'));
+
+        $this->get('/confirm-password')
+            ->assertOk()
+            ->assertSee('Confirm Password')
+            ->assertSee('Enter your login password to continue to withdrawals.');
+
+        $this->post('/confirm-password', ['password' => 'password'])
+            ->assertRedirect(route('withdraw'));
+
+        $this->get('/withdraw')
+            ->assertOk()
+            ->assertSee('Withdraw Crypto');
+    }
+
+    public function test_withdraw_password_confirmation_rejects_incorrect_password(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post('/confirm-password', ['password' => 'incorrect-password'])
+            ->assertSessionHasErrors('password');
     }
 
     public function test_home_redirects_authenticated_user_to_dashboard(): void
@@ -110,17 +162,18 @@ class ProtectedPagesTest extends TestCase
 
         $this->actingAs($user)
             ->post('/deposit', [
-                'amount' => 5,
+                'amount' => 0,
                 'method' => $wallet->code,
                 'proof' => UploadedFile::fake()->image('proof.png'),
             ])
             ->assertSessionHasErrors('amount');
 
-        $this->post('/withdraw', ['amount' => 5, 'method' => 'usdt'])
+        $this->withSession(['auth.password_confirmed_at' => now()->unix()])
+            ->post('/withdraw', ['amount' => 5, 'method' => 'usdt'])
             ->assertSessionHasErrors('amount');
     }
 
-    public function test_deposit_requires_proof_upload_and_minimum_amount(): void
+    public function test_deposit_requires_proof_upload_and_positive_amount(): void
     {
         Storage::fake('public');
 
@@ -128,11 +181,11 @@ class ProtectedPagesTest extends TestCase
         $wallet = WalletAddress::factory()->create();
 
         $this->actingAs($user)
-            ->post('/deposit', ['amount' => 1000, 'method' => $wallet->code])
+            ->post('/deposit', ['amount' => 5, 'method' => $wallet->code])
             ->assertSessionHasErrors('proof');
 
         $this->post('/deposit', [
-            'amount' => 999,
+            'amount' => 0,
             'method' => $wallet->code,
             'proof' => UploadedFile::fake()->image('proof.png'),
         ])
@@ -148,7 +201,7 @@ class ProtectedPagesTest extends TestCase
 
         $this->actingAs($user)
             ->post('/deposit', [
-                'amount' => 1000,
+                'amount' => 5,
                 'method' => $wallet->code,
                 'proof' => UploadedFile::fake()->image('proof.png'),
             ])
@@ -160,15 +213,16 @@ class ProtectedPagesTest extends TestCase
             'user_id' => $user->id,
             'type' => UserRequest::TYPE_DEPOSIT,
             'status' => UserRequest::STATUS_PENDING,
-            'amount' => '1000.00',
+            'amount' => '5.00',
         ]);
 
-        $this->post('/withdraw', [
-            'amount' => 120,
-            'method' => 'usdt',
-            'wallet_address' => 'TDemoReceivingWallet',
-            'transfer_code' => 'ABC123',
-        ])
+        $this->withSession(['auth.password_confirmed_at' => now()->unix()])
+            ->post('/withdraw', [
+                'amount' => 120,
+                'method' => 'usdt',
+                'wallet_address' => 'TDemoReceivingWallet',
+                'transfer_code' => 'ABC123',
+            ])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Withdrawal request of 120 submitted for admin review.');
 
@@ -185,6 +239,7 @@ class ProtectedPagesTest extends TestCase
         $user = User::factory()->create(['main_balance' => 2500]);
 
         $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => now()->unix()])
             ->get(route('withdraw'))
             ->assertOk()
             ->assertSee('Withdraw Your Funds')
@@ -201,30 +256,80 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('2,500.00');
     }
 
-    public function test_deposit_page_shows_wallet_confirmation_modal(): void
+    public function test_deposit_page_matches_source_fund_wallet_layout(): void
     {
         $user = User::factory()->create();
         $wallet = WalletAddress::factory()->create([
             'network' => 'USDT (TRC20)',
             'address' => 'TDemoWalletAddress',
+            'currency' => 'USDT',
         ]);
 
         $this->actingAs($user)
             ->get(route('deposit'))
             ->assertOk()
-            ->assertSee('Add funds')
-            ->assertDontSee('Deposit wallets')
-            ->assertDontSee('Recent deposits')
-            ->assertSee('Show Deposit Wallet')
-            ->assertSee('I have sent the payment')
-            ->assertSee('Choose deposit screenshot')
-            ->assertSee('id="proof-step" class="mt-6 hidden"', false)
-            ->assertSee('Minimum deposit is $1,000')
+            ->assertSee('Fund Your Account')
+            ->assertSee('Enter Amount')
+            ->assertSee('Choose payment method from the list below')
+            ->assertSee('Proceed to Payment')
+            ->assertSee('TOTAL DEPOSIT')
+            ->assertSee('View deposit history')
             ->assertSee('USDT (TRC20)')
-            ->assertSee('TDemoWalletAddress')
-            ->assertSee('deposit-modal')
-            ->assertSee('Submit deposit proof')
-            ->assertSee('Wallet address copied.');
+            ->assertSee('images/coins/usdt.png')
+            ->assertSee('You can deposit any amount you want.')
+            ->assertDontSee('Minimum deposit')
+            ->assertDontSee('deposit-modal')
+            ->assertDontSee('Add funds')
+            ->assertDontSee('Show Deposit Wallet');
+    }
+
+    public function test_deposit_payment_page_shows_payment_details(): void
+    {
+        $user = User::factory()->create();
+        $wallet = WalletAddress::factory()->create([
+            'network' => 'USDT (TRC20)',
+            'address' => 'TPeaPMfVaANgkHun5McJVHaKqprYozzhgn',
+            'currency' => 'USDT',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('deposit.payment', ['amount' => 100, 'method' => $wallet->code]))
+            ->assertOk()
+            ->assertSee('Make Payment')
+            ->assertSee('PAYMENT INFO')
+            ->assertSee('You are depositing')
+            ->assertSee('$100')
+            ->assertSee('Date/Time')
+            ->assertSee(now()->format('D, j M Y'))
+            ->assertSee('Mode')
+            ->assertSee('Amount')
+            ->assertSee('Payment method')
+            ->assertSee('USDT')
+            ->assertSee('TPeaPMfVaANgkHun5McJVHaKqprYozzhgn')
+            ->assertSee('Network Type:')
+            ->assertSee('Trc20')
+            ->assertSee('Copy Address')
+            ->assertSee('Upload Proof of Payment')
+            ->assertSee('>Submit</button>', false);
+
+        $this->get(route('dashboard.payment', ['amount' => 100, 'method' => $wallet->code]))
+            ->assertOk()
+            ->assertSee('Make Payment');
+    }
+
+    public function test_deposit_payment_page_requires_valid_amount_and_method(): void
+    {
+        $user = User::factory()->create();
+        $wallet = WalletAddress::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('deposit.payment', ['amount' => 0, 'method' => $wallet->code]))
+            ->assertRedirect(route('deposit'))
+            ->assertSessionHasErrors('amount');
+
+        $this->get(route('deposit.payment', ['amount' => 100, 'method' => 'missing']))
+            ->assertRedirect(route('deposit'))
+            ->assertSessionHasErrors('method');
     }
 
     public function test_history_page_has_toggles_for_each_history_type(): void
@@ -325,6 +430,8 @@ class ProtectedPagesTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Available Deposit Balance')
+            ->assertSee('Investment overview')
+            ->assertSee('Referral Earn')
             ->assertSee('$0')
             ->assertSee('N/A')
             ->assertSee('No recorded profit or loss outcomes yet.');
@@ -344,26 +451,59 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('>Invest</a>', false);
     }
 
-    public function test_dashboard_live_market_is_a_marquee(): void
+    public function test_dashboard_live_market_is_a_marquee_with_live_crypto_prices(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Live Markets')
+            ->assertSee('Live Crypto Markets')
             ->assertSee('market-marquee', false)
-            ->assertSee('market-slide', false);
+            ->assertSee('market-slide', false)
+            ->assertSee('data-crypto-ticker', false)
+            ->assertSee('data-crypto-price', false)
+            ->assertSee('crypto-prices');
     }
 
-    public function test_dashboard_renders_tradingview_market_overview(): void
+    public function test_dashboard_crypto_prices_endpoint_returns_live_market_prices(): void
+    {
+        Cache::forget('dashboard.crypto.prices');
+
+        Http::fake([
+            'api.coingecko.com/*' => Http::response([
+                'bitcoin' => ['usd' => 51059, 'usd_24h_change' => -1.35],
+                'ethereum' => ['usd' => 1566, 'usd_24h_change' => 4.65],
+            ]),
+        ]);
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->getJson(route('dashboard.crypto.prices'))
+            ->assertOk()
+            ->assertJsonPath('prices.bitcoin.usd', 51059)
+            ->assertJsonPath('prices.ethereum.usd', 1566);
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_dashboard_renders_tradingview_market_overview_as_the_last_section(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Market overview')
+            ->assertSeeInOrder([
+                'Live Crypto Markets',
+                'Investment overview',
+                'Performance',
+                'MetaTrader',
+                'Forex Live Market',
+                'Crypto Live Market',
+                'Market overview',
+            ])
             ->assertSee('embed-widget-market-overview.js')
             ->assertSee('market-overview-logo')
             ->assertSee('FOREXCOM:SPXUSD');
@@ -427,8 +567,7 @@ class ProtectedPagesTest extends TestCase
         $this->actingAs($user)
             ->get(route('traders'))
             ->assertOk()
-            ->assertSee('Top Traders')
-            ->assertSee('Read Our Copy Trading Agreement')
+            ->assertSee('All Strategies')
             ->assertSee('Copy Trading Agreement')
             ->assertSee('Search Trader to Copy...')
             ->assertSee('Ben Crypto')
@@ -441,12 +580,21 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('Cryptosage26_AI')
             ->assertSee('Crypto Daily Trade Signals')
             ->assertSee('Giovanni Santostasi')
-            ->assertSee('Return Rate')
-            ->assertSee('Followers')
-            ->assertSee('Copiers')
-            ->assertSee('Accuracy')
+            ->assertSee('1M Return')
+            ->assertSee('Investors')
+            ->assertSee('Leverage')
+            ->assertSee('Trading Fees')
+            ->assertSee('Min. Investment')
+            ->assertSee('Total Investments')
+            ->assertSee('Min. $500')
+            ->assertSee('Trade Amount')
+            ->assertSee('Minimum trade amount is $500.')
+            ->assertSee('Start Investment')
             ->assertSee('Trader Overview')
-            ->assertSee('Copy This Trader');
+            ->assertDontSee('Stop loss')
+            ->assertDontSee('stop_loss')
+            ->assertDontSee('Premium signal')
+            ->assertDontSee('signal_mode');
     }
 
     public function test_user_can_search_traders_and_open_overview(): void
@@ -510,36 +658,39 @@ class ProtectedPagesTest extends TestCase
         }
     }
 
-    public function test_copy_trader_pages_show_elite_signal_wizard(): void
+    public function test_copy_trader_pages_show_amount_form_without_stop_loss_or_signals(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get(route('traders'))
             ->assertOk()
-            ->assertSee('Copy trading control center')
-            ->assertSee('Elite + Signals')
-            ->assertSee('Mandatory premium signals')
-            ->assertSee('AI stop-loss shield')
-            ->assertSee('Premium signal engine unlocked')
-            ->assertSee('Stop loss');
+            ->assertSee('All Strategies')
+            ->assertSee('Trade Amount')
+            ->assertSee('Minimum trade amount is $500.')
+            ->assertSee('Start Investment')
+            ->assertDontSee('Stop loss')
+            ->assertDontSee('stop_loss')
+            ->assertDontSee('Premium signal')
+            ->assertDontSee('signal_mode');
 
         $this->get(route('viewtrader', 1))
             ->assertOk()
-            ->assertSee('Copy trading control center')
-            ->assertSee('Elite + Premium Signals')
-            ->assertSee('Premium signal engine unlocked');
+            ->assertSee('Copy This Trader')
+            ->assertSee('at least $500')
+            ->assertSee('Start Investment')
+            ->assertDontSee('Stop loss')
+            ->assertDontSee('Premium signal');
     }
 
     public function test_user_can_request_to_copy_trader(): void
     {
-        $user = User::factory()->create(['main_balance' => 3000]);
+        $user = User::factory()->create(['main_balance' => 500]);
 
         $this->actingAs($user)
             ->post(route('traders.copy'), [
                 'trader_id' => 1,
-                'amount' => 1000,
-                'stop_loss' => 1000,
+                'amount' => 500,
                 'agreement' => '1',
             ])
             ->assertSessionHasNoErrors()
@@ -549,76 +700,65 @@ class ProtectedPagesTest extends TestCase
             'user_id' => $user->id,
             'type' => UserRequest::TYPE_COPY_TRADER,
             'status' => UserRequest::STATUS_PENDING,
-            'title' => 'Copy Ben Crypto · Starter',
-            'amount' => 1000,
+            'title' => 'Copy Ben Crypto',
+            'amount' => 500,
         ]);
 
-        $this->assertSame('1000.00', $user->fresh()->pending_copy);
+        $this->assertSame('500.00', $user->fresh()->pending_copy);
     }
 
-    public function test_elite_copy_request_includes_mandatory_premium_signals(): void
+    public function test_copy_request_records_strategy_and_amount(): void
     {
-        $user = User::factory()->create(['main_balance' => 5000]);
+        $user = User::factory()->create(['main_balance' => 2500]);
 
         $this->actingAs($user)
             ->post(route('traders.copy'), [
                 'trader_id' => 1,
-                'amount' => 3000,
-                'stop_loss' => 1500,
-                'signal_mode' => 'instant',
+                'amount' => 750,
                 'agreement' => '1',
             ])
-            ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Elite copy request for Ben Crypto submitted. Premium trade signals are included and awaiting admin review.');
+            ->assertSessionHasNoErrors();
 
         $userRequest = UserRequest::query()->latest()->firstOrFail();
 
-        $this->assertSame('Elite + Premium Signals', $userRequest->title ? str_replace('Copy Ben Crypto · ', '', $userRequest->title) : '');
-        $this->assertStringContainsString('Tier: Elite + Premium Signals', (string) $userRequest->details);
-        $this->assertStringContainsString('Premium signal mode: Instant signals', (string) $userRequest->details);
-        $this->assertStringContainsString('mandatory premium trade signals included', (string) $userRequest->details);
-        $this->assertSame('3000.00', $user->fresh()->pending_copy);
+        $this->assertSame('Copy Ben Crypto', $userRequest->title);
+        $this->assertSame('Copy Trader', $userRequest->method);
+        $this->assertSame('Copy amount: $750.00', $userRequest->details);
+        $this->assertSame('750.00', $user->fresh()->pending_copy);
     }
 
-    public function test_copy_trader_validation_enforces_limits_signals_and_stop_loss(): void
+    public function test_copy_trader_validation_enforces_minimum_and_agreement(): void
     {
-        $user = User::factory()->create(['main_balance' => 10000]);
+        $user = User::factory()->create(['main_balance' => 3000001]);
 
         $this->actingAs($user)
-            ->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 500, 'stop_loss' => 1000, 'agreement' => '1'])
+            ->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 499, 'agreement' => '1'])
             ->assertSessionHasErrors('amount');
 
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 4000, 'stop_loss' => 1000, 'agreement' => '1'])
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000001, 'agreement' => '1'])
             ->assertSessionHasErrors('amount');
 
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 500, 'signal_mode' => 'instant', 'agreement' => '1'])
-            ->assertSessionHasErrors('stop_loss');
-
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 3500, 'signal_mode' => 'instant', 'agreement' => '1'])
-            ->assertSessionHasErrors('stop_loss');
-
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 1500, 'agreement' => '1'])
-            ->assertSessionHasErrors('signal_mode');
-
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000, 'stop_loss' => 1500, 'signal_mode' => 'unknown', 'agreement' => '1'])
-            ->assertSessionHasErrors('signal_mode');
-
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 1000, 'stop_loss' => 1000])
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 500])
             ->assertSessionHasErrors('agreement');
 
         $this->assertDatabaseCount('user_requests', 0);
         $this->assertSame('0.00', $user->fresh()->pending_copy);
+
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 500, 'agreement' => '1'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Copy request for Ben Crypto submitted for admin review.');
+
+        $this->assertSame('500.00', $user->fresh()->pending_copy);
     }
 
     public function test_copy_trader_requires_enough_balance(): void
     {
-        $user = User::factory()->create(['main_balance' => 999]);
+        $user = User::factory()->create(['main_balance' => 499]);
 
         $this->actingAs($user)
             ->post(route('traders.copy'), [
                 'trader_id' => 1,
-                'amount' => 1000,
-                'stop_loss' => 1000,
+                'amount' => 500,
                 'agreement' => '1',
             ])
             ->assertSessionHasErrors('balance');

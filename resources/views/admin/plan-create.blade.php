@@ -24,7 +24,7 @@
                 <input id="maximum" name="maximum" type="number" placeholder="10000" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/20">
             </div>
             <div class="sm:col-span-2">
-                <button type="button" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white hover:bg-[#0b8a40]">Save Plan</button>
+                <button type="button" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white hover:bg-[#d90f7f]">Save Plan</button>
             </div>
         </form>
     </div>

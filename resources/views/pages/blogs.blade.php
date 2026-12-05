@@ -4,7 +4,7 @@
     @php
         $articles = [
             ['category' => 'Investing', 'title' => 'How to read an investment plan before you commit', 'description' => 'A practical walkthrough of minimums, maximums, duration, ROI and capital-back terms.', 'read' => '6 min read', 'image' => 'images/el-2.png'],
-            ['category' => 'Copy trading', 'title' => 'Why a stop loss threshold matters', 'description' => 'How a defined copied-capital limit keeps a strategy aligned with your own risk plan.', 'read' => '5 min read', 'image' => 'images/steps-background.jpg'],
+            ['category' => 'Copy trading', 'title' => 'How to review a copy trading strategy', 'description' => 'What to check before following a trader, from recent returns to the minimum trade amount.', 'read' => '5 min read', 'image' => 'images/steps-background.jpg'],
             ['category' => 'Markets', 'title' => 'Using market context without chasing noise', 'description' => 'A calm approach to reading charts, currency rates and crypto strength before acting.', 'read' => '7 min read', 'image' => 'images/frontend_login_image.png'],
             ['category' => 'Platform', 'title' => 'What a visible request workflow changes', 'description' => 'How status, review and history work together to make capital movement easier to follow.', 'read' => '4 min read', 'image' => 'images/crypto-hero-poster.jpg'],
         ];

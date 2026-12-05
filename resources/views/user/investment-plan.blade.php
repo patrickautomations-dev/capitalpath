@@ -54,12 +54,12 @@
                         </dl>
 
                         <div class="mt-auto space-y-3 pt-6">
-                            <a href="{{ route('deposit', ['plan' => $plan['key']]) }}" class="block rounded-lg bg-[#0CA24B] py-3 text-center text-sm font-bold text-white transition hover:bg-[#0b8a40]">Invest with new deposit</a>
+                            <a href="{{ route('deposit', ['plan' => $plan['key']]) }}" class="block rounded-lg bg-[#FF1493] py-3 text-center text-sm font-bold text-white transition hover:bg-[#d90f7f]">Invest with new deposit</a>
                             <form method="POST" action="{{ route('invest.submit') }}">
                                 @csrf
                                 <input type="hidden" name="plan" value="{{ $plan['key'] }}">
                                 <input type="hidden" name="funding" value="balance">
-                                <button type="submit" class="w-full rounded-lg border border-white/20 py-3 text-sm font-bold text-white transition hover:border-[#0CA24B] hover:text-[#4ade80]">Invest using balance</button>
+                                <button type="submit" class="w-full rounded-lg border border-white/20 py-3 text-sm font-bold text-white transition hover:border-[#FF1493] hover:text-[#FF69B4]">Invest using balance</button>
                             </form>
                         </div>
                     </article>

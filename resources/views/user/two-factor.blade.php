@@ -18,7 +18,7 @@
                 <label for="code" class="mb-2 block text-sm font-medium text-slate-700">Verification code</label>
                 <input id="code" name="code" type="text" inputmode="numeric" placeholder="000000" class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm tracking-widest focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/20">
             </div>
-            <button type="button" class="w-full rounded-lg bg-[#0CA24B] py-3 text-sm font-semibold text-white transition hover:bg-[#0b8a40]">Enable Two Factor</button>
+            <button type="button" class="w-full rounded-lg bg-[#FF1493] py-3 text-sm font-semibold text-white transition hover:bg-[#d90f7f]">Enable Two Factor</button>
         </form>
     </div>
 </x-layouts.user>
