@@ -51,6 +51,7 @@ class UserRequest extends Model
         'amount',
         'method',
         'details',
+        'meta',
         'proof_path',
         'admin_note',
         'reviewed_by',
@@ -59,6 +60,7 @@ class UserRequest extends Model
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'meta' => 'array',
         'reviewed_at' => 'datetime',
     ];
 

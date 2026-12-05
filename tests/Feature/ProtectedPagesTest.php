@@ -724,6 +724,8 @@ class ProtectedPagesTest extends TestCase
         $this->assertSame('Copy Ben Crypto', $userRequest->title);
         $this->assertSame('Copy Trader', $userRequest->method);
         $this->assertSame('Copy amount: $750.00', $userRequest->details);
+        $this->assertSame('Ben Crypto', $userRequest->meta['copy_trader']['name']);
+        $this->assertSame('@BenCrypto', $userRequest->meta['copy_trader']['handle']);
         $this->assertSame('750.00', $user->fresh()->pending_copy);
     }
 

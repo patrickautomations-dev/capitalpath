@@ -166,6 +166,7 @@
                             <td class="px-6 py-4 text-slate-600">{{ $userRequest->typeLabel() }}</td>
                             <td class="px-6 py-4">
                                 <p class="font-medium text-slate-800">{{ $userRequest->title }}</p>
+                                <x-copy-trade-target :request="$userRequest" />
                                 @if ($userRequest->details)
                                     <p class="mt-1 max-w-sm truncate text-xs text-slate-500">{{ $userRequest->details }}</p>
                                 @endif

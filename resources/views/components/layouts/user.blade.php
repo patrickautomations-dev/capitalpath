@@ -30,16 +30,13 @@
     @endphp
 
     @if (session('impersonator_id'))
-        <div class="fixed inset-x-0 top-0 z-[95] flex flex-wrap items-center justify-between gap-3 bg-[#FF1493] px-4 py-2.5 text-white shadow-lg">
-            <p class="text-xs font-semibold sm:text-sm">Admin impersonation active — you are viewing {{ Auth::user()?->name }}'s account.</p>
-            <form method="POST" action="{{ route('impersonate.leave') }}">
-                @csrf
-                <button type="submit" class="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#FF1493] transition hover:bg-white/90">Return to admin</button>
-            </form>
-        </div>
+        <form method="POST" action="{{ route('impersonate.leave') }}" class="fixed bottom-5 right-5 z-[95]">
+            @csrf
+            <button type="submit" class="rounded-full border border-white/20 bg-[#003049] px-4 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-[#012a3f]">Return to admin</button>
+        </form>
     @endif
 
-    <div class="relative min-h-screen bg-[#2a3042] text-slate-100 {{ session('impersonator_id') ? 'pt-12' : '' }}">
+    <div class="relative min-h-screen bg-[#2a3042] text-slate-100">
         <aside class="fixed inset-y-0 left-0 z-40 hidden w-[300px] flex-col border-r border-white/10 bg-[#003049] lg:flex">
             <div class="flex h-20 items-center justify-center border-b border-white/10 px-6">
                 <a href="{{ route('dashboard') }}">

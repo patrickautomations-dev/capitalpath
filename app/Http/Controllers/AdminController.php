@@ -237,15 +237,13 @@ class AdminController extends Controller
             return back()->with('status', 'Suspended accounts cannot be impersonated.');
         }
 
-        $this->logActivity('Started impersonating '.$user->name, 'Admin launched a login-as session.', $user->id);
-
         $request->session()->put('impersonator_id', $admin->id);
         $request->session()->put('impersonator_name', $admin->name);
         $request->session()->regenerate();
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('status', 'You are now viewing '.$user->name.'\'s account.');
+        return redirect()->route('dashboard');
     }
 
     public function leaveImpersonation(Request $request): RedirectResponse
@@ -270,9 +268,7 @@ class AdminController extends Controller
         Auth::login($admin);
         $request->session()->regenerate();
 
-        $this->logActivity('Returned to admin from impersonation', 'Admin ended the login-as session.', $admin->id);
-
-        return redirect()->route('admin.users')->with('status', 'Returned to the admin panel.');
+        return redirect()->route('admin.users');
     }
 
     public function adjustBalance(Request $request, User $user): RedirectResponse
@@ -377,6 +373,12 @@ class AdminController extends Controller
     {
         return view('admin.copy-traders', [
             'traders' => CopyTrader::query()->orderBy('sort_order')->orderBy('id')->get(),
+            'copyRequests' => UserRequest::query()
+                ->where('type', UserRequest::TYPE_COPY_TRADER)
+                ->with(['user', 'reviewer'])
+                ->latest()
+                ->limit(25)
+                ->get(),
         ]);
     }
 
@@ -541,11 +543,6 @@ class AdminController extends Controller
         return view('admin.page-create');
     }
 
-    public function gateways(): View
-    {
-        return view('admin.gateways');
-    }
-
     public function requests(Request $request): View
     {
         return $this->renderRequests(
@@ -628,23 +625,10 @@ class AdminController extends Controller
             $query->where('status', $status);
         }
 
-        $moneyRequestTypes = [UserRequest::TYPE_DEPOSIT, UserRequest::TYPE_WITHDRAWAL, UserRequest::TYPE_INVESTMENT];
-
         return view('admin.requests', [
             'requests' => $query->get(),
             'type' => $type,
             'status' => $status,
-            'pendingMoneyRequests' => UserRequest::query()
-                ->whereIn('type', $moneyRequestTypes)
-                ->where('status', UserRequest::STATUS_PENDING)
-                ->count(),
-            'recentPendingMoneyRequests' => UserRequest::query()
-                ->with('user')
-                ->whereIn('type', $moneyRequestTypes)
-                ->where('status', UserRequest::STATUS_PENDING)
-                ->latest()
-                ->limit(5)
-                ->get(),
         ]);
     }
 

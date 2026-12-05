@@ -2,22 +2,33 @@
 
 <x-layouts.app :title="$title">
     @php
+        $pendingByType = \App\Models\UserRequest::query()
+            ->selectRaw('type, count(*) as aggregate')
+            ->where('status', \App\Models\UserRequest::STATUS_PENDING)
+            ->groupBy('type')
+            ->pluck('aggregate', 'type');
+
+        $pendingDeposits = (int) ($pendingByType[\App\Models\UserRequest::TYPE_DEPOSIT] ?? 0);
+        $pendingWithdrawals = (int) ($pendingByType[\App\Models\UserRequest::TYPE_WITHDRAWAL] ?? 0);
+        $pendingTickets = (int) ($pendingByType[\App\Models\UserRequest::TYPE_TICKET] ?? 0);
+        $pendingCopyRequests = (int) ($pendingByType[\App\Models\UserRequest::TYPE_COPY_TRADER] ?? 0);
+
         $navigation = [
             ['heading' => 'Overview', 'links' => [
                 ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'M3 12l9-9 9 9v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', 'active' => 'admin.dashboard'],
             ]],
             ['heading' => 'People', 'links' => [
                 ['route' => 'admin.users', 'label' => 'Users', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87', 'active' => 'admin.users*'],
-                ['route' => 'admin.copy-traders', 'label' => 'Copy Traders', 'icon' => 'M4 19h16M4 15l4-4 3 3 5-6 4 4', 'active' => 'admin.copy-traders*'],
-                ['route' => 'admin.tickets', 'label' => 'Support Tickets', 'icon' => 'M4 5h16v11H8l-4 4z', 'active' => 'admin.tickets'],
+                ['route' => 'admin.copy-traders', 'label' => 'Copy Traders', 'icon' => 'M4 19h16M4 15l4-4 3 3 5-6 4 4', 'active' => 'admin.copy-traders*', 'badge' => $pendingCopyRequests],
+                ['route' => 'admin.tickets', 'label' => 'Support Tickets', 'icon' => 'M4 5h16v11H8l-4 4z', 'active' => 'admin.tickets', 'badge' => $pendingTickets],
             ]],
             ['heading' => 'Money', 'links' => [
                 ['route' => 'admin.reports.investments', 'label' => 'Investment Report', 'icon' => 'M3 7h18v13H3zM3 11h18', 'active' => 'admin.reports.investments'],
                 ['route' => 'admin.reports.withdrawals', 'label' => 'Withdrawal Report', 'icon' => 'M12 3v18M5 10l7-7 7 7', 'active' => 'admin.reports.withdrawals'],
-                ['route' => 'admin.requests', 'label' => 'Requests', 'icon' => 'M9 5h6M9 12h6M9 19h6M5 5h.01M5 12h.01M5 19h.01', 'active' => 'admin.requests'],
-                ['route' => 'admin.withdraw.pending', 'label' => 'Pending Withdrawals', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'active' => 'admin.withdraw.pending'],
+                ['route' => 'admin.requests', 'label' => 'Requests', 'icon' => 'M9 5h6M9 12h6M9 19h6M5 5h.01M5 12h.01M5 19h.01', 'active' => 'admin.requests', 'inactiveQuery' => ['type' => 'deposit']],
+                ['route' => 'admin.requests', 'query' => ['type' => 'deposit', 'status' => 'pending'], 'label' => 'Deposit Requests', 'icon' => 'M12 3v18M5 10l7-7 7 7', 'active' => 'admin.requests', 'activeQuery' => ['type' => 'deposit'], 'badge' => $pendingDeposits],
+                ['route' => 'admin.withdraw.pending', 'label' => 'Pending Withdrawals', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'active' => 'admin.withdraw.pending', 'badge' => $pendingWithdrawals],
                 ['route' => 'admin.wallets', 'label' => 'Wallet Addresses', 'icon' => 'M12 3v18M5 10l7-7 7 7', 'active' => 'admin.wallets'],
-                ['route' => 'admin.gateways', 'label' => 'Payment Gateways', 'icon' => 'M3 7h18v12H3zM3 11h18', 'active' => 'admin.gateways'],
             ]],
             ['heading' => 'Content', 'links' => [
                 ['route' => 'admin.plans', 'label' => 'Investment Plans', 'icon' => 'M4 7h16M4 12h16M4 17h10', 'active' => 'admin.plans'],
@@ -36,6 +47,18 @@
             ->where('title', 'like', 'Deleted account for%')
             ->count();
     @endphp
+
+    <style>
+        @keyframes sidebar-bell-ring {
+            0%, 60%, 100% { transform: rotate(0); }
+            10% { transform: rotate(14deg); }
+            20% { transform: rotate(-12deg); }
+            30% { transform: rotate(10deg); }
+            40% { transform: rotate(-8deg); }
+            50% { transform: rotate(6deg); }
+        }
+        .sidebar-bell-ring { animation: sidebar-bell-ring 2s ease-in-out infinite; transform-origin: top center; }
+    </style>
 
     <div class="min-h-screen bg-[#f4f6fb] text-slate-800">
         <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
@@ -67,9 +90,26 @@
                         <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">{{ $group['heading'] }}</p>
                         <div class="space-y-1">
                             @foreach ($group['links'] as $link)
-                                <a href="{{ route($link['route']) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($link['active']) ? 'bg-[#FF1493] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
+                                @php
+                                    $isActive = request()->routeIs($link['active']);
+
+                                    foreach ($link['activeQuery'] ?? [] as $queryKey => $queryValue) {
+                                        $isActive = $isActive && request()->query($queryKey) === $queryValue;
+                                    }
+
+                                    foreach ($link['inactiveQuery'] ?? [] as $queryKey => $queryValue) {
+                                        $isActive = $isActive && request()->query($queryKey) !== $queryValue;
+                                    }
+                                @endphp
+                                <a href="{{ route($link['route'], $link['query'] ?? []) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ $isActive ? 'bg-[#FF1493] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $link['icon'] }}"></path></svg>
-                                    {{ $link['label'] }}
+                                    <span class="flex-1">{{ $link['label'] }}</span>
+                                    @if (($link['badge'] ?? 0) > 0)
+                                        <span class="flex items-center gap-1">
+                                            <svg class="h-3.5 w-3.5 shrink-0 sidebar-bell-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-5-5.9V4a1 1 0 1 0-2 0v1.1A6 6 0 0 0 6 11v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"></path></svg>
+                                            <span class="rounded-full bg-[#003049] px-1.5 py-0.5 text-[10px] font-bold text-white">{{ $link['badge'] }}</span>
+                                        </span>
+                                    @endif
                                 </a>
                             @endforeach
                         </div>
@@ -112,9 +152,26 @@
                         <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">{{ $group['heading'] }}</p>
                         <div class="space-y-1">
                             @foreach ($group['links'] as $link)
-                                <a href="{{ route($link['route']) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ request()->routeIs($link['active']) ? 'bg-[#FF1493] text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                                @php
+                                    $isActive = request()->routeIs($link['active']);
+
+                                    foreach ($link['activeQuery'] ?? [] as $queryKey => $queryValue) {
+                                        $isActive = $isActive && request()->query($queryKey) === $queryValue;
+                                    }
+
+                                    foreach ($link['inactiveQuery'] ?? [] as $queryKey => $queryValue) {
+                                        $isActive = $isActive && request()->query($queryKey) !== $queryValue;
+                                    }
+                                @endphp
+                                <a href="{{ route($link['route'], $link['query'] ?? []) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium transition {{ $isActive ? 'bg-[#FF1493] text-white' : 'text-slate-600 hover:bg-slate-100' }}">
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $link['icon'] }}"></path></svg>
-                                    {{ $link['label'] }}
+                                    <span class="flex-1">{{ $link['label'] }}</span>
+                                    @if (($link['badge'] ?? 0) > 0)
+                                        <span class="flex items-center gap-1">
+                                            <svg class="h-3.5 w-3.5 shrink-0 sidebar-bell-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-5-5.9V4a1 1 0 1 0-2 0v1.1A6 6 0 0 0 6 11v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"></path></svg>
+                                            <span class="rounded-full bg-[#003049] px-1.5 py-0.5 text-[10px] font-bold text-white">{{ $link['badge'] }}</span>
+                                        </span>
+                                    @endif
                                 </a>
                             @endforeach
                         </div>

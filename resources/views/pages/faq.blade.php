@@ -5,7 +5,6 @@
         $groups = [
             ['title' => 'Getting started', 'items' => [
                 ['How do I open an account?', 'Select Sign up, provide your name, email and password, then sign in to reach your dashboard.'],
-                ['Is there a minimum investment?', 'Yes. The minimum investment is $1,000. Each plan page shows the full minimum and maximum before you submit a request.'],
                 ['Where do I add funds?', 'Open Deposit, choose a wallet address, submit the amount and payment reference, then follow the request status.'],
             ]],
             ['title' => 'Plans and capital', 'items' => [

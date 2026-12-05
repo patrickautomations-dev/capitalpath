@@ -303,6 +303,15 @@ class PageController extends Controller
             'amount' => $copyAmount,
             'method' => 'Copy Trader',
             'details' => $details,
+            'meta' => [
+                'copy_trader' => [
+                    'id' => $trader['id'],
+                    'name' => $trader['name'],
+                    'handle' => $trader['handle'] ?? null,
+                    'trading_style' => $trader['trading_style'] ?? null,
+                    'markets' => $trader['markets'] ?? null,
+                ],
+            ],
         ]);
 
         return back()->with('status', 'Copy request for '.$trader['name'].' submitted for admin review.');

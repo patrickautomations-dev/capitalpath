@@ -91,7 +91,6 @@ Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(functi
     Route::get('/reports/withdrawals', [AdminController::class, 'withdrawalReport'])->name('admin.reports.withdrawals');
     Route::get('/pages', [AdminController::class, 'pages'])->name('admin.pages');
     Route::get('/pages/create', [AdminController::class, 'pageCreate'])->name('admin.page.create');
-    Route::get('/gateway', [AdminController::class, 'gateways'])->name('admin.gateways');
     Route::get('/requests', [AdminController::class, 'requests'])->name('admin.requests');
     Route::post('/requests/{userRequest}/{action}', [AdminController::class, 'updateRequestStatus'])->whereIn('action', ['accept', 'reject'])->name('admin.requests.update');
     Route::get('/ticket', [AdminController::class, 'tickets'])->name('admin.tickets');

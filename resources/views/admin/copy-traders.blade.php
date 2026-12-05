@@ -89,6 +89,80 @@
 
     <section class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-200 px-6 py-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Copy trading requests</h2>
+                    <p class="mt-1 text-xs text-slate-500">Approve or reject copy trading requests. Accepting deducts the copy amount from the user's available balance.</p>
+                </div>
+                @php($pendingCopyCount = $copyRequests->where('status', 'pending')->count())
+                @if ($pendingCopyCount > 0)
+                    <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">{{ $pendingCopyCount }} pending</span>
+                @endif
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[980px] text-left text-sm">
+                <thead class="bg-[#003049] text-xs uppercase tracking-wider text-white">
+                    <tr>
+                        <th class="px-6 py-3">User</th>
+                        <th class="px-6 py-3">Trader</th>
+                        <th class="px-6 py-3">Amount</th>
+                        <th class="px-6 py-3">Status</th>
+                        <th class="px-6 py-3">Submitted</th>
+                        <th class="px-6 py-3">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($copyRequests as $copyRequest)
+                        <tr>
+                            <td class="px-6 py-4">
+                                @if ($copyRequest->user)
+                                    <a href="{{ route('admin.users.show', $copyRequest->user) }}" class="font-medium text-slate-800 transition hover:text-[#FF1493]">{{ $copyRequest->user->name }}</a>
+                                @else
+                                    <span class="text-slate-500">Deleted user</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                <x-copy-trade-target :request="$copyRequest" />
+                            </td>
+                            <td class="px-6 py-4 text-slate-900">{{ $copyRequest->amount === null ? '—' : '$'.number_format((float) $copyRequest->amount, 2) }}</td>
+                            <td class="px-6 py-4">
+                                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $copyRequest->status === 'accepted' ? 'bg-green-50 text-green-700' : ($copyRequest->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ $copyRequest->statusLabel() }}</span>
+                            </td>
+                            <td class="px-6 py-4 text-slate-600">{{ $copyRequest->created_at?->format('M d, Y H:i') }}</td>
+                            <td class="px-6 py-4">
+                                @if ($copyRequest->status === 'pending')
+                                    <div class="flex flex-wrap gap-2">
+                                        <form method="POST" action="{{ route('admin.requests.update', [$copyRequest, 'accept']) }}">
+                                            @csrf
+                                            <input type="hidden" name="admin_note" value="">
+                                            <button type="submit" class="rounded-lg bg-[#FF1493] px-3 py-1.5 text-xs font-semibold text-white">Accept</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.requests.update', [$copyRequest, 'reject']) }}">
+                                            @csrf
+                                            <input type="hidden" name="admin_note" value="">
+                                            <button type="submit" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">Reject</button>
+                                        </form>
+                                    </div>
+                                @else
+                                    <p class="text-xs text-slate-500">{{ $copyRequest->reviewer?->name ?? 'Admin' }}</p>
+                                    <p class="text-[11px] text-slate-400">{{ $copyRequest->reviewed_at?->format('M d, Y H:i') }}</p>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-10 text-center text-sm text-slate-500">No copy trading requests yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-6 py-5">
             <h2 class="text-base font-bold text-slate-900">Published copy traders</h2>
             <p class="mt-1 text-xs text-slate-500">Edit, pause, or remove strategies. Paused strategies stay in the admin list but are hidden from users.</p>
         </div>

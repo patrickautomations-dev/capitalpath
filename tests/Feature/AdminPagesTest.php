@@ -72,7 +72,6 @@ class AdminPagesTest extends TestCase
             '/admin/reports/withdrawals',
             '/admin/pages',
             '/admin/pages/create',
-            '/admin/gateway',
             '/admin/requests',
             '/admin/ticket',
             '/admin/withdraw/pending',
@@ -429,7 +428,7 @@ class AdminPagesTest extends TestCase
             ->get(route('admin.requests'))
             ->assertOk()
             ->assertSee('User requests')
-            ->assertSee('Pending money requests')
+            ->assertSee('Deposit Requests')
             ->assertSee('Verification for Request User')
             ->assertSee('Accept')
             ->assertSee('Reject');
@@ -458,6 +457,32 @@ class AdminPagesTest extends TestCase
             ->assertSee('Proof User')
             ->assertSee('View proof')
             ->assertSee(Storage::disk('public')->url($proofPath), false);
+    }
+
+    public function test_sidebar_shows_bells_for_pending_activities(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'status' => UserRequest::STATUS_PENDING,
+        ]);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_TICKET,
+            'status' => UserRequest::STATUS_PENDING,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard'));
+
+        $response->assertOk()
+            ->assertSee('Deposit Requests')
+            ->assertSee('Support Tickets');
+
+        $this->assertGreaterThanOrEqual(2, substr_count($response->getContent(), 'sidebar-bell-ring'));
     }
 
     public function test_admin_can_accept_deposit_request_and_credit_balance(): void
@@ -586,6 +611,50 @@ class AdminPagesTest extends TestCase
         $this->assertSame('3000.00', $user->total_copy);
         $this->assertSame('3000.00', $user->active_copy);
         $this->assertSame(UserRequest::STATUS_ACCEPTED, $userRequest->fresh()->status);
+    }
+
+    public function test_admin_copy_request_shows_copied_trader_details(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Copy Detail User', 'main_balance' => 1000]);
+        $trader = CopyTrader::factory()->create([
+            'name' => 'Detail Trader',
+            'handle' => '@DetailTrader',
+            'trading_style' => 'Swing trading',
+            'markets' => 'Crypto',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('traders.copy'), [
+                'trader_id' => $trader->id,
+                'amount' => 500,
+                'agreement' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->get(route('admin.requests', ['type' => 'copy_trader']))
+            ->assertOk()
+            ->assertSee('Copy Detail Trader')
+            ->assertSee('Copied trader')
+            ->assertSee('@DetailTrader')
+            ->assertSee('Swing trading');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee('Copied trader')
+            ->assertSee('@DetailTrader');
+
+        $this->actingAs($admin)
+            ->get(route('admin.copy-traders'))
+            ->assertOk()
+            ->assertSee('Copy trading requests')
+            ->assertSee('Copy Detail User')
+            ->assertSee('Detail Trader')
+            ->assertSee('Accept')
+            ->assertSee('Reject');
     }
 
     public function test_admin_rejection_releases_pending_copy_funds(): void
@@ -761,16 +830,22 @@ class AdminPagesTest extends TestCase
 
         $this->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Admin impersonation active')
-            ->assertSee('Impersonated User');
+            ->assertDontSee('Admin impersonation active')
+            ->assertSee('Return to admin');
 
-        $this->assertDatabaseHas('user_requests', [
+        $this->assertDatabaseMissing('user_requests', [
             'type' => UserRequest::TYPE_ADMIN_ACTIVITY,
             'title' => 'Started impersonating Impersonated User',
         ]);
 
         $this->post(route('impersonate.leave'))
-            ->assertRedirect(route('admin.users'));
+            ->assertRedirect(route('admin.users'))
+            ->assertSessionMissing('status');
+
+        $this->assertDatabaseMissing('user_requests', [
+            'type' => UserRequest::TYPE_ADMIN_ACTIVITY,
+            'title' => 'Returned to admin from impersonation',
+        ]);
 
         $this->assertAuthenticatedAs($admin->fresh());
         $this->assertNull(session('impersonator_id'));
