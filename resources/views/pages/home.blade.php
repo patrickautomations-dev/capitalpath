@@ -59,7 +59,7 @@
         ];
     @endphp
 
-    <section class="relative isolate flex min-h-[65svh] items-center overflow-hidden border-b border-white/10 bg-ink sm:min-h-[92svh]" data-hero-carousel aria-label="CapitalPath highlights">
+    <section class="relative isolate flex min-h-[48svh] items-center overflow-hidden border-b border-white/10 bg-ink sm:min-h-[60svh] lg:min-h-[72svh]" data-hero-carousel aria-label="CapitalPath highlights">
         <div class="absolute inset-0 -z-20" aria-hidden="true">
             <div data-hero-slide class="absolute inset-0 opacity-100 transition-opacity duration-700 ease-out">
                 <img src="{{ asset('images/crypto-hero-poster.jpg') }}" alt="" class="h-full w-full object-cover" fetchpriority="high" decoding="async">
@@ -71,7 +71,7 @@
             </div>
         </div>
 
-        <div class="mx-auto w-full max-w-7xl px-4 py-20 lg:px-8 lg:py-28">
+        <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:py-16 lg:px-8 lg:py-20">
             <div class="grid max-w-4xl">
                 <div data-hero-panel class="col-start-1 row-start-1 transition-all duration-500">
                     <p class="font-script text-3xl text-rose">Your gateway to global markets</p>
