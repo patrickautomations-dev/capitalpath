@@ -330,6 +330,7 @@ class PageController extends Controller
         return view('user.dashboard', [
             'wallets' => WalletAddress::active()->get(),
             'performance' => $this->performanceData($user),
+            'copyTraders' => array_slice($this->copyTraders(), 0, 3),
         ]);
     }
 

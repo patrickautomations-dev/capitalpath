@@ -1,4 +1,4 @@
-<x-layouts.user title="Dashboard">
+﻿<x-layouts.user title="Dashboard">
     @php
         $user = Auth::user();
         $money = static fn (mixed $value): string => '$'.number_format((float) $value, 2);
@@ -11,8 +11,8 @@
             ['id' => 'dogecoin', 'symbol' => 'DOGE', 'name' => 'Dogecoin', 'color' => '#C2A633', 'price' => '$0.055130', 'change' => '+3.77%'],
         ];
         $mainStats = [
-            ['label' => 'Profit Wallet', 'value' => $money($user?->profit_balance)],
-            ['label' => 'Referral Earn', 'value' => $money($user?->referral_earn)],
+            ['label' => 'In', 'value' => $money($user?->total_deposit)],
+            ['label' => 'Out', 'value' => $money($user?->total_withdrawals)],
         ];
         $primaryMetrics = [
             ['label' => 'Total Investment', 'value' => $money($user?->total_investment), 'caption' => 'All funded plans', 'badge' => 'All time', 'href' => route('investment.plan'), 'icon' => 'M4 19V9m5 10V5m5 14v-7m5 7V7', 'accent' => '#4ade80'],
@@ -59,11 +59,11 @@
     </style>
 
     <div class="space-y-6">
-        <section class="overflow-hidden rounded-2xl border border-white/10 bg-[#003049]">
+        <section class="overflow-hidden rounded-2xl border border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
                 <div class="flex items-center gap-3">
                     <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-300">Live Crypto Markets</h2>
-                    <span class="rounded-full bg-[#0CA24B]/20 px-3 py-1 text-[10px] font-bold text-[#4ade80]">LIVE</span>
+                    <span class="rounded-full border border-[#0CA24B]/40 px-3 py-1 text-[10px] font-bold text-[#4ade80]">LIVE</span>
                 </div>
                 <div class="flex items-center gap-2 text-[10px] font-semibold text-slate-400">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#4ade80]"></span>
@@ -75,7 +75,7 @@
                     @foreach ([$cryptoMarkets, $cryptoMarkets] as $group)
                         <div class="market-marquee__group" @if ($loop->last) aria-hidden="true" @endif>
                             @foreach ($group as $coin)
-                                <div class="flex min-w-max items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2" data-crypto-ticker data-coin="{{ $coin['id'] }}">
+                                <div class="flex min-w-max items-center gap-3 rounded-xl border border-white/5 px-3 py-2" data-crypto-ticker data-coin="{{ $coin['id'] }}">
                                     <span class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold" style="background-color: {{ $coin['color'] }}1a; color: {{ $coin['color'] }}">{{ $coin['symbol'][0] }}</span>
                                     <div class="leading-tight">
                                         <p class="font-semibold text-white">{{ $coin['symbol'] }}</p>
@@ -94,8 +94,7 @@
         </section>
 
         <section class="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,2.1fr)]">
-            <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#003049] p-6">
-                <div class="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#0CA24B]/15 blur-3xl"></div>
+            <div class="relative overflow-hidden rounded-2xl border border-white/10 p-6">
                 <div class="relative">
                     <div class="flex items-start justify-between gap-4">
                         <div>
@@ -103,12 +102,12 @@
                             <p class="mt-2 text-xs font-semibold text-slate-300">Available Deposit Balance</p>
                             <p class="mt-2 text-4xl font-bold tracking-tight text-white">{{ $money($user?->main_balance) }}</p>
                         </div>
-                        <span class="rounded-full border border-[#4ade80]/30 bg-[#0CA24B]/15 px-3 py-1 text-[10px] font-bold text-[#4ade80]">USD</span>
+                        <span class="rounded-full border border-white/20 px-3 py-1 text-[10px] font-bold text-slate-300">USD</span>
                     </div>
 
                     <div class="mt-6 grid grid-cols-2 gap-3">
                         @foreach ($mainStats as $stat)
-                            <div class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                            <div class="rounded-xl border border-white/10 p-3">
                                 <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ $stat['label'] }}</p>
                                 <p class="mt-1 text-lg font-bold text-white">{{ $stat['value'] }}</p>
                             </div>
@@ -116,25 +115,53 @@
                     </div>
 
                     <div class="mt-6 grid grid-cols-3 gap-2">
-                        <a href="{{ route('deposit') }}" class="rounded-lg bg-[#FF1493] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#d90f7f]">Deposit</a>
-                        <a href="{{ route('investment.plan') }}" class="rounded-lg bg-[#315cf0] px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#2549c4]">Invest</a>
+                        <a href="{{ route('deposit') }}" class="rounded-lg border border-[#FF1493]/60 px-3 py-2.5 text-center text-xs font-bold text-[#FF7EB8] transition hover:bg-[#FF1493]/10">Deposit</a>
+                        <a href="{{ route('investment.plan') }}" class="rounded-lg border border-[#315cf0]/60 px-3 py-2.5 text-center text-xs font-bold text-[#93aaf8] transition hover:bg-[#315cf0]/10">Invest</a>
                         <a href="{{ route('withdraw') }}" class="rounded-lg border border-white/20 px-3 py-2.5 text-center text-xs font-bold text-white transition hover:border-white/40 hover:bg-white/5">Withdraw</a>
+                    </div>
+
+                    <div class="mt-6 border-t border-white/10 pt-5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Copy Trading</p>
+                                <p class="mt-1 text-xs text-slate-400">Follow top traders with a set amount.</p>
+                            </div>
+                            <a href="{{ route('copy.trading') }}" class="text-xs font-semibold text-[#FF7EB8] transition hover:text-white">Explore more &rarr;</a>
+                        </div>
+
+                        <div class="mt-4 space-y-3">
+                            @forelse (($copyTraders ?? []) as $trader)
+                                <a href="{{ route('copy.trading') }}" class="flex items-center gap-3 border border-white/10 px-3 py-3 transition hover:border-white/30">
+                                    <img src="{{ asset('images/traders/'.($trader['image'] ?? 'crypto-hulk.jpg')) }}" alt="{{ $trader['name'] }}" class="h-10 w-10 object-cover">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-semibold text-white">{{ $trader['name'] }}</p>
+                                        <p class="truncate text-[11px] text-slate-400">{{ $trader['handle'] ?? 'Verified trader' }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-xs font-bold text-[#4ade80]">{{ $trader['return_rate'] ?? '—' }}</p>
+                                        <p class="text-[10px] uppercase tracking-wider text-slate-500">Return</p>
+                                    </div>
+                                </a>
+                            @empty
+                                <p class="border border-dashed border-white/10 px-3 py-4 text-center text-xs text-slate-400">No copy traders available yet.</p>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+            <div class="rounded-2xl border border-white/10 p-5">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-white">Investment overview</h2>
                         <p class="mt-1 text-xs text-slate-400">Your capital, plans and payouts at a glance.</p>
                     </div>
-                    <span class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">Live account</span>
+                    <span class="rounded-full border border-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">Live account</span>
                 </div>
 
                 <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($primaryMetrics as $metric)
-                        <a href="{{ $metric['href'] }}" class="group relative overflow-hidden rounded-xl border border-white/10 bg-[#1d3557]/80 p-4 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#254267]">
+                        <a href="{{ $metric['href'] }}" class="group relative overflow-hidden rounded-xl border border-white/10/80 p-4 transition hover:-translate-y-0.5 hover:border-white/20">
                             <div class="flex items-start justify-between gap-3">
                                 <span class="flex h-10 w-10 items-center justify-center rounded-lg" style="background-color: {{ $metric['accent'] }}1a; color: {{ $metric['accent'] }}">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $metric['icon'] }}"></path></svg>
@@ -153,19 +180,19 @@
             </div>
         </section>
 
-        <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+        <section class="rounded-2xl border border-white/10 p-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-bold text-white">Performance</h2>
                     <p class="mt-1 text-xs text-slate-400">Cumulative performance from accepted profit and loss records.</p>
                 </div>
-                <span class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">Recorded outcomes</span>
+                <span class="rounded-full border border-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">Recorded outcomes</span>
             </div>
 
             @if ($performanceOutcomes === 0)
                 <p class="mt-5 rounded-lg border border-dashed border-white/20 px-4 py-6 text-center text-xs text-slate-400">No recorded profit or loss outcomes yet.</p>
             @else
-                <div class="mt-5 rounded-xl border border-white/10 bg-[#1d3557] p-4">
+                <div class="mt-5 rounded-xl border border-white/10 p-4">
                     <svg viewBox="0 0 {{ $chartWidth }} {{ $chartHeight }}" class="h-56 w-full" role="img" aria-label="Portfolio performance chart">
                         <line x1="{{ $chartPadding }}" y1="{{ $chartPadding }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $chartPadding }}" stroke="#ffffff" stroke-opacity="0.08"></line>
                         <line x1="{{ $chartPadding }}" y1="{{ $chartHeight - $chartPadding }}" x2="{{ $chartWidth - $chartPadding }}" y2="{{ $chartHeight - $chartPadding }}" stroke="#ffffff" stroke-opacity="0.08"></line>
@@ -204,7 +231,7 @@
             @endif
         </section>
 
-        <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+        <section class="rounded-2xl border border-white/10 p-5">
             <h2 class="mb-4 text-lg font-bold text-white">MetaTrader</h2>
             <div class="tradingview-widget-container overflow-hidden rounded-xl">
                 <div class="tradingview-widget-container__widget"></div>
@@ -228,7 +255,7 @@
         </section>
 
         <div class="grid gap-6 xl:grid-cols-2">
-            <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+            <section class="rounded-2xl border border-white/10 p-5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold text-white">Forex Live Market</h2>
                     <span class="text-xs text-slate-400">Live rates</span>
@@ -250,7 +277,7 @@
                 </div>
             </section>
 
-            <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+            <section class="rounded-2xl border border-white/10 p-5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold text-white">Crypto Live Market</h2>
                     <span class="text-xs text-slate-400">Crypto heatmap</span>
@@ -278,30 +305,30 @@
             </section>
         </div>
 
-        <section class="rounded-2xl border border-white/10 bg-[#003049] p-5 xl:hidden">
+        <section class="rounded-2xl border border-white/10 p-5 xl:hidden">
             <div class="flex items-center gap-4">
-                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#1d3557] text-2xl font-bold text-[#FF1493]">{{ strtoupper(substr($user?->name ?? 'User', 0, 1)) }}</div>
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-[#FF1493]">{{ strtoupper(substr($user?->name ?? 'User', 0, 1)) }}</div>
                 <div>
                     <h2 class="text-lg font-bold text-white">Hi, {{ $user?->name }}</h2>
                     <p class="text-xs text-slate-300">Investor - <span>No Subscriptions Yet</span></p>
                     <p class="text-xs text-slate-300">Trader Being Copied: <span class="italic">No Trader Copied Yet</span></p>
                 </div>
             </div>
-            <div class="mt-5 rounded-xl bg-[#1d3557] p-5">
+            <div class="mt-5 rounded-xl p-5">
                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">All Wallets in USD</p>
                 <div class="mt-4 flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
                         <p class="text-2xl font-bold text-white">{{ $money($user?->main_balance) }}</p>
                         <p class="text-xs text-slate-300">Main Wallet</p>
                     </div>
-                    <span class="rounded-full bg-[#0CA24B]/20 px-3 py-1 text-xs font-bold text-[#4ade80]">USD</span>
+                    <span class="rounded-full border border-[#0CA24B]/40 px-3 py-1 text-xs font-bold text-[#4ade80]">USD</span>
                 </div>
                 <div class="mt-4 flex items-center justify-between">
                     <div>
                         <p class="text-2xl font-bold text-white">{{ $money($user?->profit_balance) }}</p>
                         <p class="text-xs text-slate-300">Profit Wallet</p>
                     </div>
-                    <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-slate-200">PROFIT</span>
+                    <span class="rounded-full border border-white/10 px-3 py-1 text-xs font-bold text-slate-200">PROFIT</span>
                 </div>
             </div>
             <div class="mt-5 grid grid-cols-3 gap-3">
@@ -311,7 +338,7 @@
             </div>
         </section>
 
-        <section class="overflow-hidden rounded-2xl border border-white/10 bg-[#1d3557] xl:hidden">
+        <section class="overflow-hidden rounded-2xl border border-white/10 xl:hidden">
             <div class="border-b border-white/10 px-5 py-4">
                 <h2 class="text-lg font-bold text-white">Tickers</h2>
             </div>
@@ -325,13 +352,13 @@
             </table>
         </section>
 
-        <section class="rounded-2xl border border-white/10 bg-[#003049] p-5">
+        <section class="rounded-2xl border border-white/10 p-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-bold text-white">Market overview</h2>
                     <p class="mt-1 text-xs text-slate-400">Indices, forex and crypto in one view.</p>
                 </div>
-                <span class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">TradingView</span>
+                <span class="rounded-full border border-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">TradingView</span>
             </div>
             <div class="tradingview-widget-container mt-4 overflow-hidden rounded-xl">
                 <div class="tradingview-widget-container__widget"></div>
@@ -400,7 +427,7 @@
                     const amount = Number(value);
 
                     if (!Number.isFinite(amount)) {
-                        return '—';
+                        return 'â€”';
                     }
 
                     if (amount >= 1000) {
@@ -478,3 +505,5 @@
         </script>
     </div>
 </x-layouts.user>
+
+
