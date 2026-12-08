@@ -67,7 +67,7 @@
                 </div>
                 <div class="flex items-center gap-2 text-[10px] font-semibold text-slate-400">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#4ade80]"></span>
-                    <span data-crypto-updated>Updating prices...</span>
+                    <span>Live prices</span>
                 </div>
             </div>
             <div class="overflow-hidden px-5 py-4 text-sm">
@@ -421,7 +421,6 @@
         <script>
             (() => {
                 const priceEndpoint = @json(route('dashboard.crypto.prices'));
-                const updatedLabel = document.querySelector('[data-crypto-updated]');
 
                 const formatPrice = (value) => {
                     const amount = Number(value);
@@ -487,9 +486,7 @@
                             }
                         });
 
-                        if (updatedLabel) {
-                            updatedLabel.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                        }
+
                     } catch (error) {
                         return;
                     }
