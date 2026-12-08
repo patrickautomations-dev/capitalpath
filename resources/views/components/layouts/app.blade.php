@@ -40,16 +40,16 @@
 </head>
 <body class="min-h-screen bg-[#08090d] font-sans text-gray-200 antialiased">
     <div data-page-loader role="status" aria-live="polite" aria-label="Loading CapitalPath" class="fixed inset-0 z-[200] flex items-center justify-center bg-ink">
-        <div class="flex flex-col items-center gap-5">
-            <div class="relative flex h-24 w-24 items-center justify-center">
-                <span class="page-loader-ring absolute inset-0 rounded-full border border-[#FF69B4]/40"></span>
-                <span class="absolute inset-4 rounded-full border border-[#FF1493]/20"></span>
-                <img src="{{ asset('images/capitalpath-icon.svg') }}" alt="CapitalPath" class="relative h-12 w-auto" data-page-loader-logo>
+        <div class="flex flex-col items-center gap-6">
+            <img src="{{ asset('images/capitalpath-icon.svg') }}" alt="CapitalPath" class="h-11 w-auto" data-page-loader-logo>
+            <div class="flex h-10 items-end gap-1.5" aria-hidden="true">
+                <span class="page-loader-bar h-full w-1.5 origin-bottom bg-[#A2174A]"></span>
+                <span class="page-loader-bar h-full w-1.5 origin-bottom bg-[#C23B63]" style="animation-delay: 100ms"></span>
+                <span class="page-loader-bar h-full w-1.5 origin-bottom bg-[#E45C7A]" style="animation-delay: 200ms"></span>
+                <span class="page-loader-bar h-full w-1.5 origin-bottom bg-[#F58886]" style="animation-delay: 300ms"></span>
+                <span class="page-loader-bar h-full w-1.5 origin-bottom bg-[#FF9AA0]" style="animation-delay: 400ms"></span>
             </div>
-            <p class="font-display text-xs font-semibold uppercase tracking-[0.35em] text-white/60">CapitalPath</p>
-            <div class="h-0.5 w-24 overflow-hidden rounded-full bg-white/10">
-                <span class="page-loader-bar block h-full w-1/2 rounded-full bg-[#FF1493]"></span>
-            </div>
+            <p class="font-display text-[11px] font-semibold uppercase tracking-[0.35em] text-white/45">Loading</p>
         </div>
     </div>
 
