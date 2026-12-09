@@ -21,7 +21,7 @@
         @endif
 
         <div class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-            <section class="rounded-2xl border border-white/10 bg-[#003049] p-5 sm:p-7">
+            <section class="min-w-0 rounded-2xl border border-white/10 bg-[#003049] p-5 sm:p-7">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Deposit</p>
                     <p class="mt-1 text-xs text-slate-300">Enter any amount and choose a payment method to continue.</p>
@@ -72,7 +72,7 @@
                 </form>
             </section>
 
-            <aside class="space-y-4">
+            <aside class="min-w-0 space-y-4">
                 <div class="rounded-2xl border border-white/10 bg-[#003049] p-5">
                     <div class="rounded-xl border border-[#315cf0] bg-[#1d3557] p-4 shadow-sm">
                         <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">TOTAL DEPOSIT</p>
