@@ -509,12 +509,17 @@ class PageController extends Controller
     {
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.01'],
-            'method' => ['required', 'string', Rule::exists('wallet_addresses', 'code')],
+            'method' => ['required', 'string'],
             'proof' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        $wallet = WalletAddress::resolveForDeposit((string) $validated['method']);
+
+        if ($wallet === null) {
+            return back()->withErrors(['method' => 'The selected payment method is invalid.'])->withInput();
+        }
+
         $proofPath = $request->file('proof')->store('deposit-proofs', 'public');
-        $wallet = WalletAddress::query()->where('code', $validated['method'])->firstOrFail();
         $this->createUserRequest(UserRequest::TYPE_DEPOSIT, [
             'title' => 'Deposit via '.$wallet->network,
             'amount' => $validated['amount'],
