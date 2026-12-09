@@ -24,18 +24,6 @@ class AdminPagesTest extends TestCase
             ->assertSee('Sign in to Admin');
     }
 
-    public function test_first_user_to_log_in_becomes_admin_when_no_admin_exists(): void
-    {
-        $user = User::factory()->create();
-
-        $this->post('/admin/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ])->assertRedirect(route('admin.dashboard'));
-
-        $this->assertAuthenticatedAs($user);
-        $this->assertTrue($user->fresh()->is_admin);
-    }
 
     public function test_admin_login_rejects_regular_user_when_admin_exists(): void
     {
@@ -322,7 +310,7 @@ class AdminPagesTest extends TestCase
             ->get(route('user.history'))
             ->assertOk()
             ->assertSee('Balance credited')
-            ->assertSee('Encountered a profit of $200.00.')
+            ->assertSee('Made profit of $200.00.')
             ->assertSee('Balance debited')
             ->assertSee('Encountered a loss of $50.00.')
             ->assertSee('+$500.00')
@@ -333,6 +321,7 @@ class AdminPagesTest extends TestCase
             ->assertDontSee('Admin adjustment')
             ->assertDontSee('Profit added')
             ->assertDontSee('Profit deducted')
+            ->assertDontSee('Admin processed')
             ->assertSee('data-history-toggle="losses"', false);
 
         $this->assertDatabaseHas('user_requests', [

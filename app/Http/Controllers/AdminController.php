@@ -44,10 +44,6 @@ class AdminController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::user();
 
-            if (! $user->is_admin && ! User::query()->where('is_admin', true)->exists()) {
-                $user->forceFill(['is_admin' => true])->save();
-            }
-
             if ($user->is_admin) {
                 $request->session()->regenerate();
 
@@ -308,9 +304,9 @@ class AdminController extends Controller
             $ledger = [
                 'credit_balance' => ['type' => UserRequest::TYPE_CREDIT, 'title' => 'Balance credited', 'details' => 'Credited $'.number_format($amount, 2).' to available balance.'],
                 'debit_balance' => ['type' => UserRequest::TYPE_DEDUCT, 'title' => 'Balance debited', 'details' => 'Debited $'.number_format($amount, 2).' from available balance.'],
-                'add_profit' => ['type' => UserRequest::TYPE_PROFIT, 'title' => 'Profit', 'details' => 'Encountered a profit of $'.number_format($amount, 2).'.'],
+                'add_profit' => ['type' => UserRequest::TYPE_PROFIT, 'title' => 'Profit', 'details' => 'Made profit of $'.number_format($amount, 2).'.'],
                 'deduct_profit' => ['type' => UserRequest::TYPE_LOSS, 'title' => 'Loss', 'details' => 'Encountered a loss of $'.number_format($amount, 2).'.'],
-                'withdraw_balance' => ['type' => UserRequest::TYPE_WITHDRAWAL, 'title' => 'Withdrawal processed', 'details' => 'Admin processed a withdrawal of $'.number_format($amount, 2).' from available balance.'],
+                'withdraw_balance' => ['type' => UserRequest::TYPE_WITHDRAWAL, 'title' => 'Withdrawal processed', 'details' => 'Withdrawal of $'.number_format($amount, 2).' from available balance was processed.'],
             ];
 
             $account->requests()->create([

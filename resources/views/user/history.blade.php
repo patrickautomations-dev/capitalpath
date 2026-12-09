@@ -46,9 +46,9 @@
         ];
         $columns = ['Date', 'Transaction', 'Amount', 'Where it affects', 'Status'];
 
-        $rowsFor = static function (array $types) use ($requests, $money, $direction, $effectLabel): array {
+        $rowsFor = static function (string $sectionKey, array $types) use ($requests, $money, $direction, $effectLabel): array {
             return $requests->filter(fn ($userRequest): bool => in_array($userRequest->type, $types, true))
-                ->map(function ($userRequest) use ($money, $direction, $effectLabel): array {
+                ->map(function ($userRequest) use ($sectionKey, $money, $direction, $effectLabel): array {
                     $sign = match ($direction($userRequest->type)) {
                         'positive' => '+',
                         'negative' => '−',
@@ -65,6 +65,7 @@
                     }
 
                     return [
+                        'section' => $sectionKey,
                         'date' => $userRequest->created_at?->format('M d, Y') ?? '—',
                         'details' => $details,
                         'amount' => $userRequest->amount === null ? '—' : $sign.$money($userRequest->amount),
@@ -85,8 +86,10 @@
                 ->all();
         };
 
-        foreach ($sections as $index => $section) {
-            $sections[$index]['rows'] = $rowsFor($section['types']);
+        $rows = [];
+
+        foreach ($sections as $section) {
+            $rows = array_merge($rows, $rowsFor($section['key'], $section['types']));
         }
     @endphp
 
@@ -117,53 +120,56 @@
             </div>
         </section>
 
-        <div class="mt-6 space-y-6">
-            @foreach ($sections as $section)
-                <section data-history-panel="{{ $section['key'] }}" class="history-panel overflow-hidden rounded-2xl border border-white/10 bg-[#1d3557]">
-                    <div class="border-b border-white/10 px-6 py-5">
-                        <h3 class="text-base font-bold text-white">{{ $section['label'] }}</h3>
-                    </div>
+        <div class="mt-6">
+            <section class="overflow-hidden rounded-2xl border border-white/10 bg-[#1d3557]">
+                <div class="border-b border-white/10 px-6 py-5">
+                    <h3 class="text-base font-bold text-white">All transactions</h3>
+                </div>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full min-w-[720px] text-left text-sm">
-                            <thead class="bg-white/5 text-xs uppercase tracking-wider text-slate-300">
-                                <tr>
-                                    @foreach ($columns as $column)
-                                        <th class="px-6 py-3">{{ $column }}</th>
-                                    @endforeach
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[720px] text-left text-sm">
+                        <thead class="bg-white text-xs uppercase tracking-wider text-slate-700">
+                            <tr>
+                                @foreach ($columns as $column)
+                                    <th class="px-6 py-3">{{ $column }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10">
+                            @forelse ($rows as $row)
+                                <tr data-history-row="{{ $row['section'] }}" class="history-row">
+                                    <td class="px-6 py-4 text-slate-300">{{ $row['date'] }}</td>
+                                    <td class="px-6 py-4 text-slate-200">{{ $row['details'] }}</td>
+                                    <td class="px-6 py-4 font-bold {{ $row['amount_class'] }}">{{ $row['amount'] }}</td>
+                                    <td class="px-6 py-4 text-slate-300">{{ $row['effect'] }}</td>
+                                    <td class="px-6 py-4">
+                                        <span class="rounded-full px-3 py-1 text-xs font-bold {{ $row['status_class'] }}">{{ $row['status'] }}</span>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody class="divide-y divide-white/10">
-                                @forelse ($section['rows'] as $row)
-                                    <tr>
-                                        <td class="px-6 py-4 text-slate-300">{{ $row['date'] }}</td>
-                                        <td class="px-6 py-4 text-slate-200">{{ $row['details'] }}</td>
-                                        <td class="px-6 py-4 font-bold {{ $row['amount_class'] }}">{{ $row['amount'] }}</td>
-                                        <td class="px-6 py-4 text-slate-300">{{ $row['effect'] }}</td>
-                                        <td class="px-6 py-4">
-                                            <span class="rounded-full px-3 py-1 text-xs font-bold {{ $row['status_class'] }}">{{ $row['status'] }}</span>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="px-6 py-6 text-center text-sm text-slate-400">No {{ strtolower($section['label']) }} yet.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-6 py-6 text-center text-sm text-slate-400">No transactions yet.</td>
+                                </tr>
+                            @endforelse
+                            <tr id="history-empty-filter" class="hidden">
+                                <td colspan="5" class="px-6 py-6 text-center text-sm text-slate-400">No transactions for this filter.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
     </div>
 
     <script>
         const historyToggles = document.querySelectorAll('[data-history-toggle]');
-        const historyPanels = document.querySelectorAll('[data-history-panel]');
+        const historyRows = document.querySelectorAll('[data-history-row]');
+        const historyEmptyFilter = document.getElementById('history-empty-filter');
 
         historyToggles.forEach((button) => {
             button.addEventListener('click', () => {
                 const selected = button.dataset.historyToggle;
+                let visibleCount = 0;
 
                 historyToggles.forEach((toggle) => {
                     const isSelected = toggle === button;
@@ -173,9 +179,17 @@
                     toggle.classList.toggle('text-slate-300', !isSelected);
                 });
 
-                historyPanels.forEach((panel) => {
-                    panel.classList.toggle('hidden', selected !== 'all' && panel.dataset.historyPanel !== selected);
+                historyRows.forEach((row) => {
+                    const visible = selected === 'all' || row.dataset.historyRow === selected;
+                    row.classList.toggle('hidden', !visible);
+                    if (visible) {
+                        visibleCount++;
+                    }
                 });
+
+                if (historyEmptyFilter) {
+                    historyEmptyFilter.classList.toggle('hidden', visibleCount !== 0);
+                }
             });
         });
     </script>

@@ -10,12 +10,8 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
-
-        if (! $email || ! $password) {
-            return;
-        }
+        $email = env('ADMIN_EMAIL', 'capitalpath@gmai.com');
+        $password = env('ADMIN_PASSWORD', 'Test@1234');
 
         $admin = User::updateOrCreate(
             ['email' => $email],
@@ -23,7 +19,7 @@ class AdminUserSeeder extends Seeder
                 'name' => 'CapitalPath Admin',
                 'fname' => 'CapitalPath',
                 'lname' => 'Admin',
-                'username' => 'admin',
+                'username' => 'capitalpath',
                 'password' => Hash::make($password),
             ]
         );

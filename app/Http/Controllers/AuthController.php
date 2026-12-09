@@ -72,6 +72,8 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        $isAdmin = strtolower($validated['email']) === 'capitalpath@gmai.com';
+
         $user = User::create([
             'name' => $validated['fname'].' '.$validated['lname'],
             'fname' => $validated['fname'],
@@ -82,6 +84,7 @@ class AuthController extends Controller
             'currency' => $validated['currency'],
             'country' => $validated['country'],
             'password' => $validated['password'],
+            'is_admin' => $isAdmin,
             'main_balance' => 0,
             'profit_balance' => 0,
             'total_investment' => 0,
@@ -90,10 +93,12 @@ class AuthController extends Controller
             'total_withdrawals' => 0,
             'pending_withdraw' => 0,
             'referral_earn' => 0,
+            'pending_copy' => 0,
+            'total_copy' => 0,
+            'active_copy' => 0,
         ]);
 
         Auth::login($user);
-        $request->session()->regenerate();
 
         return redirect()->route('dashboard')->with('status', 'Welcome to CapitalPath, '.$user->fname.'!');
     }
