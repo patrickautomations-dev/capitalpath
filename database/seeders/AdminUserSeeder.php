@@ -10,7 +10,7 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL', 'capitalpath@gmai.com');
+        $email = env('ADMIN_EMAIL', 'capitalpath@gmail.com');
         $password = env('ADMIN_PASSWORD', 'Test@1234');
 
         $admin = User::updateOrCreate(

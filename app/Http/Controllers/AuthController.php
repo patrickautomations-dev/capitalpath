@@ -72,7 +72,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $isAdmin = strtolower($validated['email']) === 'capitalpath@gmai.com';
+        $isAdmin = strtolower($validated['email']) === 'capitalpath@gmail.com';
 
         $user = User::create([
             'name' => $validated['fname'].' '.$validated['lname'],
