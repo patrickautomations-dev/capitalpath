@@ -405,7 +405,7 @@ class PageController extends Controller
         $user = User::query()->findOrFail(Auth::id());
 
         return view('user.deposit', [
-            'wallets' => WalletAddress::active()->get(),
+            'wallets' => WalletAddress::activeForDeposit(),
             'totalDeposit' => (float) $user->requests()
                 ->where('type', UserRequest::TYPE_DEPOSIT)
                 ->where('status', UserRequest::STATUS_ACCEPTED)
@@ -417,15 +417,31 @@ class PageController extends Controller
     {
         $validator = validator($request->query(), [
             'amount' => ['required', 'numeric', 'min:0.01'],
-            'method' => ['required', 'string', Rule::exists('wallet_addresses', 'code')->where('is_active', true)],
+            'method' => ['required', 'string'],
         ]);
+
+        $validator->after(function ($validator): void {
+            if ($validator->errors()->has('method')) {
+                return;
+            }
+
+            $method = $validator->getData()['method'] ?? null;
+
+            if (is_string($method) && WalletAddress::resolveForDeposit($method) === null) {
+                $validator->errors()->add('method', 'The selected payment method is invalid.');
+            }
+        });
 
         if ($validator->fails()) {
             return redirect()->route('deposit')->withErrors($validator)->withInput($request->query());
         }
 
         $validated = $validator->validated();
-        $wallet = WalletAddress::active()->where('code', $validated['method'])->firstOrFail();
+        $wallet = WalletAddress::resolveForDeposit((string) $validated['method']);
+
+        if ($wallet === null) {
+            return redirect()->route('deposit')->withErrors(['method' => 'The selected payment method is invalid.'])->withInput($request->query());
+        }
         $amount = (float) $validated['amount'];
         $formattedAmount = number_format($amount, 2, '.', ',');
 
