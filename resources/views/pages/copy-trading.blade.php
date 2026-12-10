@@ -111,7 +111,7 @@
         <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-16 sm:flex-row sm:items-center lg:px-8">
             <div>
                 <p class="font-script text-2xl text-rose">Copy with a strategy you choose</p>
-                <h2 class="mt-1 font-display text-3xl font-bold text-white">Review a trader and start from $500.</h2>
+                <h2 class="mt-1 font-display text-3xl font-bold text-white">Review a trader and start from $1,000.</h2>
                 <p class="mt-2 text-sm text-faint">Keep every outcome visible from the same account.</p>
             </div>
             <a href="{{ route('register') }}" class="rounded-lg bg-brand px-7 py-3.5 text-sm font-bold text-white transition hover:bg-brand-dark">Create your account</a>

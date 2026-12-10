@@ -283,7 +283,7 @@ class PageController extends Controller
     {
         $validated = $request->validate([
             'trader_id' => ['required', Rule::in(array_map('strval', array_column($this->copyTraders(), 'id')))],
-            'amount' => ['required', 'numeric', 'min:500', 'max:3000000'],
+            'amount' => ['required', 'numeric', 'min:1000', 'max:3000'],
             'agreement' => ['accepted'],
         ]);
 
@@ -314,7 +314,7 @@ class PageController extends Controller
             ],
         ]);
 
-        return back()->with('status', 'Copy request for '.$trader['name'].' submitted for admin review.');
+        return back()->with('status', 'Your copy trading request for '.$trader['name'].' has been received and is pending review.');
     }
 
     public function home(): RedirectResponse
@@ -400,12 +400,14 @@ class PageController extends Controller
         ];
     }
 
-    public function deposit(): View
+    public function deposit(Request $request): View
     {
         $user = User::query()->findOrFail(Auth::id());
+        $selectedPlan = collect($this->investmentPlans())->firstWhere('key', $request->query('plan'));
 
         return view('user.deposit', [
             'wallets' => WalletAddress::activeForDeposit(),
+            'selectedPlan' => $selectedPlan,
             'totalDeposit' => (float) $user->requests()
                 ->where('type', UserRequest::TYPE_DEPOSIT)
                 ->where('status', UserRequest::STATUS_ACCEPTED)
@@ -415,8 +417,12 @@ class PageController extends Controller
 
     public function depositPayment(Request $request): View|RedirectResponse
     {
+        $plans = $this->investmentPlans();
+        $selectedPlan = collect($plans)->firstWhere('key', $request->query('plan'));
+        $minimum = $selectedPlan !== null ? (float) $selectedPlan['minimum'] : 0.01;
+
         $validator = validator($request->query(), [
-            'amount' => ['required', 'numeric', 'min:0.01'],
+            'amount' => ['required', 'numeric', 'min:'.$minimum],
             'method' => ['required', 'string'],
         ]);
 
@@ -433,14 +439,14 @@ class PageController extends Controller
         });
 
         if ($validator->fails()) {
-            return redirect()->route('deposit')->withErrors($validator)->withInput($request->query());
+            return redirect()->route('deposit', array_filter(['plan' => $request->query('plan')]))->withErrors($validator)->withInput($request->query());
         }
 
         $validated = $validator->validated();
         $wallet = WalletAddress::resolveForDeposit((string) $validated['method']);
 
         if ($wallet === null) {
-            return redirect()->route('deposit')->withErrors(['method' => 'The selected payment method is invalid.'])->withInput($request->query());
+            return redirect()->route('deposit', array_filter(['plan' => $request->query('plan')]))->withErrors(['method' => 'The selected payment method is invalid.'])->withInput($request->query());
         }
         $amount = (float) $validated['amount'];
         $formattedAmount = number_format($amount, 2, '.', ',');
@@ -459,6 +465,7 @@ class PageController extends Controller
             'amount' => $amount,
             'amountLabel' => '$'.$formattedAmount,
             'networkType' => $networkType,
+            'selectedPlan' => $selectedPlan,
             'paymentDate' => now()->format('D, j M Y'),
         ]);
     }
@@ -507,9 +514,14 @@ class PageController extends Controller
 
     public function storeDeposit(Request $request): RedirectResponse
     {
+        $plans = $this->investmentPlans();
+        $selectedPlan = collect($plans)->firstWhere('key', $request->input('plan'));
+        $minimum = $selectedPlan !== null ? (float) $selectedPlan['minimum'] : 0.01;
+
         $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:0.01'],
+            'amount' => ['required', 'numeric', 'min:'.$minimum],
             'method' => ['required', 'string'],
+            'plan' => ['nullable', 'string', Rule::in(array_column($plans, 'key'))],
             'proof' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
@@ -519,16 +531,22 @@ class PageController extends Controller
             return back()->withErrors(['method' => 'The selected payment method is invalid.'])->withInput();
         }
 
+        $details = 'Wallet code: '.$wallet->code;
+
+        if ($selectedPlan !== null) {
+            $details .= '. Investment plan: '.$selectedPlan['name'];
+        }
+
         $proofPath = $request->file('proof')->store('deposit-proofs', 'public');
         $this->createUserRequest(UserRequest::TYPE_DEPOSIT, [
             'title' => 'Deposit via '.$wallet->network,
             'amount' => $validated['amount'],
             'method' => $wallet->network,
-            'details' => 'Wallet code: '.$wallet->code,
+            'details' => $details,
             'proof_path' => $proofPath,
         ]);
 
-        return redirect()->route('deposit')->with('status', 'Deposit proof uploaded via '.$wallet->network.'. Awaiting funds to reflect on the blockchain.');
+        return redirect()->route('deposit')->with('status', 'Your deposit via '.$wallet->network.' has been submitted and is pending verification.');
     }
 
     public function storeInvestment(Request $request): RedirectResponse
@@ -560,7 +578,7 @@ class PageController extends Controller
             'details' => 'Investment plan: '.$plan['name'].'. Duration: '.$plan['duration'].'.',
         ]);
 
-        return back()->with('status', 'Investment in '.$plan['name'].' using balance submitted for admin review.');
+        return back()->with('status', 'Your investment in '.$plan['name'].' has been received and is pending review.');
     }
 
     public function storeWithdraw(Request $request): RedirectResponse
@@ -587,7 +605,7 @@ class PageController extends Controller
             'details' => 'Receiving wallet: '.$validated['wallet_address']."\nTransfer code: ".$validated['transfer_code'],
         ]);
 
-        return back()->with('status', 'Withdrawal request of '.$validated['amount'].' submitted for admin review.');
+        return back()->with('status', 'Your withdrawal request of $'.number_format((float) $validated['amount'], 2).' has been submitted and is pending review.');
     }
 
     public function storeTicket(Request $request): RedirectResponse
@@ -603,7 +621,7 @@ class PageController extends Controller
             'method' => 'Support',
         ]);
 
-        return back()->with('status', 'Ticket created: '.$validated['subject'].'. Awaiting admin review.');
+        return back()->with('status', 'Your support ticket "'.$validated['subject'].'" has been created and is pending review.');
     }
 
     public function storeKyc(Request $request): RedirectResponse
@@ -620,7 +638,7 @@ class PageController extends Controller
             'details' => 'Document number: '.$validated['document_number'],
         ]);
 
-        return back()->with('status', 'Verification submitted for '.$validated['full_name'].'. Awaiting admin review.');
+        return back()->with('status', 'Your identity verification has been submitted and is pending review.');
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -666,7 +684,7 @@ class PageController extends Controller
             'details' => $validated['message'],
         ]);
 
-        return back()->with('status', 'Thanks '.$validated['name'].', your message is awaiting admin review.');
+        return back()->with('status', 'Thank you, '.$validated['name'].'. Your message has been received and our team will respond shortly.');
     }
 
     private function createUserRequest(string $type, array $attributes = []): UserRequest

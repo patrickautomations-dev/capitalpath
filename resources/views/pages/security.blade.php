@@ -12,7 +12,7 @@
         ];
         $workflow = [
             ['You submit', 'The request appears in your account with its type, amount and supporting details.'],
-            ['Team reviews', 'Admin checks the request against your profile and current wallet state.'],
+            ['Team reviews', 'Our review team verifies the request against your profile and current wallet state.'],
             ['Balance updates', 'Accepted requests update the wallet and history; rejected requests stay documented.'],
             ['You verify', 'Dashboard totals and history let you confirm the outcome without guessing.'],
         ];

@@ -171,7 +171,7 @@ class PublicPagesTest extends TestCase
             'message' => 'Please send more information.',
         ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Thanks Amina, your message is awaiting admin review.');
+            ->assertSessionHas('status', 'Thank you, Amina. Your message has been received and our team will respond shortly.');
 
         $this->assertDatabaseHas('user_requests', [
             'type' => UserRequest::TYPE_CONTACT,
@@ -192,7 +192,7 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee('data-toast', false)
             ->assertSee('fixed right-4 top-4', false)
-            ->assertSee('Thanks Amina, your message is awaiting admin review.');
+            ->assertSee('Thank you, Amina. Your message has been received and our team will respond shortly.');
     }
 
     public function test_contact_form_requires_name_email_and_message(): void

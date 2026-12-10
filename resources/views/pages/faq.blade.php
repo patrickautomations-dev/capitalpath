@@ -13,8 +13,8 @@
                 ['Can I invest using my balance?', 'Yes. If your single capital wallet has enough available balance, you can invest without making a new deposit.'],
             ]],
             ['title' => 'Copy trading', 'items' => [
-                ['What is the minimum copy amount?', 'The minimum copy trading amount is $500. You can enter a higher amount on any strategy card.'],
-                ['How do I start copying a trader?', 'Open the Copy Trader page, review a strategy, enter a trade amount of at least $500 and submit the request for review.'],
+                ['What is the minimum copy amount?', 'The minimum copy trading amount is $1,000 and the maximum is $3,000. You can enter any amount within that range on a strategy card.'],
+                ['How do I start copying a trader?', 'Open the Copy Trader page, review a strategy, enter a trade amount between $1,000 and $3,000 and submit the request for review.'],
                 ['Can I review a trader first?', 'Yes. Open a trader profile from the directory to review strategy focus and reporting before you copy.'],
             ]],
             ['title' => 'Requests and reporting', 'items' => [

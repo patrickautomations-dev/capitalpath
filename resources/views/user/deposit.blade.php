@@ -1,6 +1,9 @@
 <x-layouts.user title="Fund Your Account">
     @php
         $selectedMethod = old('method', $wallets->first()?->code);
+        $selectedPlan = $selectedPlan ?? null;
+        $suggestedAmount = old('amount', $selectedPlan['minimum'] ?? null);
+        $minimumAmount = $selectedPlan['minimum'] ?? 0.01;
         $coinIcons = [
             'USDT' => 'images/coins/usdt.png',
             'ETH' => 'images/coins/ethereum.png',
@@ -25,16 +28,30 @@
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Deposit</p>
                     <p class="mt-1 text-xs text-slate-300">Enter any amount and choose a payment method to continue.</p>
+                    @if ($selectedPlan)
+                        <p class="mt-2 rounded-lg border border-[#0CA24B]/40 bg-[#0CA24B]/10 px-3 py-2 text-xs text-emerald-200">
+                            You are depositing for the <span class="font-bold">{{ $selectedPlan['name'] }}</span>. The minimum for this plan is <span class="font-bold">{{ $selectedPlan['minimum_label'] }}</span>.
+                        </p>
+                    @endif
                 </div>
 
                 <form method="GET" action="{{ route('deposit.payment') }}" class="mt-6 space-y-6">
+                    @if ($selectedPlan)
+                        <input type="hidden" name="plan" value="{{ $selectedPlan['key'] }}">
+                    @endif
                     <div>
                         <label for="amount" class="mb-2 block text-sm font-bold text-white">Enter Amount</label>
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
-                            <input id="amount" name="amount" type="number" min="0.01" step="0.01" value="{{ old('amount') }}" placeholder="Enter Amount" required class="w-full rounded-lg border border-white/10 bg-[#1d3557] py-3 pl-8 pr-4 text-sm text-white placeholder-slate-400 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
+                            <input id="amount" name="amount" type="number" min="{{ $minimumAmount }}" step="0.01" value="{{ $suggestedAmount }}" placeholder="Enter Amount" required class="w-full rounded-lg border border-white/10 bg-[#1d3557] py-3 pl-8 pr-4 text-sm text-white placeholder-slate-400 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
                         </div>
-                        <p class="mt-2 text-xs text-slate-400">You can deposit any amount you want.</p>
+                        <p class="mt-2 text-xs text-slate-400">
+                            @if ($selectedPlan)
+                                Minimum deposit for this plan is {{ $selectedPlan['minimum_label'] }}.
+                            @else
+                                You can deposit any amount you want.
+                            @endif
+                        </p>
                         @error('amount') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
                     </div>
 

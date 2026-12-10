@@ -17,7 +17,7 @@
         $primaryMetrics = [
             ['label' => 'Total Investment', 'value' => $money($user?->total_investment), 'caption' => 'All funded plans', 'badge' => 'All time', 'href' => route('investment.plan'), 'icon' => 'M4 19V9m5 10V5m5 14v-7m5 7V7', 'accent' => '#4ade80'],
             ['label' => 'Current Investment', 'value' => $money($user?->current_investment), 'caption' => 'Capital currently active', 'badge' => 'Active', 'href' => route('investment.plan'), 'icon' => 'M3 12h4l2-7 4 14 2-7h6', 'accent' => '#38bdf8'],
-            ['label' => 'Pending Investment', 'value' => $money($user?->pending_investment), 'caption' => 'Awaiting admin review', 'badge' => 'Review', 'href' => route('user.history'), 'icon' => 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', 'accent' => '#fbbf24'],
+            ['label' => 'Pending Investment', 'value' => $money($user?->pending_investment), 'caption' => 'Pending review', 'badge' => 'Review', 'href' => route('user.history'), 'icon' => 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', 'accent' => '#fbbf24'],
             ['label' => 'Current Plan', 'value' => $user?->current_plan ?: 'N/A', 'caption' => 'Active allocation', 'badge' => 'Plan', 'href' => route('investment.plan'), 'icon' => 'M4 7h16v13H4zM4 10h16M8 15h4', 'accent' => '#a78bfa'],
             ['label' => 'Total Withdrawals', 'value' => $money($user?->total_withdrawals), 'caption' => 'Completed payouts', 'badge' => 'Paid', 'href' => route('withdraw'), 'icon' => 'M12 21V3M5 14l7 7 7-7', 'accent' => '#fb7185'],
             ['label' => 'Pending Withdraw', 'value' => $money($user?->pending_withdraw), 'caption' => 'Withdrawals in review', 'badge' => 'Pending', 'href' => route('withdraw'), 'icon' => 'M12 7v5l4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'accent' => '#22d3ee'],
@@ -58,7 +58,40 @@
         }
     </style>
 
-    <div class="space-y-6">
+    <div class="flex flex-col gap-6">
+        <section class="rounded-2xl border border-white/10 p-5 xl:hidden">
+            <div class="flex items-center gap-4">
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-[#FF1493]">{{ strtoupper(substr($user?->name ?? 'User', 0, 1)) }}</div>
+                <div>
+                    <h2 class="text-lg font-bold text-white">Hi, {{ $user?->name }}</h2>
+                    <p class="text-xs text-slate-300">Investor - <span>No Subscriptions Yet</span></p>
+                    <p class="text-xs text-slate-300">Trader Being Copied: <span class="italic">No Trader Copied Yet</span></p>
+                </div>
+            </div>
+            <div class="mt-5 rounded-xl p-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">All Wallets in USD</p>
+                <div class="mt-4 flex items-center justify-between border-b border-white/10 pb-4">
+                    <div>
+                        <p class="text-2xl font-bold text-white">{{ $money($user?->main_balance) }}</p>
+                        <p class="text-xs text-slate-300">Main Wallet</p>
+                    </div>
+                    <span class="rounded-full border border-[#0CA24B]/40 px-3 py-1 text-xs font-bold text-[#4ade80]">USD</span>
+                </div>
+                <div class="mt-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-2xl font-bold text-white">{{ $money($user?->profit_balance) }}</p>
+                        <p class="text-xs text-slate-300">Profit Wallet</p>
+                    </div>
+                    <span class="rounded-full border border-white/10 px-3 py-1 text-xs font-bold text-slate-200">PROFIT</span>
+                </div>
+            </div>
+            <div class="mt-5 grid grid-cols-3 gap-3">
+                <a href="{{ route('deposit') }}" class="rounded-xl bg-[#FF1493] px-3 py-3 text-center text-xs font-bold text-white">Deposit</a>
+                <a href="{{ route('investment.plan') }}" class="rounded-xl bg-[#ff7e3d] px-3 py-3 text-center text-xs font-bold text-white">Plans</a>
+                <a href="{{ route('withdraw') }}" class="rounded-xl border border-white/20 px-3 py-3 text-center text-xs font-bold text-white">Withdraw</a>
+            </div>
+        </section>
+
         <section class="overflow-hidden rounded-2xl border border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
                 <div class="flex items-center gap-3">
@@ -93,8 +126,8 @@
             </div>
         </section>
 
-        <section class="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,2.1fr)]">
-            <div class="relative overflow-hidden rounded-2xl border border-white/10 p-6">
+        <section class="contents xl:grid xl:grid-cols-[minmax(0,0.95fr)_minmax(0,2.1fr)] xl:gap-4">
+            <div class="relative order-last overflow-hidden rounded-2xl border border-white/10 p-6 xl:order-none">
                 <div class="relative">
                     <div class="flex items-start justify-between gap-4">
                         <div>
@@ -304,39 +337,6 @@
                 </div>
             </section>
         </div>
-
-        <section class="rounded-2xl border border-white/10 p-5 xl:hidden">
-            <div class="flex items-center gap-4">
-                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-[#FF1493]">{{ strtoupper(substr($user?->name ?? 'User', 0, 1)) }}</div>
-                <div>
-                    <h2 class="text-lg font-bold text-white">Hi, {{ $user?->name }}</h2>
-                    <p class="text-xs text-slate-300">Investor - <span>No Subscriptions Yet</span></p>
-                    <p class="text-xs text-slate-300">Trader Being Copied: <span class="italic">No Trader Copied Yet</span></p>
-                </div>
-            </div>
-            <div class="mt-5 rounded-xl p-5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">All Wallets in USD</p>
-                <div class="mt-4 flex items-center justify-between border-b border-white/10 pb-4">
-                    <div>
-                        <p class="text-2xl font-bold text-white">{{ $money($user?->main_balance) }}</p>
-                        <p class="text-xs text-slate-300">Main Wallet</p>
-                    </div>
-                    <span class="rounded-full border border-[#0CA24B]/40 px-3 py-1 text-xs font-bold text-[#4ade80]">USD</span>
-                </div>
-                <div class="mt-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-2xl font-bold text-white">{{ $money($user?->profit_balance) }}</p>
-                        <p class="text-xs text-slate-300">Profit Wallet</p>
-                    </div>
-                    <span class="rounded-full border border-white/10 px-3 py-1 text-xs font-bold text-slate-200">PROFIT</span>
-                </div>
-            </div>
-            <div class="mt-5 grid grid-cols-3 gap-3">
-                <a href="{{ route('deposit') }}" class="rounded-xl bg-[#FF1493] px-3 py-3 text-center text-xs font-bold text-white">Deposit</a>
-                <a href="{{ route('investment.plan') }}" class="rounded-xl bg-[#ff7e3d] px-3 py-3 text-center text-xs font-bold text-white">Plans</a>
-                <a href="{{ route('withdraw') }}" class="rounded-xl border border-white/20 px-3 py-3 text-center text-xs font-bold text-white">Withdraw</a>
-            </div>
-        </section>
 
         <section class="overflow-hidden rounded-2xl border border-white/10 xl:hidden">
             <div class="border-b border-white/10 px-5 py-4">

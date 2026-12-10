@@ -40,12 +40,12 @@
 
                 <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <h4 class="text-sm font-bold">Copy This Trader</h4>
-                    <p class="mt-1 text-xs text-slate-500">Enter a trade amount of at least $500 to submit a copy request.</p>
+                    <p class="mt-1 text-xs text-slate-500">Enter a trade amount between $1,000 and $3,000 to submit a copy request.</p>
 
                     <form method="POST" action="{{ route('traders.copy') }}" class="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
                         @csrf
                         <input type="hidden" name="trader_id" value="{{ $trader['id'] }}">
-                        <input type="number" name="amount" min="500" max="3000000" step="100" value="{{ old('trader_id') == $trader['id'] ? old('amount') : '' }}" placeholder="Trade amount" required class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
+                        <input type="number" name="amount" min="1000" max="3000" step="100" value="{{ old('trader_id') == $trader['id'] ? old('amount') : '' }}" placeholder="Trade amount" required class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
                         <label class="flex items-start gap-2 text-[11px] leading-4 text-slate-600 sm:col-span-2">
                             <input type="checkbox" name="agreement" value="1" required class="mt-0.5 accent-[#0CA24B]">
                             <span>I agree to the Copy Trading Agreement.</span>

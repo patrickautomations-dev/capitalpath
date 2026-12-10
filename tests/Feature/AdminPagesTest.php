@@ -24,7 +24,6 @@ class AdminPagesTest extends TestCase
             ->assertSee('Sign in to Admin');
     }
 
-
     public function test_admin_login_rejects_regular_user_when_admin_exists(): void
     {
         User::factory()->admin()->create();
@@ -289,7 +288,7 @@ class AdminPagesTest extends TestCase
         $this->actingAs($user->fresh())
             ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Investment in BEGINNER PLAN using balance submitted for admin review.');
+            ->assertSessionHas('status', 'Your investment in BEGINNER PLAN has been received and is pending review.');
 
         $this->assertSame('1000.00', $user->fresh()->pending_investment);
     }

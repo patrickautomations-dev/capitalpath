@@ -65,6 +65,9 @@
                             @csrf
                             <input type="hidden" name="amount" value="{{ $amount }}">
                             <input type="hidden" name="method" value="{{ $wallet->code }}">
+                            @if (! empty($selectedPlan))
+                                <input type="hidden" name="plan" value="{{ $selectedPlan['key'] }}">
+                            @endif
 
                             <div class="mb-4 pt-6">
                                 <label class="block cursor-pointer">

@@ -44,7 +44,7 @@
                     @php
                         $handle = $trader['handle'] ?? '@'.str_replace(' ', '', $trader['name']);
                         $investors = (int) str_replace(',', '', $trader['copiers']);
-                        $totalInvestments = $investors * 500;
+                        $totalInvestments = $investors * 1000;
                     @endphp
 
                     <article class="flex h-full flex-col rounded-xl border border-white/10 bg-[#0D2B40] p-4 shadow-none">
@@ -57,7 +57,7 @@
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-white">{{ $trader['name'] }}</p>
                                 <p class="truncate text-xs text-slate-400">({{ $handle }})</p>
-                                <p class="mt-1 text-[11px] text-slate-400">Min. $500</p>
+                                <p class="mt-1 text-[11px] text-slate-400">Min. $1,000</p>
                             </div>
                         </div>
 
@@ -80,7 +80,7 @@
                             </div>
                             <div class="rounded-lg bg-[#263539] px-2 py-3">
                                 <p class="text-slate-300">Min. Investment</p>
-                                <p class="mt-1 font-bold text-white">$500</p>
+                                <p class="mt-1 font-bold text-white">$1,000</p>
                             </div>
                             <div class="rounded-lg bg-[#263539] px-2 py-3">
                                 <p class="text-slate-300">Total Investments</p>
@@ -94,8 +94,8 @@
                             @csrf
                             <input type="hidden" name="trader_id" value="{{ $trader['id'] }}">
                             <label for="trader-amount-{{ $trader['id'] }}" class="mb-1 block text-xs font-bold text-white">Trade Amount</label>
-                            <input id="trader-amount-{{ $trader['id'] }}" name="amount" type="number" min="500" max="3000000" step="100" value="{{ old('trader_id') == $trader['id'] ? old('amount') : '' }}" placeholder="$0" required class="w-full rounded-lg border border-white/10 bg-transparent px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
-                            <p class="mt-1 text-[11px] text-slate-400">Minimum trade amount is $500.</p>
+                            <input id="trader-amount-{{ $trader['id'] }}" name="amount" type="number" min="1000" max="3000" step="100" value="{{ old('trader_id') == $trader['id'] ? old('amount') : '' }}" placeholder="$0" required class="w-full rounded-lg border border-white/10 bg-transparent px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-[#0CA24B] focus:outline-none focus:ring-2 focus:ring-[#0CA24B]/30">
+                            <p class="mt-1 text-[11px] text-slate-400">Minimum trade amount is $1,000 and maximum is $3,000.</p>
 
                             <label class="mt-3 flex items-start gap-2 text-[11px] leading-4 text-slate-300">
                                 <input type="checkbox" name="agreement" value="1" required class="mt-0.5 accent-[#0CA24B]">

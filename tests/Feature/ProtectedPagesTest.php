@@ -206,7 +206,7 @@ class ProtectedPagesTest extends TestCase
                 'proof' => UploadedFile::fake()->image('proof.png'),
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Deposit proof uploaded via USDT (TRC20). Awaiting funds to reflect on the blockchain.');
+            ->assertSessionHas('status', 'Your deposit via USDT (TRC20) has been submitted and is pending verification.');
 
         $this->assertCount(1, Storage::disk('public')->allFiles('deposit-proofs'));
         $this->assertDatabaseHas('user_requests', [
@@ -224,7 +224,7 @@ class ProtectedPagesTest extends TestCase
                 'transfer_code' => 'ABC123',
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Withdrawal request of 120 submitted for admin review.');
+            ->assertSessionHas('status', 'Your withdrawal request of $120.00 has been submitted and is pending review.');
 
         $this->assertDatabaseHas('user_requests', [
             'user_id' => $user->id,
@@ -281,6 +281,35 @@ class ProtectedPagesTest extends TestCase
             ->assertDontSee('deposit-modal')
             ->assertDontSee('Add funds')
             ->assertDontSee('Show Deposit Wallet');
+    }
+
+    public function test_deposit_page_prefills_plan_minimum_when_investing_with_new_deposit(): void
+    {
+        $user = User::factory()->create();
+        WalletAddress::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('deposit', ['plan' => 'beginner']))
+            ->assertOk()
+            ->assertSee('value="1000"', false)
+            ->assertSee('BEGINNER PLAN')
+            ->assertSee('Minimum deposit for this plan is $1,000.00.');
+
+        $this->get(route('deposit', ['plan' => 'platinum']))
+            ->assertOk()
+            ->assertSee('value="3000"', false)
+            ->assertSee('PLATINUM PLAN');
+    }
+
+    public function test_deposit_payment_enforces_plan_minimum(): void
+    {
+        $user = User::factory()->create();
+        $wallet = WalletAddress::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('deposit.payment', ['amount' => 999, 'method' => $wallet->code, 'plan' => 'beginner']))
+            ->assertRedirect(route('deposit', ['plan' => 'beginner']))
+            ->assertSessionHasErrors('amount');
     }
 
     public function test_deposit_payment_page_shows_payment_details(): void
@@ -359,7 +388,7 @@ class ProtectedPagesTest extends TestCase
         $this->actingAs($user)
             ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Investment in BEGINNER PLAN using balance submitted for admin review.');
+            ->assertSessionHas('status', 'Your investment in BEGINNER PLAN has been received and is pending review.');
 
         $user->refresh();
 
@@ -396,7 +425,7 @@ class ProtectedPagesTest extends TestCase
                 'message' => 'My deposit has not appeared yet.',
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Ticket created: Deposit question. Awaiting admin review.');
+            ->assertSessionHas('status', 'Your support ticket "Deposit question" has been created and is pending review.');
 
         $this->post('/kyc', [
             'full_name' => 'Amina Rahman',
@@ -404,7 +433,7 @@ class ProtectedPagesTest extends TestCase
             'document_number' => 'AB123456',
         ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Verification submitted for Amina Rahman. Awaiting admin review.');
+            ->assertSessionHas('status', 'Your identity verification has been submitted and is pending review.');
     }
 
     public function test_authenticated_investment_plan_uses_dashboard_layout(): void
@@ -586,9 +615,9 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('Trading Fees')
             ->assertSee('Min. Investment')
             ->assertSee('Total Investments')
-            ->assertSee('Min. $500')
+            ->assertSee('Min. $1,000')
             ->assertSee('Trade Amount')
-            ->assertSee('Minimum trade amount is $500.')
+            ->assertSee('Minimum trade amount is $1,000 and maximum is $3,000.')
             ->assertSee('Start Investment')
             ->assertSee('Trader Overview')
             ->assertDontSee('Stop loss')
@@ -667,7 +696,7 @@ class ProtectedPagesTest extends TestCase
             ->assertOk()
             ->assertSee('All Strategies')
             ->assertSee('Trade Amount')
-            ->assertSee('Minimum trade amount is $500.')
+            ->assertSee('Minimum trade amount is $1,000 and maximum is $3,000.')
             ->assertSee('Start Investment')
             ->assertDontSee('Stop loss')
             ->assertDontSee('stop_loss')
@@ -677,7 +706,7 @@ class ProtectedPagesTest extends TestCase
         $this->get(route('viewtrader', 1))
             ->assertOk()
             ->assertSee('Copy This Trader')
-            ->assertSee('at least $500')
+            ->assertSee('between $1,000 and $3,000')
             ->assertSee('Start Investment')
             ->assertDontSee('Stop loss')
             ->assertDontSee('Premium signal');
@@ -685,26 +714,26 @@ class ProtectedPagesTest extends TestCase
 
     public function test_user_can_request_to_copy_trader(): void
     {
-        $user = User::factory()->create(['main_balance' => 500]);
+        $user = User::factory()->create(['main_balance' => 1000]);
 
         $this->actingAs($user)
             ->post(route('traders.copy'), [
                 'trader_id' => 1,
-                'amount' => 500,
+                'amount' => 1000,
                 'agreement' => '1',
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Copy request for Ben Crypto submitted for admin review.');
+            ->assertSessionHas('status', 'Your copy trading request for Ben Crypto has been received and is pending review.');
 
         $this->assertDatabaseHas('user_requests', [
             'user_id' => $user->id,
             'type' => UserRequest::TYPE_COPY_TRADER,
             'status' => UserRequest::STATUS_PENDING,
             'title' => 'Copy Ben Crypto',
-            'amount' => 500,
+            'amount' => 1000,
         ]);
 
-        $this->assertSame('500.00', $user->fresh()->pending_copy);
+        $this->assertSame('1000.00', $user->fresh()->pending_copy);
     }
 
     public function test_copy_request_records_strategy_and_amount(): void
@@ -714,7 +743,7 @@ class ProtectedPagesTest extends TestCase
         $this->actingAs($user)
             ->post(route('traders.copy'), [
                 'trader_id' => 1,
-                'amount' => 750,
+                'amount' => 1500,
                 'agreement' => '1',
             ])
             ->assertSessionHasNoErrors();
@@ -723,44 +752,44 @@ class ProtectedPagesTest extends TestCase
 
         $this->assertSame('Copy Ben Crypto', $userRequest->title);
         $this->assertSame('Copy Trader', $userRequest->method);
-        $this->assertSame('Copy amount: $750.00', $userRequest->details);
+        $this->assertSame('Copy amount: $1,500.00', $userRequest->details);
         $this->assertSame('Ben Crypto', $userRequest->meta['copy_trader']['name']);
         $this->assertSame('@BenCrypto', $userRequest->meta['copy_trader']['handle']);
-        $this->assertSame('750.00', $user->fresh()->pending_copy);
+        $this->assertSame('1500.00', $user->fresh()->pending_copy);
     }
 
     public function test_copy_trader_validation_enforces_minimum_and_agreement(): void
     {
-        $user = User::factory()->create(['main_balance' => 3000001]);
+        $user = User::factory()->create(['main_balance' => 5000]);
 
         $this->actingAs($user)
-            ->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 499, 'agreement' => '1'])
+            ->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 999, 'agreement' => '1'])
             ->assertSessionHasErrors('amount');
 
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3000001, 'agreement' => '1'])
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 3001, 'agreement' => '1'])
             ->assertSessionHasErrors('amount');
 
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 500])
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 1000])
             ->assertSessionHasErrors('agreement');
 
         $this->assertDatabaseCount('user_requests', 0);
         $this->assertSame('0.00', $user->fresh()->pending_copy);
 
-        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 500, 'agreement' => '1'])
+        $this->post(route('traders.copy'), ['trader_id' => 1, 'amount' => 1000, 'agreement' => '1'])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Copy request for Ben Crypto submitted for admin review.');
+            ->assertSessionHas('status', 'Your copy trading request for Ben Crypto has been received and is pending review.');
 
-        $this->assertSame('500.00', $user->fresh()->pending_copy);
+        $this->assertSame('1000.00', $user->fresh()->pending_copy);
     }
 
     public function test_copy_trader_requires_enough_balance(): void
     {
-        $user = User::factory()->create(['main_balance' => 499]);
+        $user = User::factory()->create(['main_balance' => 999]);
 
         $this->actingAs($user)
             ->post(route('traders.copy'), [
                 'trader_id' => 1,
-                'amount' => 500,
+                'amount' => 1000,
                 'agreement' => '1',
             ])
             ->assertSessionHasErrors('balance');
