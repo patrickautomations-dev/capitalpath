@@ -64,8 +64,8 @@
                 <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-[#FF1493]">{{ strtoupper(substr($user?->name ?? 'User', 0, 1)) }}</div>
                 <div>
                     <h2 class="text-lg font-bold text-white">Hi, {{ $user?->name }}</h2>
-                    <p class="text-xs text-slate-300">Investor - <span>No Subscriptions Yet</span></p>
-                    <p class="text-xs text-slate-300">Trader Being Copied: <span class="italic">No Trader Copied Yet</span></p>
+                    <p class="text-xs text-slate-300">Investor - <span>{{ $currentPlan ?: 'No active subscription' }}</span></p>
+                    <p class="text-xs text-slate-300">Trader Being Copied: <span>{{ $copiedTraderName ?: 'No active trader' }}</span></p>
                 </div>
             </div>
             <div class="mt-5 rounded-xl p-5">

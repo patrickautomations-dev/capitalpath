@@ -327,10 +327,18 @@ class PageController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        $copiedTrader = $user->requests()
+            ->ofType(UserRequest::TYPE_COPY_TRADER)
+            ->where('status', UserRequest::STATUS_ACCEPTED)
+            ->latest()
+            ->first();
+
         return view('user.dashboard', [
             'wallets' => WalletAddress::active()->get(),
             'performance' => $this->performanceData($user),
             'copyTraders' => array_slice($this->copyTraders(), 0, 3),
+            'currentPlan' => $user->current_plan,
+            'copiedTraderName' => data_get($copiedTrader?->meta, 'copy_trader.name'),
         ]);
     }
 
