@@ -437,12 +437,12 @@ class AdminController extends Controller
 
     public function investmentReport(Request $request): View
     {
-        return $this->renderReport(UserRequest::TYPE_INVESTMENT, (string) $request->query('status', ''), 'admin.reports.investments');
+        return $this->renderReport(UserRequest::TYPE_INVESTMENT, (string) $request->query('status', ''), 'admin.reports.investments', $request->integer('user_id'));
     }
 
     public function withdrawalReport(Request $request): View
     {
-        return $this->renderReport(UserRequest::TYPE_WITHDRAWAL, (string) $request->query('status', ''), 'admin.reports.withdrawals');
+        return $this->renderReport(UserRequest::TYPE_WITHDRAWAL, (string) $request->query('status', ''), 'admin.reports.withdrawals', $request->integer('user_id'));
     }
 
     /**
@@ -498,9 +498,14 @@ class AdminController extends Controller
         return $filename;
     }
 
-    private function renderReport(string $type, string $status, string $view): View
+    private function renderReport(string $type, string $status, string $view, int $userId = 0): View
     {
-        $query = UserRequest::query()->with('user')->ofType($type)->latest();
+        $filteredUser = $userId > 0 ? User::find($userId) : null;
+        $scopedQuery = fn () => UserRequest::query()
+            ->ofType($type)
+            ->when($filteredUser, fn ($query) => $query->where('user_id', $filteredUser->id));
+
+        $query = $scopedQuery()->with('user')->latest();
 
         if ($status !== '') {
             $query->where('status', $status);
@@ -509,12 +514,13 @@ class AdminController extends Controller
         return view($view, [
             'requests' => $query->paginate(25)->withQueryString(),
             'status' => $status,
+            'filteredUser' => $filteredUser,
             'totals' => [
-                'all' => (float) UserRequest::query()->ofType($type)->sum('amount'),
-                'accepted' => (float) UserRequest::query()->ofType($type)->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
-                'pending' => (float) UserRequest::query()->ofType($type)->where('status', UserRequest::STATUS_PENDING)->sum('amount'),
-                'rejected' => (float) UserRequest::query()->ofType($type)->where('status', UserRequest::STATUS_REJECTED)->sum('amount'),
-                'count' => UserRequest::query()->ofType($type)->count(),
+                'all' => (float) $scopedQuery()->sum('amount'),
+                'accepted' => (float) $scopedQuery()->where('status', UserRequest::STATUS_ACCEPTED)->sum('amount'),
+                'pending' => (float) $scopedQuery()->where('status', UserRequest::STATUS_PENDING)->sum('amount'),
+                'rejected' => (float) $scopedQuery()->where('status', UserRequest::STATUS_REJECTED)->sum('amount'),
+                'count' => $scopedQuery()->count(),
             ],
         ]);
     }
@@ -544,17 +550,18 @@ class AdminController extends Controller
         return $this->renderRequests(
             (string) $request->query('type', ''),
             (string) $request->query('status', ''),
+            $request->integer('user_id'),
         );
     }
 
-    public function tickets(): View
+    public function tickets(Request $request): View
     {
-        return $this->renderRequests(UserRequest::TYPE_TICKET, UserRequest::STATUS_PENDING);
+        return $this->renderRequests(UserRequest::TYPE_TICKET, UserRequest::STATUS_PENDING, $request->integer('user_id'));
     }
 
-    public function withdrawPending(): View
+    public function withdrawPending(Request $request): View
     {
-        return $this->renderRequests(UserRequest::TYPE_WITHDRAWAL, UserRequest::STATUS_PENDING);
+        return $this->renderRequests(UserRequest::TYPE_WITHDRAWAL, UserRequest::STATUS_PENDING, $request->integer('user_id'));
     }
 
     public function updateRequestStatus(Request $request, UserRequest $userRequest): RedirectResponse
@@ -609,9 +616,13 @@ class AdminController extends Controller
         return back()->with('status', $verb.' '.$userRequest->typeLabel().' request for '.($userRequest->user?->name ?? 'guest').'.');
     }
 
-    private function renderRequests(string $type, string $status): View
+    private function renderRequests(string $type, string $status, int $userId = 0): View
     {
-        $query = UserRequest::query()->with(['user', 'reviewer'])->latest();
+        $filteredUser = $userId > 0 ? User::find($userId) : null;
+        $query = UserRequest::query()
+            ->with(['user', 'reviewer'])
+            ->latest()
+            ->when($filteredUser, fn ($query) => $query->where('user_id', $filteredUser->id));
 
         if ($type !== '') {
             $query->ofType($type);
@@ -625,6 +636,7 @@ class AdminController extends Controller
             'requests' => $query->get(),
             'type' => $type,
             'status' => $status,
+            'filteredUser' => $filteredUser,
         ]);
     }
 

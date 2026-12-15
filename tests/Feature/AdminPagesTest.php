@@ -857,7 +857,7 @@ class AdminPagesTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_admin_user_detail_page_shows_profile_and_history(): void
+    public function test_admin_user_detail_page_shows_profile_and_management_sections(): void
     {
         $admin = User::factory()->admin()->create();
         $user = User::factory()->create([
@@ -880,6 +880,6 @@ class AdminPagesTest extends TestCase
             ->assertSee('Nigeria')
             ->assertSee('Manage funds')
             ->assertSee('contact details')
-            ->assertSee('Detail deposit request');
+            ->assertSee('Manage User');
     }
 }

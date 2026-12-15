@@ -37,6 +37,10 @@ class UserRequest extends Model
 
     public const TYPE_ADMIN_ACTIVITY = 'admin_activity';
 
+    public const TYPE_COMMISSION = 'commission';
+
+    public const TYPE_INTEREST = 'interest';
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_ACCEPTED = 'accepted';
@@ -100,6 +104,8 @@ class UserRequest extends Model
             self::TYPE_DEDUCT => 'Deduct',
             self::TYPE_LOSS => 'Loss',
             self::TYPE_ADMIN_ACTIVITY => 'Admin Activity',
+            self::TYPE_COMMISSION => 'Commission',
+            self::TYPE_INTEREST => 'Interest',
             default => ucfirst(str_replace('_', ' ', (string) $this->type)),
         };
     }
