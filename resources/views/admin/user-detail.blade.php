@@ -94,7 +94,7 @@
                     <p class="mt-1 text-xs text-slate-500">Admin actions for this account.</p>
                 </div>
 
-                <div class="mt-4 grid gap-2">
+                <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
                     <form method="POST" action="{{ route('admin.users.impersonate', $user) }}">
                         @csrf
                         <button type="submit" class="{{ $manageButtonClass }}" @disabled($isSelf || $user->is_suspended)>

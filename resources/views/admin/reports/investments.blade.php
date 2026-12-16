@@ -16,9 +16,16 @@
     <section class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-200 px-6 py-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900">Investment report</h2>
-                    <p class="mt-1 text-xs text-slate-500">{{ number_format($totals['count']) }} investment requests recorded @if ($filteredUser) for <span class="font-bold text-[#2196F3]">{{ $filteredUser->name }}</span> @else across all plans @endif.</p>
+                <div class="flex min-w-0 items-start gap-3">
+                    @if ($filteredUser)
+                        <a href="{{ route('admin.users.show', $filteredUser) }}" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-[#2196F3] text-[#2196F3] transition hover:bg-[#2196F3] hover:text-white" aria-label="Back to user details">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+                        </a>
+                    @endif
+                    <div class="min-w-0">
+                        <h2 class="text-base font-bold text-slate-900">Investment report</h2>
+                        <p class="mt-1 text-xs text-slate-500">{{ number_format($totals['count']) }} investment requests recorded @if ($filteredUser) for <span class="font-bold text-[#2196F3]">{{ $filteredUser->name }}</span> @else across all plans @endif.</p>
+                    </div>
                 </div>
                 <form method="GET" action="{{ route('admin.reports.investments') }}" class="flex items-center gap-2">
                     @if ($filteredUser)
