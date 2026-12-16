@@ -11,7 +11,7 @@
             ['route' => 'user.history', 'label' => 'History', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
             ['route' => 'logs', 'label' => 'Transactions', 'icon' => 'M4 6h16M4 12h16M4 18h16'],
             ['route' => 'ticket', 'label' => 'Support', 'icon' => 'M4 5h16v11H8l-4 4z'],
-            ['route' => 'user.password.reset', 'label' => 'Settings', 'icon' => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z'],
+            ['route' => 'user.settings', 'label' => 'Settings', 'icon' => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z'],
         ];
         $mobileNavItems = [
             ['route' => 'deposit', 'label' => 'Add Funds', 'icon' => 'M12 4v16M4 12h16'],
@@ -150,7 +150,30 @@
                         <span class="hidden sm:inline">Admin</span>
                     </a>
                 @endif
-                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF1493] text-sm font-bold text-white">{{ strtoupper(Str::substr(Auth::user()?->name ?? 'User', 0, 1)) }}</div>
+                <div class="relative" id="user-profile-menu">
+                    <button id="user-profile-toggle" type="button" class="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF1493] text-white transition hover:bg-[#d90f7f]" aria-label="Open profile menu" aria-haspopup="true" aria-expanded="false">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M20 21a8 8 0 0 0-16 0"></path>
+                            <circle cx="12" cy="8" r="4"></circle>
+                        </svg>
+                    </button>
+                    <div id="user-profile-dropdown" class="absolute right-0 top-full z-50 mt-3 hidden w-52 overflow-hidden rounded-xl border border-white/10 bg-[#1d3557] shadow-2xl shadow-black/30">
+                        <div class="border-b border-white/10 px-4 py-3">
+                            <p class="truncate text-sm font-semibold text-white">{{ Auth::user()?->name }}</p>
+                            <p class="truncate text-xs text-slate-400">{{ Auth::user()?->email }}</p>
+                        </div>
+                        <div class="p-2">
+                            <a href="{{ route('user.settings') }}" class="flex items-center rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">Profile</a>
+                            <a href="{{ route('kyc') }}" class="flex items-center rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">KYC</a>
+                            <a href="{{ route('user.settings').'#password' }}" class="flex items-center rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">Change Password</a>
+                            <a href="{{ route('ticket') }}" class="flex items-center rounded-lg px-3 py-2.5 text-sm text-slate-200 transition hover:bg-white/10 hover:text-white">Support Tickets</a>
+                            <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-white/10 pt-1">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center rounded-lg px-3 py-2.5 text-sm text-rose-300 transition hover:bg-white/10 hover:text-rose-200">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         </header>
 
@@ -188,5 +211,25 @@
         document.getElementById('close-sidebar').addEventListener('click', closeSidebar);
         sidebarOverlay.addEventListener('click', closeSidebar);
         document.querySelectorAll('.mobile-nav-link').forEach((link) => link.addEventListener('click', closeSidebar));
+
+        const profileToggle = document.getElementById('user-profile-toggle');
+        const profileDropdown = document.getElementById('user-profile-dropdown');
+        const profileMenu = document.getElementById('user-profile-menu');
+
+        if (profileToggle && profileDropdown && profileMenu) {
+            profileToggle.addEventListener('click', (event) => {
+                event.preventDefault();
+                const isOpen = !profileDropdown.classList.contains('hidden');
+                profileDropdown.classList.toggle('hidden', isOpen);
+                profileToggle.setAttribute('aria-expanded', String(!isOpen));
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!profileMenu.contains(event.target)) {
+                    profileDropdown.classList.add('hidden');
+                    profileToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
     </script>
 </x-layouts.app>

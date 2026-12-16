@@ -642,6 +642,15 @@ class AdminController extends Controller
 
     private function applyRequestDecision(UserRequest $userRequest, User $account, string $status, float $amount): ?RedirectResponse
     {
+        if ($userRequest->type === UserRequest::TYPE_KYC) {
+            $account->update([
+                'kyc_status' => $status === UserRequest::STATUS_ACCEPTED ? 'approved' : 'rejected',
+                'kyc_approved_at' => $status === UserRequest::STATUS_ACCEPTED ? now() : null,
+            ]);
+
+            return null;
+        }
+
         if ($status === UserRequest::STATUS_REJECTED) {
             if ($userRequest->type === UserRequest::TYPE_WITHDRAWAL && $amount > 0) {
                 $account->decrement('pending_withdraw', $amount);

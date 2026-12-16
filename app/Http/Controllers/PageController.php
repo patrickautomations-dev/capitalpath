@@ -490,7 +490,16 @@ class PageController extends Controller
 
     public function kyc(): View
     {
-        return view('user.kyc');
+        $user = Auth::user();
+
+        return view('user.kyc', [
+            'user' => $user,
+            'latestKyc' => $user->requests()
+                ->ofType(UserRequest::TYPE_KYC)
+                ->latest()
+                ->orderByDesc('id')
+                ->first(),
+        ]);
     }
 
     public function notification(): View
@@ -515,9 +524,16 @@ class PageController extends Controller
         return view('user.two-factor');
     }
 
-    public function resetPassword(): View
+    public function settings(): View
     {
-        return view('user.reset-password');
+        return view('user.settings', [
+            'user' => Auth::user(),
+        ]);
+    }
+
+    public function resetPassword(): RedirectResponse
+    {
+        return redirect()->route('user.settings');
     }
 
     public function storeDeposit(Request $request): RedirectResponse
@@ -635,18 +651,105 @@ class PageController extends Controller
     public function storeKyc(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:100'],
+            'legal_name' => ['required', 'string', 'max:150'],
+            'date_of_birth' => ['required', 'date', 'before:today'],
+            'nationality' => ['required', 'string', 'max:100'],
+            'occupation' => ['required', 'string', 'max:100'],
+            'source_of_funds' => ['required', 'string', 'max:150'],
+            'address' => ['required', 'string', 'max:500'],
             'document_type' => ['required', 'string', 'max:50'],
-            'document_number' => ['required', 'string', 'max:50'],
+            'document_number' => ['required', 'string', 'max:100'],
+            'document_expiry' => ['nullable', 'date', 'after:today'],
+            'document_front' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'document_back' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'selfie' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        $user = $request->user();
+        $documentFrontPath = $request->file('document_front')->store('kyc-documents', 'public');
+        $documentBackPath = $request->hasFile('document_back')
+            ? $request->file('document_back')->store('kyc-documents', 'public')
+            : $user->kyc_document_back_path;
+        $selfiePath = $request->hasFile('selfie')
+            ? $request->file('selfie')->store('kyc-documents', 'public')
+            : $user->kyc_selfie_path;
+
+        $user->update([
+            'kyc_status' => 'pending',
+            'kyc_legal_name' => $validated['legal_name'],
+            'kyc_date_of_birth' => $validated['date_of_birth'],
+            'kyc_nationality' => $validated['nationality'],
+            'kyc_occupation' => $validated['occupation'],
+            'kyc_source_of_funds' => $validated['source_of_funds'],
+            'kyc_address' => $validated['address'],
+            'kyc_document_type' => $validated['document_type'],
+            'kyc_document_number' => $validated['document_number'],
+            'kyc_document_front_path' => $documentFrontPath,
+            'kyc_document_back_path' => $documentBackPath,
+            'kyc_selfie_path' => $selfiePath,
+            'kyc_document_expiry' => $validated['document_expiry'] ?? null,
+            'kyc_submitted_at' => now(),
+            'kyc_approved_at' => null,
         ]);
 
         $this->createUserRequest(UserRequest::TYPE_KYC, [
-            'title' => 'Verification for '.$validated['full_name'],
+            'title' => 'KYC verification for '.$validated['legal_name'],
             'method' => $validated['document_type'],
-            'details' => 'Document number: '.$validated['document_number'],
+            'details' => 'Document number: '.$validated['document_number'].' | Nationality: '.$validated['nationality'].' | Occupation: '.$validated['occupation'],
+            'proof_path' => $documentFrontPath,
+            'meta' => [
+                'legal_name' => $validated['legal_name'],
+                'date_of_birth' => $validated['date_of_birth'],
+                'nationality' => $validated['nationality'],
+                'occupation' => $validated['occupation'],
+                'source_of_funds' => $validated['source_of_funds'],
+                'address' => $validated['address'],
+                'document_type' => $validated['document_type'],
+                'document_number' => $validated['document_number'],
+                'document_expiry' => $validated['document_expiry'] ?? null,
+                'document_front' => $documentFrontPath,
+                'document_back' => $documentBackPath,
+                'selfie' => $selfiePath,
+                'submitted_at' => now()->toDateTimeString(),
+            ],
         ]);
 
-        return back()->with('status', 'Your identity verification has been submitted and is pending review.');
+        return back()->with('status', 'Your KYC documents have been submitted and are pending review.');
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'currency' => ['nullable', 'string', 'max:10'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'zip_code' => ['nullable', 'string', 'max:20'],
+            'avatar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $avatarPath = $user->avatar_path;
+        if ($request->hasFile('avatar')) {
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        $user->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'country' => $validated['country'] ?? null,
+            'currency' => $validated['currency'] ?? 'USD',
+            'city' => $validated['city'] ?? null,
+            'state' => $validated['state'] ?? null,
+            'zip_code' => $validated['zip_code'] ?? null,
+            'avatar_path' => $avatarPath,
+        ]);
+
+        return back()->with('status', 'Profile updated successfully.');
     }
 
     public function updatePassword(Request $request): RedirectResponse

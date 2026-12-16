@@ -59,6 +59,9 @@
                         @if ($userRequest->admin_note)
                             <p class="line-clamp-2 text-slate-500">Admin note: {{ $userRequest->admin_note }}</p>
                         @endif
+                        @if ($userRequest->type === \App\Models\UserRequest::TYPE_KYC)
+                            <x-kyc-request-details :user-request="$userRequest" />
+                        @endif
                     </div>
 
                     @if ($userRequest->proof_path)
@@ -119,6 +122,9 @@
                                 @endif
                                 @if ($userRequest->admin_note)
                                     <p class="mt-1 max-w-xs truncate text-xs text-slate-500">Admin note: {{ $userRequest->admin_note }}</p>
+                                @endif
+                                @if ($userRequest->type === \App\Models\UserRequest::TYPE_KYC)
+                                    <x-kyc-request-details :user-request="$userRequest" />
                                 @endif
                                 @if ($userRequest->proof_path)
                                     <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#FF1493]/30 bg-[#FF1493]/5 p-1.5 pr-3 text-xs font-bold text-[#FF1493] transition hover:bg-[#FF1493] hover:text-white">

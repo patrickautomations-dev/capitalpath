@@ -59,9 +59,14 @@
     </style>
 
     <div class="flex flex-col gap-6">
-        <section class="rounded-2xl border border-white/10 p-5 xl:hidden">
+        <section class="max-xl:order-2 rounded-2xl border border-white/10 p-5 xl:hidden">
             <div class="flex items-center gap-4">
-                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-[#FF1493]">{{ strtoupper(substr($user?->name ?? 'User', 0, 1)) }}</div>
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#FF1493] text-white">
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M20 21a8 8 0 0 0-16 0"></path>
+                        <circle cx="12" cy="8" r="4"></circle>
+                    </svg>
+                </div>
                 <div>
                     <h2 class="text-lg font-bold text-white">Hi, {{ $user?->name }}</h2>
                     <p class="text-xs text-slate-300">Investor - <span>{{ $currentPlan ?: 'No active subscription' }}</span></p>
@@ -92,7 +97,7 @@
             </div>
         </section>
 
-        <section class="overflow-hidden rounded-2xl border border-white/10">
+        <section class="max-xl:order-first overflow-hidden rounded-2xl border border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3">
                 <div class="flex items-center gap-3">
                     <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-300">Live Crypto Markets</h2>
@@ -127,7 +132,7 @@
         </section>
 
         <section class="contents xl:grid xl:grid-cols-[minmax(0,0.95fr)_minmax(0,2.1fr)] xl:gap-4">
-            <div class="relative order-last overflow-hidden rounded-2xl border border-white/10 p-6 xl:order-none">
+            <div class="relative max-xl:order-3 overflow-hidden rounded-2xl border border-white/10 p-6 xl:order-none">
                 <div class="relative">
                     <div class="flex items-start justify-between gap-4">
                         <div>
@@ -183,7 +188,7 @@
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-white/10 p-5">
+            <div class="max-xl:order-3 rounded-2xl border border-white/10 p-5">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-white">Investment overview</h2>
@@ -213,7 +218,7 @@
             </div>
         </section>
 
-        <section class="rounded-2xl border border-white/10 p-5">
+        <section class="max-xl:order-3 rounded-2xl border border-white/10 p-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-bold text-white">Performance</h2>
@@ -264,7 +269,7 @@
             @endif
         </section>
 
-        <section class="rounded-2xl border border-white/10 p-5">
+        <section class="max-xl:order-3 rounded-2xl border border-white/10 p-5">
             <h2 class="mb-4 text-lg font-bold text-white">MetaTrader</h2>
             <div class="tradingview-widget-container overflow-hidden rounded-xl">
                 <div class="tradingview-widget-container__widget"></div>
@@ -287,7 +292,7 @@
             </div>
         </section>
 
-        <div class="grid gap-6 xl:grid-cols-2">
+        <div class="max-xl:order-3 grid gap-6 xl:grid-cols-2">
             <section class="rounded-2xl border border-white/10 p-5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold text-white">Forex Live Market</h2>
@@ -338,7 +343,7 @@
             </section>
         </div>
 
-        <section class="overflow-hidden rounded-2xl border border-white/10 xl:hidden">
+        <section class="max-xl:order-3 overflow-hidden rounded-2xl border border-white/10 xl:hidden">
             <div class="border-b border-white/10 px-5 py-4">
                 <h2 class="text-lg font-bold text-white">Tickers</h2>
             </div>
@@ -352,7 +357,7 @@
             </table>
         </section>
 
-        <section class="rounded-2xl border border-white/10 p-5">
+        <section class="max-xl:order-3 rounded-2xl border border-white/10 p-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-bold text-white">Market overview</h2>

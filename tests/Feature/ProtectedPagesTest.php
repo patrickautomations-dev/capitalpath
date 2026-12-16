@@ -35,6 +35,7 @@ class ProtectedPagesTest extends TestCase
             '/traders',
             '/viewtrader/1',
             '/2fa',
+            '/settings',
             '/reset-password',
         ] as $uri) {
             $this->get($uri)->assertRedirect(route('login'));
@@ -55,7 +56,7 @@ class ProtectedPagesTest extends TestCase
             '/history' => 'Transaction history',
             '/traders' => 'All Strategies',
             '/2fa' => 'Secure your account',
-            '/reset-password' => 'Change your password',
+            '/settings' => 'Profile Settings',
         ] as $uri => $heading) {
             $this->actingAs($user)
                 ->get($uri)
@@ -417,6 +418,7 @@ class ProtectedPagesTest extends TestCase
 
     public function test_ticket_and_kyc_forms_show_confirmation(): void
     {
+        Storage::fake('public');
         $user = User::factory()->create();
 
         $this->actingAs($user)
@@ -428,12 +430,36 @@ class ProtectedPagesTest extends TestCase
             ->assertSessionHas('status', 'Your support ticket "Deposit question" has been created and is pending review.');
 
         $this->post('/kyc', [
-            'full_name' => 'Amina Rahman',
+            'legal_name' => 'Amina Rahman',
+            'date_of_birth' => '1992-05-14',
+            'nationality' => 'Nigerian',
+            'occupation' => 'Engineer',
+            'source_of_funds' => 'Salary',
+            'address' => '14 Victoria Island, Lagos',
             'document_type' => 'passport',
             'document_number' => 'AB123456',
+            'document_expiry' => '2030-12-31',
+            'document_front' => UploadedFile::fake()->image('front.png'),
+            'document_back' => UploadedFile::fake()->image('back.png'),
+            'selfie' => UploadedFile::fake()->image('selfie.png'),
         ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Your identity verification has been submitted and is pending review.');
+            ->assertSessionHas('status', 'Your KYC documents have been submitted and are pending review.');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'kyc_status' => 'pending',
+            'kyc_legal_name' => 'Amina Rahman',
+            'kyc_nationality' => 'Nigerian',
+            'kyc_occupation' => 'Engineer',
+            'kyc_source_of_funds' => 'Salary',
+        ]);
+
+        $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_KYC)->firstOrFail();
+
+        $this->assertSame('Amina Rahman', $userRequest->meta['legal_name']);
+        $this->assertSame('1992-05-14', $userRequest->meta['date_of_birth']);
+        Storage::disk('public')->assertExists($userRequest->proof_path);
     }
 
     public function test_authenticated_investment_plan_uses_dashboard_layout(): void
@@ -578,7 +604,7 @@ class ProtectedPagesTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post('/reset-password', [
+            ->put(route('user.password.update'), [
                 'current_password' => 'password',
                 'password' => 'updated-password',
                 'password_confirmation' => 'updated-password',
@@ -587,6 +613,52 @@ class ProtectedPagesTest extends TestCase
             ->assertSessionHas('status', 'Password updated successfully.');
 
         $this->assertTrue(Hash::check('updated-password', $user->fresh()->password));
+    }
+
+    public function test_user_can_update_profile_from_settings(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create([
+            'name' => 'Old Name',
+            'email' => 'old@example.com',
+            'currency' => 'USD',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('user.settings'))
+            ->assertOk()
+            ->assertSee('Profile Settings')
+            ->assertSee('Full name')
+            ->assertSee('Phone number')
+            ->assertSee('Country')
+            ->assertSee('Currency')
+            ->assertSee('Reset password')
+            ->assertSee('Support Tickets');
+
+        $this->put(route('user.profile.update'), [
+            'name' => 'New Name',
+            'email' => 'new@example.com',
+            'phone' => '+2348012345678',
+            'country' => 'Nigeria',
+            'currency' => 'EUR',
+            'city' => 'Lagos',
+            'state' => 'Lagos',
+            'zip_code' => '100001',
+            'avatar' => UploadedFile::fake()->image('avatar.png'),
+        ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Profile updated successfully.');
+
+        $user->refresh();
+
+        $this->assertSame('New Name', $user->name);
+        $this->assertSame('new@example.com', $user->email);
+        $this->assertSame('+2348012345678', $user->phone);
+        $this->assertSame('Nigeria', $user->country);
+        $this->assertSame('EUR', $user->currency);
+        $this->assertSame('Lagos', $user->city);
+        $this->assertSame('100001', $user->zip_code);
+        Storage::disk('public')->assertExists($user->avatar_path);
     }
 
     public function test_traders_page_matches_source_copy_trader_layout(): void

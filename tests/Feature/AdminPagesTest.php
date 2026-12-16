@@ -422,6 +422,60 @@ class AdminPagesTest extends TestCase
             ->assertSee('Reject');
     }
 
+    public function test_admin_can_approve_kyc_request_and_mark_user_verified(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create([
+            'name' => 'KYC User',
+            'kyc_status' => 'pending',
+            'kyc_legal_name' => 'Amina Rahman',
+            'kyc_submitted_at' => now()->subDay(),
+        ]);
+
+        $userRequest = UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_KYC,
+            'title' => 'KYC verification for Amina Rahman',
+            'method' => 'passport',
+            'details' => 'Document number: AB123456 | Nationality: Nigerian | Occupation: Engineer',
+            'status' => UserRequest::STATUS_PENDING,
+            'meta' => [
+                'legal_name' => 'Amina Rahman',
+                'date_of_birth' => '1992-05-14',
+                'nationality' => 'Nigerian',
+                'occupation' => 'Engineer',
+                'source_of_funds' => 'Salary',
+                'address' => '14 Victoria Island, Lagos',
+                'document_type' => 'passport',
+                'document_number' => 'AB123456',
+                'document_expiry' => '2030-12-31',
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.requests'))
+            ->assertOk()
+            ->assertSee('KYC details')
+            ->assertSee('Amina Rahman')
+            ->assertSee('Source of funds')
+            ->assertSee('Salary');
+
+        $this->post(route('admin.requests.update', [$userRequest, 'accept']), ['admin_note' => 'Documents verified.'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Accepted KYC request for KYC User.');
+
+        $user->refresh();
+
+        $this->assertSame('approved', $user->kyc_status);
+        $this->assertNotNull($user->kyc_approved_at);
+        $this->assertDatabaseHas('user_requests', [
+            'id' => $userRequest->id,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'admin_note' => 'Documents verified.',
+            'reviewed_by' => $admin->id,
+        ]);
+    }
+
     public function test_admin_can_see_deposit_proof_on_requests_page(): void
     {
         Storage::fake('public');

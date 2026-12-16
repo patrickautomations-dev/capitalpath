@@ -62,8 +62,11 @@ Route::middleware(['auth', 'suspended'])->group(function (): void {
     Route::get('/traders/{trader}', [PageController::class, 'traderOverview'])->whereNumber('trader')->name('traders.show');
     Route::get('/viewtrader/{trader}', [PageController::class, 'traderOverview'])->whereNumber('trader')->name('viewtrader');
     Route::get('/2fa', [PageController::class, 'twoFactor'])->name('two.factor');
+    Route::get('/settings', [PageController::class, 'settings'])->name('user.settings');
+    Route::put('/settings/profile', [PageController::class, 'updateProfile'])->name('user.profile.update');
+    Route::put('/settings/password', [PageController::class, 'updatePassword'])->name('user.password.update');
     Route::get('/reset-password', [PageController::class, 'resetPassword'])->name('user.password.reset');
-    Route::post('/reset-password', [PageController::class, 'updatePassword'])->name('user.password.update');
+    Route::post('/reset-password', [PageController::class, 'updatePassword']);
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/impersonate/leave', [AdminController::class, 'leaveImpersonation'])->name('impersonate.leave');
