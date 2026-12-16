@@ -18,9 +18,12 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Withdrawal report</h2>
-                    <p class="mt-1 text-xs text-slate-500">{{ number_format($totals['count']) }} withdrawal requests recorded.</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ number_format($totals['count']) }} withdrawal requests recorded @if ($filteredUser) for <span class="font-bold text-[#2196F3]">{{ $filteredUser->name }}</span> @endif.</p>
                 </div>
                 <form method="GET" action="{{ route('admin.reports.withdrawals') }}" class="flex items-center gap-2">
+                    @if ($filteredUser)
+                        <input type="hidden" name="user_id" value="{{ $filteredUser->id }}">
+                    @endif
                     <select name="status" class="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-[#FF1493] focus:outline-none">
                         <option value="">All statuses</option>
                         @foreach (['pending', 'accepted', 'rejected'] as $option)

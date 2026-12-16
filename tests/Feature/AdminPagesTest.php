@@ -882,4 +882,64 @@ class AdminPagesTest extends TestCase
             ->assertSee('contact details')
             ->assertSee('Manage User');
     }
+
+    public function test_admin_requests_page_filters_by_user_from_user_details(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Scoped User']);
+        $otherUser = User::factory()->create(['name' => 'Other User']);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'title' => 'Scoped deposit log',
+            'status' => UserRequest::STATUS_PENDING,
+        ]);
+        UserRequest::factory()->create([
+            'user_id' => $otherUser->id,
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'title' => 'Other deposit log',
+            'status' => UserRequest::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.requests', ['type' => UserRequest::TYPE_DEPOSIT, 'user_id' => $user->id]))
+            ->assertOk()
+            ->assertSee('Scoped User')
+            ->assertSee('Scoped deposit log')
+            ->assertDontSee('Other User')
+            ->assertDontSee('Other deposit log');
+    }
+
+    public function test_admin_investment_report_filters_by_user_from_user_details(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Report User']);
+        $otherUser = User::factory()->create(['name' => 'Excluded User']);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'title' => 'Scoped investment log',
+            'amount' => 500,
+            'status' => UserRequest::STATUS_ACCEPTED,
+        ]);
+        UserRequest::factory()->create([
+            'user_id' => $otherUser->id,
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'title' => 'Excluded investment log',
+            'amount' => 9000,
+            'status' => UserRequest::STATUS_ACCEPTED,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.investments', ['user_id' => $user->id]))
+            ->assertOk()
+            ->assertSee('Report User')
+            ->assertSee('Scoped investment log')
+            ->assertSee('$500.00')
+            ->assertDontSee('Excluded User')
+            ->assertDontSee('Excluded investment log')
+            ->assertDontSee('$9,000.00');
+    }
 }

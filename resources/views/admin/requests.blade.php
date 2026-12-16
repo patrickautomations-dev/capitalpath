@@ -4,15 +4,18 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="font-semibold text-slate-900">User requests</h2>
-                    <p class="mt-1 text-xs text-slate-500">Accept or reject every deposit, withdrawal, investment, KYC, ticket, contact, and copy trader request.</p>
+                    <p class="mt-1 text-xs text-slate-500">@if ($filteredUser) Showing requests for <span class="font-bold text-[#2196F3]">{{ $filteredUser->name }}</span> only. @else Accept or reject every deposit, withdrawal, investment, KYC, ticket, contact, and copy trader request. @endif</p>
                 </div>
                 <a href="{{ route('admin.dashboard') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Back to dashboard</a>
             </div>
 
             <form method="GET" action="{{ route('admin.requests') }}" class="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                @if ($filteredUser)
+                    <input type="hidden" name="user_id" value="{{ $filteredUser->id }}">
+                @endif
                 <select name="type" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">
                     <option value="">All request types</option>
-                    @foreach (['deposit', 'withdrawal', 'investment', 'kyc', 'ticket', 'copy_trader', 'contact', 'newsletter', 'credit', 'profit', 'deduct', 'loss', 'admin_activity'] as $option)
+                    @foreach (['deposit', 'withdrawal', 'investment', 'kyc', 'ticket', 'copy_trader', 'contact', 'newsletter', 'credit', 'profit', 'deduct', 'loss', 'commission', 'interest', 'admin_activity'] as $option)
                         <option value="{{ $option }}" @selected($type === $option)>{{ ucfirst(str_replace('_', ' ', $option)) }}</option>
                     @endforeach
                 </select>
