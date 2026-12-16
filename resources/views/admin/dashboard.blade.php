@@ -15,28 +15,54 @@
 
         @php
             $stats = [
-                ['hidden' => 'Total invest', 'label' => 'Total Invest', 'value' => number_format($totalInvested, 2), 'suffix' => '$'],
-                ['hidden' => 'Total interest amount', 'label' => 'Total Interest Amount', 'value' => number_format($totalProfit, 2), 'suffix' => '$'],
-                ['hidden' => 'Total active users', 'label' => 'Total Active User', 'value' => number_format($activeUsers), 'suffix' => ''],
-                ['hidden' => 'Total pending invest', 'label' => 'Total Pending Invest', 'value' => number_format($pendingInvestments, 2), 'suffix' => '$'],
-                ['hidden' => 'Total users', 'label' => 'Total User', 'value' => number_format($totalUsers), 'suffix' => ''],
-                ['hidden' => 'Total deactivated users', 'label' => 'Total Pending Withdraw', 'value' => number_format($pendingWithdrawals, 2), 'suffix' => '$'],
+                ['hidden' => 'Total invest', 'label' => 'Total Invest', 'value' => number_format($totalInvested, 2), 'suffix' => '$', 'background' => 'bg-[#2563EB]', 'icon_color' => 'text-[#2563EB]', 'icon' => 'invest'],
+                ['hidden' => 'Total interest amount', 'label' => 'Total Interest Amount', 'value' => number_format($totalProfit, 2), 'suffix' => '$', 'background' => 'bg-[#16A34A]', 'icon_color' => 'text-[#16A34A]', 'icon' => 'interest'],
+                ['hidden' => 'Total active users', 'label' => 'Total Active User', 'value' => number_format($activeUsers), 'suffix' => '', 'background' => 'bg-[#EA580C]', 'icon_color' => 'text-[#EA580C]', 'icon' => 'active_users'],
+                ['hidden' => 'Total pending invest', 'label' => 'Total Pending Invest', 'value' => number_format($pendingInvestments, 2), 'suffix' => '$', 'background' => 'bg-[#7C3AED]', 'icon_color' => 'text-[#7C3AED]', 'icon' => 'pending_invest'],
+                ['hidden' => 'Total users', 'label' => 'Total User', 'value' => number_format($totalUsers), 'suffix' => '', 'background' => 'bg-[#0891B2]', 'icon_color' => 'text-[#0891B2]', 'icon' => 'users'],
+                ['hidden' => 'Total deactivated users', 'label' => 'Total Pending Withdraw', 'value' => number_format($pendingWithdrawals, 2), 'suffix' => '$', 'background' => 'bg-[#E11D48]', 'icon_color' => 'text-[#E11D48]', 'icon' => 'pending_withdraw'],
             ];
         @endphp
 
         <section class="mt-5 grid gap-5 md:grid-cols-2">
             @foreach ($stats as $stat)
-                <div class="rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                        <span class="sr-only">{{ $stat['hidden'] }}</span>
-                        {{ $stat['label'] }}
-                    </p>
-                    <p class="mt-2 text-2xl font-semibold text-[#121416]">
-                        {{ $stat['value'] }}
-                        @if ($stat['suffix'] !== '')
-                            <span class="ml-1 text-lg font-medium text-slate-500">{{ $stat['suffix'] }}</span>
-                        @endif
-                    </p>
+                <div class="rounded-lg border border-white/10 px-5 py-4 shadow-sm {{ $stat['background'] }}">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/80">
+                                <span class="sr-only">{{ $stat['hidden'] }}</span>
+                                {{ $stat['label'] }}
+                            </p>
+                            <p class="mt-2 text-2xl font-semibold text-white">
+                                {{ $stat['value'] }}
+                                @if ($stat['suffix'] !== '')
+                                    <span class="ml-1 text-lg font-medium text-white/80">{{ $stat['suffix'] }}</span>
+                                @endif
+                            </p>
+                        </div>
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-black/5 {{ $stat['icon_color'] }}">
+                            @switch($stat['icon'])
+                                @case('invest')
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 15h4v5H4v-5Zm6-5h4v10h-4V10Zm6-6h4v16h-4V4Z"></path></svg>
+                                    @break
+                                @case('interest')
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm10 9a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM19.8 4.4 4.4 19.8l1.4 1.4L21.2 5.8l-1.4-1.4Z"></path></svg>
+                                    @break
+                                @case('active_users')
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"></path></svg>
+                                    @break
+                                @case('pending_invest')
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v5.6l4.3 2.5-1 1.7L11 13V7h2Z"></path></svg>
+                                    @break
+                                @case('users')
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 14c-4 0-7 2.2-7 5v1h14v-1c0-2.8-3-5-7-5Zm7 0c-.7 0-1.4.1-2 .2 2 1 3.2 2.7 3.2 4.8V20H21v-1c0-2.6-2.2-4.7-5-5Z"></path></svg>
+                                    @break
+                                @case('pending_withdraw')
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3h2v10l3.5-3.5 1.4 1.4L12 17.4 6.1 10.9l1.4-1.4L11 13V3Zm-8 15h18v2H3v-2Z"></path></svg>
+                                    @break
+                            @endswitch
+                        </span>
+                    </div>
                 </div>
             @endforeach
         </section>
