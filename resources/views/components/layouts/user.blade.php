@@ -8,6 +8,7 @@
             ['route' => 'investment.plan', 'label' => 'Investments', 'icon' => 'M3 7h18v13H3zM3 11h18'],
             ['route' => 'withdraw', 'label' => 'Withdrawals', 'icon' => 'M12 3v18M5 10l7-7 7 7'],
             ['route' => 'traders', 'label' => 'Copy Trader', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87'],
+            ['route' => 'kyc', 'label' => 'KYC', 'icon' => 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4'],
             ['route' => 'user.history', 'label' => 'History', 'icon' => 'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'],
             ['route' => 'logs', 'label' => 'Transactions', 'icon' => 'M4 6h16M4 12h16M4 18h16'],
             ['route' => 'ticket', 'label' => 'Support', 'icon' => 'M4 5h16v11H8l-4 4z'],

@@ -2,6 +2,24 @@
     @php
         $user = Auth::user();
         $isKycApproved = $user->kyc_status === 'approved';
+        $isKycRejected = $user->kyc_status === 'rejected';
+        $rejectionNote = $isKycRejected ? $latestKyc?->admin_note : null;
+        $verificationTitle = match (true) {
+            $isKycApproved => 'Submitted identity details',
+            $isKycRejected => 'Submit updated identity documents',
+            default => 'Submit your identity documents',
+        };
+        $verificationDescription = match (true) {
+            $isKycApproved => 'Your approved identity details are shown below.',
+            $isKycRejected => 'Your previous submission was rejected. Review the note and submit updated documents.',
+            default => 'Complete verification to unlock withdrawals and higher investment limits.',
+        };
+        $statusLabel = $isKycApproved ? 'Verified' : $user->kycStatusLabel();
+        $statusClasses = match (true) {
+            $isKycApproved => 'rounded-full border border-[#4ade80]/50 px-4 py-2 text-xs font-bold text-[#86efac]',
+            $isKycRejected => 'rounded-full border border-red-400/50 px-4 py-2 text-xs font-bold text-red-300',
+            default => 'rounded-full border border-[#FF1493]/50 px-4 py-2 text-xs font-bold text-[#FF7EB8]',
+        };
         $confettiPieces = [
             ['x' => '-150px', 'y' => '-92px', 'r' => '220deg', 'color' => '#FF1493', 'delay' => '0ms'],
             ['x' => '-116px', 'y' => '74px', 'r' => '-190deg', 'color' => '#38bdf8', 'delay' => '40ms'],
@@ -40,6 +58,25 @@
     <div class="mx-auto max-w-5xl space-y-6">
         @if (session('status'))
             <div class="rounded-xl border border-[#0CA24B]/40 bg-[#0CA24B]/10 px-4 py-3 text-sm text-[#86efac]">{{ session('status') }}</div>
+        @endif
+
+        @if ($isKycRejected)
+            <section class="rounded-2xl border border-red-400/50 bg-[#4A1D24] px-6 py-5">
+                <div class="flex flex-wrap items-center gap-4">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-2xl shadow-sm" aria-hidden="true">😞</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-red-200">Verification needs attention</p>
+                        <h2 class="mt-1 text-xl font-bold text-white">Your KYC was rejected</h2>
+                        <p class="mt-1 text-sm text-red-100">Review the note below and submit updated documents for another review.</p>
+                        @if ($rejectionNote)
+                            <p class="mt-3 rounded-lg border border-red-300/30 bg-red-500/10 px-4 py-3 text-sm text-red-50">
+                                <span class="font-bold">Reviewer note:</span> {{ $rejectionNote }}
+                            </p>
+                        @endif
+                    </div>
+                    <span class="rounded-full bg-red-400 px-4 py-2 text-xs font-bold text-[#4A1D24]">Rejected</span>
+                </div>
+            </section>
         @endif
 
         @if ($isKycApproved)
@@ -91,10 +128,10 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Account verification</p>
-                    <h2 class="mt-2 text-2xl font-bold text-white">Submit your identity documents</h2>
-                    <p class="mt-1 text-sm text-slate-400">Complete verification to unlock withdrawals and higher investment limits.</p>
+                    <h2 class="mt-2 text-2xl font-bold text-white">{{ $verificationTitle }}</h2>
+                    <p class="mt-1 text-sm text-slate-400">{{ $verificationDescription }}</p>
                 </div>
-                <span class="rounded-full border border-[#FF1493]/50 px-4 py-2 text-xs font-bold text-[#FF7EB8]">{{ $user->kycStatusLabel() }}</span>
+                <span class="{{ $statusClasses }}">{{ $statusLabel }}</span>
             </div>
 
             <div class="mt-6 grid gap-3 sm:grid-cols-2">
@@ -107,8 +144,9 @@
             </div>
         </section>
 
-        <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <h3 class="text-lg font-bold text-white">Verification details</h3>
+        @unless ($isKycApproved)
+            <section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+                <h3 class="text-lg font-bold text-white">Verification details</h3>
             <p class="mt-1 text-xs text-slate-400">All fields are reviewed by the compliance team before approval.</p>
 
             <form method="POST" action="{{ route('kyc.submit') }}" enctype="multipart/form-data" class="mt-6 grid gap-5 sm:grid-cols-2">
@@ -198,6 +236,7 @@
                     <button type="submit" class="w-full rounded-lg bg-[#FF1493] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#d90f7f]">Submit Verification</button>
                 </div>
             </form>
-        </section>
+            </section>
+        @endunless
     </div>
 </x-layouts.user>

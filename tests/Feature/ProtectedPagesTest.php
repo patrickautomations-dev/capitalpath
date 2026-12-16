@@ -467,6 +467,7 @@ class ProtectedPagesTest extends TestCase
         $user = User::factory()->create([
             'kyc_status' => 'approved',
             'kyc_legal_name' => 'Amina Rahman',
+            'kyc_nationality' => 'Nigerian',
             'kyc_approved_at' => now(),
         ]);
 
@@ -474,7 +475,37 @@ class ProtectedPagesTest extends TestCase
             ->get(route('kyc'))
             ->assertOk()
             ->assertSee('Your KYC is verified')
-            ->assertSee('kyc-confetti', false);
+            ->assertSee('Submitted identity details')
+            ->assertSee('Amina Rahman')
+            ->assertSee('Nigerian')
+            ->assertSee('Verified')
+            ->assertSee('kyc-confetti', false)
+            ->assertDontSee('Verification details')
+            ->assertDontSee('Submit Verification');
+    }
+
+    public function test_rejected_kyc_page_shows_rejection_banner(): void
+    {
+        $user = User::factory()->create([
+            'kyc_status' => 'rejected',
+            'kyc_legal_name' => 'Amina Rahman',
+            'kyc_nationality' => 'Nigerian',
+        ]);
+
+        UserRequest::factory()->for($user)->rejected()->create([
+            'type' => UserRequest::TYPE_KYC,
+            'title' => 'KYC verification for Amina Rahman',
+            'admin_note' => 'Document was blurry.',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('kyc'))
+            ->assertOk()
+            ->assertSee('Your KYC was rejected')
+            ->assertSee('😞', false)
+            ->assertSee('Document was blurry.')
+            ->assertSee('Submit updated identity documents')
+            ->assertDontSee('kyc-confetti', false);
     }
 
     public function test_authenticated_investment_plan_uses_dashboard_layout(): void
@@ -518,6 +549,8 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('$2,500.00')
             ->assertSee('href="'.route('deposit').'"', false)
             ->assertSee('href="'.route('investment.plan').'"', false)
+            ->assertSee('href="'.route('kyc').'"', false)
+            ->assertSee('>KYC</a>', false)
             ->assertSee('>Invest</a>', false);
     }
 
