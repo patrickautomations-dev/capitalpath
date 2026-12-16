@@ -462,6 +462,21 @@ class ProtectedPagesTest extends TestCase
         Storage::disk('public')->assertExists($userRequest->proof_path);
     }
 
+    public function test_verified_kyc_page_shows_confetti_celebration(): void
+    {
+        $user = User::factory()->create([
+            'kyc_status' => 'approved',
+            'kyc_legal_name' => 'Amina Rahman',
+            'kyc_approved_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('kyc'))
+            ->assertOk()
+            ->assertSee('Your KYC is verified')
+            ->assertSee('kyc-confetti', false);
+    }
+
     public function test_authenticated_investment_plan_uses_dashboard_layout(): void
     {
         $user = User::factory()->create(['main_balance' => 2500]);
