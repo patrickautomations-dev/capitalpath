@@ -95,7 +95,6 @@
                 </a>
                 <span class="flex items-center gap-2 rounded-md px-2 py-1.5 text-white/65">
                     <span class="flex-1">Unverified Users</span>
-                    <span class="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-white">335</span>
                 </span>
                 <span class="flex items-center gap-2 rounded-md px-2 py-1.5 text-white/65">KYC Setting</span>
                 <a href="{{ route('admin.requests', ['type' => \App\Models\UserRequest::TYPE_KYC]) }}" class="flex items-center gap-2 rounded-md px-2 py-1.5 text-white/65 hover:text-white">
