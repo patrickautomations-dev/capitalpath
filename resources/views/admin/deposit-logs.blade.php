@@ -23,6 +23,11 @@
                                 \App\Models\UserRequest::STATUS_REJECTED => 'Rejected',
                                 default => $userRequest->statusLabel(),
                             };
+                            $statusClass = match ($userRequest->status) {
+                                \App\Models\UserRequest::STATUS_ACCEPTED => 'bg-green-600 text-white',
+                                \App\Models\UserRequest::STATUS_REJECTED => 'bg-red-600 text-white',
+                                default => 'bg-yellow-400 text-slate-900',
+                            };
                         @endphp
                         <tr class="align-top text-slate-700">
                             <td class="px-4 py-4">
@@ -33,7 +38,9 @@
                                 @endif
                             </td>
                             <td class="px-4 py-4 whitespace-nowrap">{{ '$'.number_format((float) $userRequest->amount, 0, '.', ',') }}</td>
-                            <td class="px-4 py-4 whitespace-nowrap">{{ $statusText }}</td>
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <span class="inline-flex rounded px-2.5 py-1 text-xs font-semibold {{ $statusClass }}">{{ $statusText }}</span>
+                            </td>
                             <td class="px-4 py-4">
                                 <div class="flex flex-wrap items-center gap-2">
                                     @if ($userRequest->status === \App\Models\UserRequest::STATUS_PENDING)
