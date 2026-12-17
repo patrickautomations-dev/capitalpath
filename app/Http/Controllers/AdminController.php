@@ -564,6 +564,53 @@ class AdminController extends Controller
         return $this->renderRequests(UserRequest::TYPE_WITHDRAWAL, UserRequest::STATUS_PENDING, $request->integer('user_id'));
     }
 
+    public function updateRequestAmount(Request $request, UserRequest $userRequest): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01'],
+        ]);
+
+        if ($userRequest->status !== UserRequest::STATUS_PENDING) {
+            return back()->withErrors(['amount' => 'Only pending requests can be edited.']);
+        }
+
+        $amount = round((float) $validated['amount'], 2);
+        $meta = is_array($userRequest->meta) ? $userRequest->meta : [];
+
+        if ($userRequest->type === UserRequest::TYPE_WITHDRAWAL) {
+            $fee = User::withdrawalFee($amount);
+            $meta['withdrawal_amount'] = $amount;
+            $meta['withdrawal_fee'] = $fee;
+            $meta['withdrawal_total'] = round($amount + $fee, 2);
+        }
+
+        $userRequest->update([
+            'amount' => $amount,
+            'meta' => $meta ?: null,
+        ]);
+
+        return back()->with('status', 'Request amount updated.');
+    }
+
+    public function destroyRequest(UserRequest $userRequest): RedirectResponse
+    {
+        if ($userRequest->type === UserRequest::TYPE_WITHDRAWAL && $userRequest->status === UserRequest::STATUS_PENDING && $userRequest->user_id !== null && $userRequest->amount !== null) {
+            $userRequest->user()->decrement('pending_withdraw', (float) $userRequest->amount);
+        }
+
+        if ($userRequest->type === UserRequest::TYPE_INVESTMENT && $userRequest->status === UserRequest::STATUS_PENDING && $userRequest->user_id !== null && $userRequest->amount !== null) {
+            $userRequest->user()->decrement('pending_investment', (float) $userRequest->amount);
+        }
+
+        if ($userRequest->type === UserRequest::TYPE_COPY_TRADER && $userRequest->status === UserRequest::STATUS_PENDING && $userRequest->user_id !== null && $userRequest->amount !== null) {
+            $userRequest->user()->decrement('pending_copy', (float) $userRequest->amount);
+        }
+
+        $userRequest->delete();
+
+        return back()->with('status', 'Request deleted.');
+    }
+
     public function updateRequestStatus(Request $request, UserRequest $userRequest): RedirectResponse
     {
         $validated = $request->validate([
@@ -633,6 +680,15 @@ class AdminController extends Controller
 
         if ($status !== '') {
             $query->where('status', $status);
+        }
+
+        if ($type === UserRequest::TYPE_DEPOSIT) {
+            return view('admin.deposit-logs', [
+                'requests' => $query->get(),
+                'type' => $type,
+                'status' => $status,
+                'filteredUser' => $filteredUser,
+            ]);
         }
 
         return view('admin.requests', [

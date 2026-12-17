@@ -96,6 +96,8 @@ Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(functi
     Route::get('/pages/create', [AdminController::class, 'pageCreate'])->name('admin.page.create');
     Route::get('/requests', [AdminController::class, 'requests'])->name('admin.requests');
     Route::post('/requests/{userRequest}/{action}', [AdminController::class, 'updateRequestStatus'])->whereIn('action', ['accept', 'reject'])->name('admin.requests.update');
+    Route::put('/requests/{userRequest}/amount', [AdminController::class, 'updateRequestAmount'])->name('admin.requests.amount');
+    Route::delete('/requests/{userRequest}', [AdminController::class, 'destroyRequest'])->name('admin.requests.destroy');
     Route::get('/ticket', [AdminController::class, 'tickets'])->name('admin.tickets');
     Route::get('/withdraw/pending', [AdminController::class, 'withdrawPending'])->name('admin.withdraw.pending');
     Route::get('/wallets', [AdminController::class, 'wallets'])->name('admin.wallets');
