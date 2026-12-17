@@ -2,6 +2,12 @@
     @php
         $hasKycActions = static fn ($request): bool => $request->type === \App\Models\UserRequest::TYPE_KYC
             && in_array($request->status, [\App\Models\UserRequest::STATUS_PENDING, \App\Models\UserRequest::STATUS_REJECTED], true);
+        $proofAlt = static fn ($request): string => $request->type === \App\Models\UserRequest::TYPE_WITHDRAWAL
+            ? 'Fee deposit proof'
+            : 'Deposit proof';
+        $proofLabel = static fn ($request): string => $request->type === \App\Models\UserRequest::TYPE_WITHDRAWAL
+            ? 'View fee deposit proof'
+            : 'View proof';
     @endphp
 
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -71,8 +77,8 @@
 
                     @if ($userRequest->proof_path)
                         <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#FF1493]/30 bg-[#FF1493]/5 p-1.5 pr-3 text-xs font-bold text-[#FF1493] transition hover:bg-[#FF1493] hover:text-white">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" alt="Deposit proof" class="h-10 w-10 rounded object-cover">
-                            View proof
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" alt="{{ $proofAlt($userRequest) }}" class="h-10 w-10 rounded object-cover">
+                            {{ $proofLabel($userRequest) }}
                         </a>
                     @endif
 
@@ -149,8 +155,8 @@
                                 @endif
                                 @if ($userRequest->proof_path)
                                     <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#FF1493]/30 bg-[#FF1493]/5 p-1.5 pr-3 text-xs font-bold text-[#FF1493] transition hover:bg-[#FF1493] hover:text-white">
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" alt="Deposit proof" class="h-10 w-10 rounded object-cover">
-                                        View proof
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" alt="{{ $proofAlt($userRequest) }}" class="h-10 w-10 rounded object-cover">
+                                        {{ $proofLabel($userRequest) }}
                                     </a>
                                 @endif
                             </td>

@@ -618,6 +618,7 @@ class PageController extends Controller
             'method' => ['required', Rule::in(['ethereum', 'usdt', 'bitcoin'])],
             'wallet_address' => ['required', 'string', 'max:255'],
             'transfer_code' => ['required', 'string', 'max:255'],
+            'fee_proof' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
         $methods = [
@@ -639,16 +640,20 @@ class PageController extends Controller
             return back()->withErrors(['amount' => 'Deposit at least $'.number_format($depositNeeded, 2).' to cover this withdrawal and the 5% withdrawal fee.'])->withInput();
         }
 
+        $feeProofPath = $request->file('fee_proof')->store('withdrawal-fee-proofs', 'public');
+
         $user->increment('pending_withdraw', $amount);
         $this->createUserRequest(UserRequest::TYPE_WITHDRAWAL, [
             'title' => 'Withdrawal via '.$method,
             'amount' => $amount,
             'method' => $method,
             'details' => 'Receiving wallet: '.$validated['wallet_address']."\nTransfer code: ".$validated['transfer_code']."\nWithdrawal fee (5%): $".number_format($fee, 2)."\nTotal debit: $".number_format($totalDebit, 2),
+            'proof_path' => $feeProofPath,
             'meta' => [
                 'withdrawal_amount' => $amount,
                 'withdrawal_fee' => $fee,
                 'withdrawal_total' => $totalDebit,
+                'fee_proof_path' => $feeProofPath,
             ],
         ]);
 

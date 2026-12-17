@@ -644,6 +644,8 @@ class AdminPagesTest extends TestCase
 
     public function test_admin_can_reject_withdrawal_request_without_debiting_balance(): void
     {
+        Storage::fake('public');
+
         $admin = User::factory()->admin()->create();
         $user = User::factory()->create(['name' => 'Withdraw User', 'main_balance' => 2000]);
 
@@ -654,6 +656,7 @@ class AdminPagesTest extends TestCase
                 'method' => 'usdt',
                 'wallet_address' => 'TDemoReceivingWallet',
                 'transfer_code' => 'ABC123',
+                'fee_proof' => UploadedFile::fake()->image('fee.png'),
             ])->assertSessionHasNoErrors();
 
         $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_WITHDRAWAL)->firstOrFail();
@@ -738,6 +741,8 @@ class AdminPagesTest extends TestCase
 
     public function test_admin_deducts_five_percent_fee_when_accepting_withdrawal(): void
     {
+        Storage::fake('public');
+
         $admin = User::factory()->admin()->create();
         $user = User::factory()->create(['name' => 'Fee User', 'main_balance' => 1000]);
 
@@ -748,6 +753,7 @@ class AdminPagesTest extends TestCase
                 'method' => 'bitcoin',
                 'wallet_address' => 'BCryptoReceivingWallet',
                 'transfer_code' => 'ABC123',
+                'fee_proof' => UploadedFile::fake()->image('fee.png'),
             ])
             ->assertSessionHasNoErrors();
 
@@ -758,6 +764,12 @@ class AdminPagesTest extends TestCase
 
         $this->assertSame(10.0, $userRequest->withdrawalFee());
         $this->assertSame(210.0, $userRequest->withdrawalTotal());
+        Storage::disk('public')->assertExists($userRequest->proof_path);
+
+        $this->actingAs($admin)
+            ->get(route('admin.requests'))
+            ->assertOk()
+            ->assertSee('View fee deposit proof');
 
         $this->actingAs($admin)
             ->post(route('admin.requests.update', [$userRequest, 'accept']))

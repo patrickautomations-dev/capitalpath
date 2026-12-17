@@ -172,16 +172,28 @@ class ProtectedPagesTest extends TestCase
         $this->withSession(['auth.password_confirmed_at' => now()->unix()])
             ->post('/withdraw', ['amount' => 5, 'method' => 'usdt'])
             ->assertSessionHasErrors('amount');
+
+        $this->withSession(['auth.password_confirmed_at' => now()->unix()])
+            ->post(route('withdraw.submit'), [
+                'amount' => 20,
+                'method' => 'usdt',
+                'wallet_address' => 'TDemoReceivingWallet',
+                'transfer_code' => 'ABC123',
+            ])
+            ->assertSessionHasErrors('fee_proof');
     }
 
     public function test_withdrawal_requires_balance_to_cover_amount_and_fee(): void
     {
+        Storage::fake('public');
+
         $user = User::factory()->create(['main_balance' => 0]);
         $payload = [
             'amount' => 10,
             'method' => 'usdt',
             'wallet_address' => 'TDemoReceivingWallet',
             'transfer_code' => 'ABC123',
+            'fee_proof' => UploadedFile::fake()->image('fee.png'),
         ];
 
         $this->actingAs($user)
@@ -194,7 +206,10 @@ class ProtectedPagesTest extends TestCase
         $user->update(['main_balance' => 100]);
 
         $this->withSession(['auth.password_confirmed_at' => now()->unix()])
-            ->post(route('withdraw.submit'), array_merge($payload, ['amount' => 100]))
+            ->post(route('withdraw.submit'), array_merge($payload, [
+                'amount' => 100,
+                'fee_proof' => UploadedFile::fake()->image('fee.png'),
+            ]))
             ->assertSessionHasErrors(['amount' => 'Deposit at least $5.00 to cover this withdrawal and the 5% withdrawal fee.']);
 
         $this->assertDatabaseCount('user_requests', 0);
@@ -202,6 +217,8 @@ class ProtectedPagesTest extends TestCase
 
     public function test_withdrawal_fee_applies_to_every_network(): void
     {
+        Storage::fake('public');
+
         $user = User::factory()->create(['main_balance' => 1000]);
 
         foreach (['ethereum', 'usdt', 'bitcoin'] as $method) {
@@ -212,6 +229,7 @@ class ProtectedPagesTest extends TestCase
                     'method' => $method,
                     'wallet_address' => 'TDemoReceivingWallet',
                     'transfer_code' => 'ABC123',
+                    'fee_proof' => UploadedFile::fake()->image('fee.png'),
                 ])
                 ->assertSessionHasNoErrors();
         }
@@ -278,6 +296,7 @@ class ProtectedPagesTest extends TestCase
                 'method' => 'usdt',
                 'wallet_address' => 'TDemoReceivingWallet',
                 'transfer_code' => 'ABC123',
+                'fee_proof' => UploadedFile::fake()->image('fee.png'),
             ])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Your withdrawal request of $120.00 with a $6.00 fee has been submitted and is pending review.');
@@ -296,6 +315,10 @@ class ProtectedPagesTest extends TestCase
 
         $this->assertSame(6.0, $withdrawalRequest->withdrawalFee());
         $this->assertSame(126.0, $withdrawalRequest->withdrawalTotal());
+        $this->assertNotNull($withdrawalRequest->proof_path);
+        Storage::disk('public')->assertExists($withdrawalRequest->proof_path);
+        $this->assertSame($withdrawalRequest->proof_path, $withdrawalRequest->meta['fee_proof_path']);
+        $this->assertStringStartsWith('withdrawal-fee-proofs/', $withdrawalRequest->proof_path);
     }
 
     public function test_withdraw_page_matches_source_crypto_layout(): void
@@ -320,6 +343,8 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('2,500.00')
             ->assertSee('5% withdrawal fee must be deposited before your withdrawal can be processed on any network')
             ->assertSee('Withdrawal fee to deposit (5%)')
+            ->assertSee('Upload withdrawal fee deposit proof')
+            ->assertSee('enctype="multipart/form-data"', false)
             ->assertDontSee('Total balance needed')
             ->assertDontSee('Additional deposit needed')
             ->assertSee('2,380.95');

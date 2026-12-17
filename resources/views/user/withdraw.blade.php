@@ -31,7 +31,7 @@
                 </div>
 
                 <div class="px-6 py-8 sm:px-10 lg:px-14 lg:py-12">
-                    <form method="POST" action="{{ route('withdraw.submit') }}" class="mx-auto max-w-xl">
+                    <form method="POST" action="{{ route('withdraw.submit') }}" enctype="multipart/form-data" class="mx-auto max-w-xl">
                         @csrf
                         <input id="withdraw-method" type="hidden" name="method" value="ethereum" required>
 
@@ -72,6 +72,13 @@
                             <label for="transfer_code" class="mb-3 block text-base font-medium text-white">Transfer Code</label>
                             <input id="transfer_code" name="transfer_code" type="text" value="{{ old('transfer_code') }}" placeholder="Request your transfer code from support" class="w-full rounded-lg border border-white/10 bg-[#11131a] px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-[#315df1] focus:outline-none focus:ring-2 focus:ring-[#315df1]/30">
                             @error('transfer_code') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="mt-6">
+                            <label for="fee_proof" class="mb-3 block text-base font-medium text-white">Upload withdrawal fee deposit proof</label>
+                            <input id="fee_proof" name="fee_proof" type="file" accept="image/jpeg,image/png,image/webp" class="w-full rounded-lg border border-white/10 bg-[#11131a] px-4 py-3 text-sm text-white file:mr-4 file:rounded file:border-0 file:bg-[#315df1] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white">
+                            <p class="mt-2 text-xs text-slate-400">Upload the receipt or screenshot showing the 5% withdrawal fee deposit.</p>
+                            @error('fee_proof') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
                         </div>
 
                         <button type="submit" class="mt-8 w-full rounded-lg bg-[#315cf0] py-3 text-sm font-bold text-white transition hover:bg-[#2549c4]">Continue</button>
