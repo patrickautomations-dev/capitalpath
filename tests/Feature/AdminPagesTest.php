@@ -458,7 +458,13 @@ class AdminPagesTest extends TestCase
             ->assertSee('KYC details')
             ->assertSee('Amina Rahman')
             ->assertSee('Source of funds')
-            ->assertSee('Salary');
+            ->assertSee('Salary')
+            ->assertSee('Accept')
+            ->assertSee('Reject')
+            ->assertSee('bg-emerald-600')
+            ->assertSee('border-red-200')
+            ->assertSee('bg-red-50')
+            ->assertSee('text-red-700');
 
         $this->post(route('admin.requests.update', [$userRequest, 'accept']), ['admin_note' => 'Documents verified.'])
             ->assertSessionHasNoErrors()
@@ -474,6 +480,85 @@ class AdminPagesTest extends TestCase
             'admin_note' => 'Documents verified.',
             'reviewed_by' => $admin->id,
         ]);
+    }
+
+    public function test_admin_can_reapprove_rejected_kyc_request_from_edit_control(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create([
+            'name' => 'Rejected KYC User',
+            'kyc_status' => 'rejected',
+            'kyc_legal_name' => 'Nadia Rahman',
+            'kyc_submitted_at' => now()->subDay(),
+        ]);
+
+        $userRequest = UserRequest::factory()->for($user)->rejected()->create([
+            'type' => UserRequest::TYPE_KYC,
+            'title' => 'KYC verification for Nadia Rahman',
+            'method' => 'passport',
+            'details' => 'Document number: CD789012 | Nationality: Nigerian | Occupation: Doctor',
+            'admin_note' => 'Document was blurry.',
+            'meta' => [
+                'legal_name' => 'Nadia Rahman',
+                'date_of_birth' => '1990-08-12',
+                'nationality' => 'Nigerian',
+                'occupation' => 'Doctor',
+                'source_of_funds' => 'Salary',
+                'address' => '12 Lekki, Lagos',
+                'document_type' => 'passport',
+                'document_number' => 'CD789012',
+                'document_expiry' => '2031-05-20',
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.requests', ['type' => UserRequest::TYPE_KYC, 'status' => UserRequest::STATUS_REJECTED]))
+            ->assertOk()
+            ->assertSee('Approve')
+            ->assertSee('Reject')
+            ->assertSee('bg-[#FF1493]')
+            ->assertSee('border-red-200')
+            ->assertSee('bg-red-50')
+            ->assertSee('text-red-700')
+            ->assertSee('grid grid-cols-2 gap-3')
+            ->assertSee('grid grid-cols-1 gap-2')
+            ->assertSee('formaction="'.route('admin.requests.update', [$userRequest, 'reject']).'"', false)
+            ->assertSee('Document was blurry.')
+            ->assertDontSee('>Edit</summary>', false)
+            ->assertDontSee('Approve KYC')
+            ->assertDontSee('Keep Rejected');
+
+        $this->post(route('admin.requests.update', [$userRequest, 'accept']), ['admin_note' => 'Updated documents verified.'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Accepted KYC request for Rejected KYC User.');
+
+        $user->refresh();
+
+        $this->assertSame('approved', $user->kyc_status);
+        $this->assertNotNull($user->kyc_approved_at);
+        $this->assertDatabaseHas('user_requests', [
+            'id' => $userRequest->id,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'admin_note' => 'Updated documents verified.',
+            'reviewed_by' => $admin->id,
+        ]);
+    }
+
+    public function test_admin_cannot_reopen_rejected_non_kyc_request(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Rejected User']);
+
+        $userRequest = UserRequest::factory()->for($user)->rejected()->create([
+            'type' => UserRequest::TYPE_WITHDRAWAL,
+            'title' => 'Withdrawal via Bitcoin',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'accept']), ['admin_note' => ''])
+            ->assertSessionHas('status', 'This request has already been reviewed.');
+
+        $this->assertSame(UserRequest::STATUS_REJECTED, $userRequest->fresh()->status);
     }
 
     public function test_admin_can_see_deposit_proof_on_requests_page(): void

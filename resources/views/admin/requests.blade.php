@@ -1,4 +1,9 @@
 <x-layouts.admin title="User Requests">
+    @php
+        $hasKycActions = static fn ($request): bool => $request->type === \App\Models\UserRequest::TYPE_KYC
+            && in_array($request->status, [\App\Models\UserRequest::STATUS_PENDING, \App\Models\UserRequest::STATUS_REJECTED], true);
+    @endphp
+
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-200 px-6 py-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -72,7 +77,23 @@
                     @endif
 
                     <div class="mt-4">
-                        @if ($userRequest->status === 'pending')
+                        @if ($hasKycActions($userRequest))
+                            <div class="space-y-2">
+                                @if ($userRequest->status === \App\Models\UserRequest::STATUS_REJECTED)
+                                    <p class="text-xs text-slate-500">Reviewed by {{ $userRequest->reviewer?->name ?? 'Admin' }}</p>
+                                @endif
+                                <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'accept']) }}">
+                                    @csrf
+                                    <textarea name="admin_note" rows="2" placeholder="Review note (optional)" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"></textarea>
+                                    <div class="mt-2 grid grid-cols-2 gap-3">
+                                        <button type="submit" class="w-full rounded-lg {{ $userRequest->status === \App\Models\UserRequest::STATUS_REJECTED ? 'bg-[#FF1493]' : 'bg-emerald-600' }} px-3 py-2 text-xs font-semibold text-white">
+                                            {{ $userRequest->status === \App\Models\UserRequest::STATUS_REJECTED ? 'Approve' : 'Accept' }}
+                                        </button>
+                                        <button type="submit" formaction="{{ route('admin.requests.update', [$userRequest, 'reject']) }}" class="w-full rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">Reject</button>
+                                    </div>
+                                </form>
+                            </div>
+                        @elseif ($userRequest->status === 'pending')
                             <div class="grid grid-cols-2 gap-2">
                                 <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'accept']) }}">
                                     @csrf
@@ -140,7 +161,23 @@
                             </td>
                             <td class="px-6 py-4 text-slate-600">{{ $userRequest->created_at?->format('M d, Y') }}</td>
                             <td class="px-6 py-4">
-                                @if ($userRequest->status === 'pending')
+                                @if ($hasKycActions($userRequest))
+                                    <div class="space-y-2">
+                                        @if ($userRequest->status === \App\Models\UserRequest::STATUS_REJECTED)
+                                            <span class="block text-xs text-slate-500">Reviewed by {{ $userRequest->reviewer?->name ?? 'Admin' }}</span>
+                                        @endif
+                                        <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'accept']) }}">
+                                            @csrf
+                                            <textarea name="admin_note" rows="2" placeholder="Review note (optional)" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"></textarea>
+                                            <div class="mt-2 grid grid-cols-1 gap-2">
+                                                <button type="submit" class="w-full rounded-lg {{ $userRequest->status === \App\Models\UserRequest::STATUS_REJECTED ? 'bg-[#FF1493]' : 'bg-emerald-600' }} px-3 py-1.5 text-xs font-semibold text-white">
+                                                    {{ $userRequest->status === \App\Models\UserRequest::STATUS_REJECTED ? 'Approve' : 'Accept' }}
+                                                </button>
+                                                <button type="submit" formaction="{{ route('admin.requests.update', [$userRequest, 'reject']) }}" class="w-full rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">Reject</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                @elseif ($userRequest->status === 'pending')
                                     <div class="flex flex-wrap gap-2">
                                         <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'accept']) }}">
                                             @csrf

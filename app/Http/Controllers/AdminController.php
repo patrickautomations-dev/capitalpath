@@ -576,7 +576,10 @@ class AdminController extends Controller
             abort(404);
         }
 
-        if ($userRequest->status !== UserRequest::STATUS_PENDING) {
+        $canReopenRejectedKyc = $userRequest->type === UserRequest::TYPE_KYC
+            && $userRequest->status === UserRequest::STATUS_REJECTED;
+
+        if ($userRequest->status !== UserRequest::STATUS_PENDING && ! $canReopenRejectedKyc) {
             return back()->with('status', 'This request has already been reviewed.');
         }
 
