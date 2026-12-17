@@ -5,17 +5,21 @@
         </div>
 
         <div class="overflow-x-auto border-t border-slate-200">
-            <table class="w-full min-w-[980px] text-left text-sm">
+            <table class="w-full min-w-[1100px] text-left text-sm">
                 <thead class="bg-[#e9ecef] text-slate-700">
                     <tr>
-                        <th class="px-4 py-3 font-semibold"></th>
+                        <th class="px-4 py-3 font-semibold">Sl</th>
+                        <th class="px-4 py-3 font-semibold">user Name</th>
+                        <th class="px-4 py-3 font-semibold">Plan Name</th>
                         <th class="px-4 py-3 font-semibold">Amount</th>
-                        <th class="px-4 py-3 font-semibold">status</th>
-                        <th class="px-4 py-3 font-semibold"></th>
+                        <th class="px-4 py-3 font-semibold">Next Payment Date</th>
+                        <th class="px-4 py-3 font-semibold">Date</th>
+                        <th class="px-4 py-3 font-semibold">Status</th>
+                        <th class="px-4 py-3 font-semibold">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
-                    @forelse ($requests as $userRequest)
+                    @forelse ($requests as $index => $userRequest)
                         @php
                             $statusText = match ($userRequest->status) {
                                 \App\Models\UserRequest::STATUS_PENDING => 'Awaiting Payment',
@@ -28,16 +32,17 @@
                                 \App\Models\UserRequest::STATUS_REJECTED => 'bg-red-600 text-white',
                                 default => 'bg-yellow-400 text-slate-900',
                             };
+                            $nextPaymentDate = data_get($userRequest->meta, 'next_payment_date');
                         @endphp
                         <tr class="align-top text-slate-700">
+                            <td class="px-4 py-4 whitespace-nowrap">{{ $index + 1 }}</td>
+                            <td class="px-4 py-4 font-medium text-slate-800">{{ $userRequest->user?->name ?? 'Guest' }}</td>
                             <td class="px-4 py-4">
-                                <div class="font-medium text-slate-800">{{ $userRequest->user?->name ?? 'Guest' }}</div>
-                                <div class="mt-1 max-w-xs text-xs text-slate-500">{{ $userRequest->title }}</div>
-                                @if ($userRequest->details)
-                                    <div class="mt-1 max-w-xs text-xs text-slate-400">{{ \Illuminate\Support\Str::limit($userRequest->details, 60) }}</div>
-                                @endif
+                                <div class="max-w-xs">{{ $userRequest->title }}</div>
                             </td>
                             <td class="px-4 py-4 whitespace-nowrap">{{ '$'.number_format((float) $userRequest->amount, 0, '.', ',') }}</td>
+                            <td class="px-4 py-4 whitespace-nowrap">{{ $nextPaymentDate ?: '—' }}</td>
+                            <td class="px-4 py-4 whitespace-nowrap">{{ $userRequest->created_at?->format('M d, Y') ?? '-' }}</td>
                             <td class="px-4 py-4 whitespace-nowrap">
                                 <span class="inline-flex rounded px-2.5 py-1 text-xs font-semibold {{ $statusClass }}">{{ $statusText }}</span>
                             </td>
@@ -80,7 +85,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-4 py-10 text-center text-sm text-slate-500">No deposit logs found.</td>
+                            <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">No deposit logs found.</td>
                         </tr>
                     @endforelse
                 </tbody>

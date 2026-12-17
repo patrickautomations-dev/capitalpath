@@ -55,7 +55,7 @@
                             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $userRequest->typeLabel() }}</p>
                             <p class="mt-1 truncate text-sm font-bold text-slate-900">{{ $userRequest->user?->name ?? 'Guest' }}</p>
                         </div>
-                        <span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-50 text-green-700' : ($userRequest->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ $userRequest->statusLabel() }}</span>
+                        <span class="shrink-0 rounded px-2.5 py-1 text-[10px] font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-600 text-white' : ($userRequest->status === 'rejected' ? 'bg-red-600 text-white' : 'bg-yellow-400 text-slate-900') }}">{{ $userRequest->status === 'pending' ? 'Awaiting Payment' : $userRequest->statusLabel() }}</span>
                     </div>
 
                     <div class="mt-3 space-y-1.5 text-xs text-slate-600">
@@ -76,10 +76,7 @@
                     </div>
 
                     @if ($userRequest->proof_path)
-                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#FF1493]/30 bg-[#FF1493]/5 p-1.5 pr-3 text-xs font-bold text-[#FF1493] transition hover:bg-[#FF1493] hover:text-white">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" alt="{{ $proofAlt($userRequest) }}" class="h-10 w-10 rounded object-cover">
-                            {{ $proofLabel($userRequest) }}
-                        </a>
+                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-3 inline-flex rounded bg-[#5bc0de] px-3 py-2 text-xs font-semibold text-white hover:bg-[#31b0d5]">Proof</a>
                     @endif
 
                     <div class="mt-4">
@@ -100,16 +97,32 @@
                                 </form>
                             </div>
                         @elseif ($userRequest->status === 'pending')
-                            <div class="grid grid-cols-2 gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                @if ($userRequest->amount !== null)
+                                    <details class="w-full">
+                                        <summary class="cursor-pointer list-none rounded bg-[#f0ad4e] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#ec971f]">Edit Amount</summary>
+                                        <form method="POST" action="{{ route('admin.requests.amount', $userRequest) }}" class="mt-2 flex items-center gap-2">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="number" name="amount" step="0.01" min="0.01" value="{{ (float) $userRequest->amount }}" class="w-24 rounded border border-slate-300 px-2 py-1.5 text-xs text-slate-800">
+                                            <button type="submit" class="rounded bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white">Save</button>
+                                        </form>
+                                    </details>
+                                @endif
                                 <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'accept']) }}">
                                     @csrf
                                     <input type="hidden" name="admin_note" value="">
-                                    <button type="submit" class="w-full rounded-lg bg-[#FF1493] px-3 py-2 text-xs font-semibold text-white">Accept</button>
+                                    <button type="submit" class="rounded bg-[#337ab7] px-3 py-2 text-xs font-semibold text-white hover:bg-[#286090]">Accept</button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'reject']) }}">
                                     @csrf
                                     <input type="hidden" name="admin_note" value="">
-                                    <button type="submit" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Reject</button>
+                                    <button type="submit" class="rounded bg-[#d9534f] px-3 py-2 text-xs font-semibold text-white hover:bg-[#c9302c]">Reject</button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.requests.destroy', $userRequest) }}" onsubmit="return confirm('Delete this request?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="rounded bg-[#d9534f] px-3 py-2 text-xs font-semibold text-white hover:bg-[#c9302c]">Delete</button>
                                 </form>
                             </div>
                         @else
@@ -154,16 +167,13 @@
                                     <x-kyc-request-details :user-request="$userRequest" />
                                 @endif
                                 @if ($userRequest->proof_path)
-                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#FF1493]/30 bg-[#FF1493]/5 p-1.5 pr-3 text-xs font-bold text-[#FF1493] transition hover:bg-[#FF1493] hover:text-white">
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" alt="{{ $proofAlt($userRequest) }}" class="h-10 w-10 rounded object-cover">
-                                        {{ $proofLabel($userRequest) }}
-                                    </a>
+                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-2 inline-flex rounded bg-[#5bc0de] px-3 py-2 text-xs font-semibold text-white hover:bg-[#31b0d5]">Proof</a>
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-slate-900">{{ $userRequest->amount === null ? '—' : '$'.number_format((float) $userRequest->amount, 2) }}</td>
                             <td class="px-6 py-4 text-slate-600">{{ $userRequest->method ?? '—' }}</td>
                             <td class="px-6 py-4">
-                                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-50 text-green-700' : ($userRequest->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ $userRequest->statusLabel() }}</span>
+                                <span class="rounded px-2.5 py-1 text-xs font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-600 text-white' : ($userRequest->status === 'rejected' ? 'bg-red-600 text-white' : 'bg-yellow-400 text-slate-900') }}">{{ $userRequest->status === 'pending' ? 'Awaiting Payment' : $userRequest->statusLabel() }}</span>
                             </td>
                             <td class="px-6 py-4 text-slate-600">{{ $userRequest->created_at?->format('M d, Y') }}</td>
                             <td class="px-6 py-4">
@@ -185,15 +195,31 @@
                                     </div>
                                 @elseif ($userRequest->status === 'pending')
                                     <div class="flex flex-wrap gap-2">
+                                        @if ($userRequest->amount !== null)
+                                            <details class="inline-block">
+                                                <summary class="cursor-pointer list-none rounded bg-[#f0ad4e] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#ec971f]">Edit Amount</summary>
+                                                <form method="POST" action="{{ route('admin.requests.amount', $userRequest) }}" class="mt-2 flex items-center gap-2">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <input type="number" name="amount" step="0.01" min="0.01" value="{{ (float) $userRequest->amount }}" class="w-28 rounded border border-slate-300 px-2 py-1.5 text-xs text-slate-800">
+                                                    <button type="submit" class="rounded bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white">Save</button>
+                                                </form>
+                                            </details>
+                                        @endif
                                         <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'accept']) }}">
                                             @csrf
                                             <input type="hidden" name="admin_note" value="">
-                                            <button type="submit" class="rounded-lg bg-[#FF1493] px-3 py-1.5 text-xs font-semibold text-white">Accept</button>
+                                            <button type="submit" class="rounded bg-[#337ab7] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#286090]">Accept</button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.requests.update', [$userRequest, 'reject']) }}">
                                             @csrf
                                             <input type="hidden" name="admin_note" value="">
-                                            <button type="submit" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">Reject</button>
+                                            <button type="submit" class="rounded bg-[#d9534f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#c9302c]">Reject</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.requests.destroy', $userRequest) }}" onsubmit="return confirm('Delete this request?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="rounded bg-[#d9534f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#c9302c]">Delete</button>
                                         </form>
                                     </div>
                                 @else
