@@ -174,6 +174,61 @@ class ProtectedPagesTest extends TestCase
             ->assertSessionHasErrors('amount');
     }
 
+    public function test_withdrawal_requires_balance_to_cover_amount_and_fee(): void
+    {
+        $user = User::factory()->create(['main_balance' => 0]);
+        $payload = [
+            'amount' => 10,
+            'method' => 'usdt',
+            'wallet_address' => 'TDemoReceivingWallet',
+            'transfer_code' => 'ABC123',
+        ];
+
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => now()->unix()])
+            ->post(route('withdraw.submit'), $payload)
+            ->assertSessionHasErrors(['amount' => 'Deposit at least $10.50 to cover this withdrawal and the 5% withdrawal fee.']);
+
+        $this->assertDatabaseCount('user_requests', 0);
+
+        $user->update(['main_balance' => 100]);
+
+        $this->withSession(['auth.password_confirmed_at' => now()->unix()])
+            ->post(route('withdraw.submit'), array_merge($payload, ['amount' => 100]))
+            ->assertSessionHasErrors(['amount' => 'Deposit at least $5.00 to cover this withdrawal and the 5% withdrawal fee.']);
+
+        $this->assertDatabaseCount('user_requests', 0);
+    }
+
+    public function test_withdrawal_fee_applies_to_every_network(): void
+    {
+        $user = User::factory()->create(['main_balance' => 1000]);
+
+        foreach (['ethereum', 'usdt', 'bitcoin'] as $method) {
+            $this->actingAs($user)
+                ->withSession(['auth.password_confirmed_at' => now()->unix()])
+                ->post(route('withdraw.submit'), [
+                    'amount' => 100,
+                    'method' => $method,
+                    'wallet_address' => 'TDemoReceivingWallet',
+                    'transfer_code' => 'ABC123',
+                ])
+                ->assertSessionHasNoErrors();
+        }
+
+        $withdrawalRequests = UserRequest::query()
+            ->where('user_id', $user->id)
+            ->where('type', UserRequest::TYPE_WITHDRAWAL)
+            ->get();
+
+        $this->assertCount(3, $withdrawalRequests);
+
+        foreach ($withdrawalRequests as $withdrawalRequest) {
+            $this->assertSame(5.0, $withdrawalRequest->withdrawalFee());
+            $this->assertSame(105.0, $withdrawalRequest->withdrawalTotal());
+        }
+    }
+
     public function test_deposit_requires_proof_upload_and_positive_amount(): void
     {
         Storage::fake('public');
@@ -197,7 +252,7 @@ class ProtectedPagesTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['main_balance' => 200]);
         $wallet = WalletAddress::factory()->create(['network' => 'USDT (TRC20)']);
 
         $this->actingAs($user)
@@ -225,7 +280,7 @@ class ProtectedPagesTest extends TestCase
                 'transfer_code' => 'ABC123',
             ])
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('status', 'Your withdrawal request of $120.00 has been submitted and is pending review.');
+            ->assertSessionHas('status', 'Your withdrawal request of $120.00 with a $6.00 fee has been submitted and is pending review.');
 
         $this->assertDatabaseHas('user_requests', [
             'user_id' => $user->id,
@@ -233,6 +288,14 @@ class ProtectedPagesTest extends TestCase
             'status' => UserRequest::STATUS_PENDING,
             'amount' => '120.00',
         ]);
+
+        $withdrawalRequest = UserRequest::query()
+            ->where('user_id', $user->id)
+            ->where('type', UserRequest::TYPE_WITHDRAWAL)
+            ->firstOrFail();
+
+        $this->assertSame(6.0, $withdrawalRequest->withdrawalFee());
+        $this->assertSame(126.0, $withdrawalRequest->withdrawalTotal());
     }
 
     public function test_withdraw_page_matches_source_crypto_layout(): void
@@ -254,7 +317,12 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('View all Withdraws')
             ->assertSee('Withdraw to Bank')
             ->assertSee('value="ethereum"', false)
-            ->assertSee('2,500.00');
+            ->assertSee('2,500.00')
+            ->assertSee('5% withdrawal fee must be deposited before your withdrawal can be processed on any network')
+            ->assertSee('Withdrawal fee to deposit (5%)')
+            ->assertDontSee('Total balance needed')
+            ->assertDontSee('Additional deposit needed')
+            ->assertSee('2,380.95');
     }
 
     public function test_deposit_page_matches_source_fund_wallet_layout(): void

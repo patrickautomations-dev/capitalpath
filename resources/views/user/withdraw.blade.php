@@ -1,6 +1,7 @@
 <x-layouts.user title="Withdraw Your Funds">
     @php
-        $balance = number_format((float) (Auth::user()?->main_balance ?? 0), 2);
+        $balance = number_format($availableBalance, 2);
+        $maximumWithdrawal = number_format($maxWithdrawal, 2);
     @endphp
 
     <div class="mx-auto max-w-6xl">
@@ -37,6 +38,7 @@
                         <p class="text-sm leading-6 text-slate-300">Choosen withdrawal method should corresspond with deposit method.</p>
 
                         <p class="mt-6 text-sm font-semibold text-white">Balance: <span>$</span>{{ $balance }}</p>
+                        <p class="mt-2 text-xs text-slate-400">A 5% withdrawal fee must be deposited before your withdrawal can be processed on any network. Maximum withdrawable: <span class="font-semibold text-slate-200">${{ $maximumWithdrawal }}</span></p>
 
                         @error('method')
                             <div class="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300">{{ $message }}</div>
@@ -55,6 +57,9 @@
                             <label for="amount" class="mb-3 block text-base font-medium text-white">Amount</label>
                             <input id="amount" name="amount" type="text" inputmode="decimal" value="{{ old('amount') }}" placeholder="Amount" class="w-full rounded-lg border border-white/10 bg-[#11131a] px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-[#315df1] focus:outline-none focus:ring-2 focus:ring-[#315df1]/30">
                             @error('amount') <p class="mt-2 text-xs text-red-300">{{ $message }}</p> @enderror
+                            <div class="mt-3 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-xs text-slate-300">
+                                <p>Withdrawal fee to deposit (5%): <span id="withdraw-fee" class="font-semibold text-white">$0.00</span></p>
+                            </div>
                         </div>
 
                         <div class="mt-6">
@@ -84,6 +89,20 @@
     <script>
         const withdrawMethodInput = document.getElementById('withdraw-method');
         const withdrawTabs = document.querySelectorAll('[data-withdraw-tab]');
+        const withdrawalAmountInput = document.getElementById('amount');
+        const withdrawalFeeOutput = document.getElementById('withdraw-fee');
+        const withdrawalFeeRate = {{ $withdrawalFeeRate }};
+
+        const updateWithdrawalSummary = () => {
+            const rawAmount = parseFloat(withdrawalAmountInput.value);
+            const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 0;
+            const fee = Math.round(amount * withdrawalFeeRate * 100) / 100;
+
+            withdrawalFeeOutput.textContent = `$${fee.toFixed(2)}`;
+        };
+
+        withdrawalAmountInput.addEventListener('input', updateWithdrawalSummary);
+        updateWithdrawalSummary();
 
         withdrawTabs.forEach((tab) => {
             tab.addEventListener('click', () => {

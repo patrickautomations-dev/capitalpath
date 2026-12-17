@@ -480,7 +480,13 @@ class PageController extends Controller
 
     public function withdraw(): View
     {
-        return view('user.withdraw');
+        $user = Auth::user();
+
+        return view('user.withdraw', [
+            'availableBalance' => (float) ($user?->main_balance ?? 0),
+            'maxWithdrawal' => $user?->maxWithdrawalAmount() ?? 0,
+            'withdrawalFeeRate' => User::WITHDRAWAL_FEE_RATE,
+        ]);
     }
 
     public function ticket(): View
@@ -620,16 +626,33 @@ class PageController extends Controller
             'bitcoin' => 'Bitcoin Withdrawal',
         ];
         $method = $methods[$validated['method']];
+        $user = $request->user();
+        $amount = (float) $validated['amount'];
+        $fee = User::withdrawalFee($amount);
+        $totalDebit = User::withdrawalTotal($amount);
 
-        Auth::user()->increment('pending_withdraw', $validated['amount']);
+        $balance = (float) $user->main_balance;
+
+        if ($totalDebit > $balance) {
+            $depositNeeded = round($totalDebit - $balance, 2);
+
+            return back()->withErrors(['amount' => 'Deposit at least $'.number_format($depositNeeded, 2).' to cover this withdrawal and the 5% withdrawal fee.'])->withInput();
+        }
+
+        $user->increment('pending_withdraw', $amount);
         $this->createUserRequest(UserRequest::TYPE_WITHDRAWAL, [
             'title' => 'Withdrawal via '.$method,
-            'amount' => $validated['amount'],
+            'amount' => $amount,
             'method' => $method,
-            'details' => 'Receiving wallet: '.$validated['wallet_address']."\nTransfer code: ".$validated['transfer_code'],
+            'details' => 'Receiving wallet: '.$validated['wallet_address']."\nTransfer code: ".$validated['transfer_code']."\nWithdrawal fee (5%): $".number_format($fee, 2)."\nTotal debit: $".number_format($totalDebit, 2),
+            'meta' => [
+                'withdrawal_amount' => $amount,
+                'withdrawal_fee' => $fee,
+                'withdrawal_total' => $totalDebit,
+            ],
         ]);
 
-        return back()->with('status', 'Your withdrawal request of $'.number_format((float) $validated['amount'], 2).' has been submitted and is pending review.');
+        return back()->with('status', 'Your withdrawal request of $'.number_format($amount, 2).' with a $'.number_format($fee, 2).' fee has been submitted and is pending review.');
     }
 
     public function storeTicket(Request $request): RedirectResponse

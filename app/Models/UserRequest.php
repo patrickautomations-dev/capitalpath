@@ -78,6 +78,20 @@ class UserRequest extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    public function withdrawalFee(): float
+    {
+        $storedFee = is_array($this->meta) && isset($this->meta['withdrawal_fee'])
+            ? (float) $this->meta['withdrawal_fee']
+            : User::withdrawalFee((float) $this->amount);
+
+        return round(max($storedFee, 0), 2);
+    }
+
+    public function withdrawalTotal(): float
+    {
+        return round((float) $this->amount + $this->withdrawalFee(), 2);
+    }
+
     public function scopePending(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PENDING);

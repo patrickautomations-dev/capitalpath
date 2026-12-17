@@ -670,13 +670,17 @@ class AdminController extends Controller
             return null;
         }
 
-        if (in_array($userRequest->type, [UserRequest::TYPE_WITHDRAWAL, UserRequest::TYPE_INVESTMENT, UserRequest::TYPE_COPY_TRADER], true) && $amount > (float) $account->main_balance) {
+        $requiredBalance = $userRequest->type === UserRequest::TYPE_WITHDRAWAL
+            ? $userRequest->withdrawalTotal()
+            : $amount;
+
+        if (in_array($userRequest->type, [UserRequest::TYPE_WITHDRAWAL, UserRequest::TYPE_INVESTMENT, UserRequest::TYPE_COPY_TRADER], true) && $requiredBalance > (float) $account->main_balance) {
             return back()->withErrors(['amount' => 'The user balance is too low to accept this request.']);
         }
 
         match ($userRequest->type) {
             UserRequest::TYPE_DEPOSIT => $account->increment('main_balance', $amount),
-            UserRequest::TYPE_WITHDRAWAL => $this->acceptWithdrawal($account, $amount),
+            UserRequest::TYPE_WITHDRAWAL => $this->acceptWithdrawal($account, $amount, $userRequest->withdrawalFee()),
             UserRequest::TYPE_INVESTMENT => $this->acceptInvestment($account, $amount, (string) $userRequest->title),
             UserRequest::TYPE_COPY_TRADER => $this->acceptCopyTrader($account, $amount),
             default => null,
@@ -685,9 +689,9 @@ class AdminController extends Controller
         return null;
     }
 
-    private function acceptWithdrawal(User $account, float $amount): void
+    private function acceptWithdrawal(User $account, float $amount, float $fee): void
     {
-        $account->decrement('main_balance', $amount);
+        $account->decrement('main_balance', round($amount + $fee, 2));
         $account->decrement('pending_withdraw', $amount);
         $account->increment('total_withdrawals', $amount);
     }

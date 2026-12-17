@@ -712,6 +712,66 @@ class AdminPagesTest extends TestCase
         $this->assertSame('100.00', $user->fresh()->main_balance);
     }
 
+    public function test_admin_cannot_accept_withdrawal_when_balance_only_covers_amount(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['main_balance' => 100]);
+
+        $userRequest = UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_WITHDRAWAL,
+            'title' => 'Withdrawal via USDT (TRC20)',
+            'amount' => 100,
+            'meta' => [
+                'withdrawal_fee' => 5,
+                'withdrawal_total' => 105,
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'accept']))
+            ->assertSessionHasErrors('amount');
+
+        $this->assertSame(UserRequest::STATUS_PENDING, $userRequest->fresh()->status);
+        $this->assertSame('100.00', $user->fresh()->main_balance);
+    }
+
+    public function test_admin_deducts_five_percent_fee_when_accepting_withdrawal(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Fee User', 'main_balance' => 1000]);
+
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => now()->unix()])
+            ->post(route('withdraw.submit'), [
+                'amount' => 200,
+                'method' => 'bitcoin',
+                'wallet_address' => 'BCryptoReceivingWallet',
+                'transfer_code' => 'ABC123',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $userRequest = UserRequest::query()
+            ->where('user_id', $user->id)
+            ->where('type', UserRequest::TYPE_WITHDRAWAL)
+            ->firstOrFail();
+
+        $this->assertSame(10.0, $userRequest->withdrawalFee());
+        $this->assertSame(210.0, $userRequest->withdrawalTotal());
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'accept']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Accepted Withdrawal request for Fee User.');
+
+        $user->refresh();
+
+        $this->assertSame('790.00', $user->main_balance);
+        $this->assertSame('0.00', $user->pending_withdraw);
+        $this->assertSame('200.00', $user->total_withdrawals);
+        $this->assertSame(UserRequest::STATUS_ACCEPTED, $userRequest->fresh()->status);
+    }
+
     public function test_admin_can_accept_copy_request(): void
     {
         $admin = User::factory()->admin()->create();

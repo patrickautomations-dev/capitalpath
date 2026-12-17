@@ -19,6 +19,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const WITHDRAWAL_FEE_RATE = 0.05;
+
     /**
      * Get the attributes that should be cast.
      *
@@ -57,6 +59,21 @@ class User extends Authenticatable
     public function avatarUrl(): ?string
     {
         return $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null;
+    }
+
+    public static function withdrawalFee(float $amount): float
+    {
+        return round(max($amount, 0) * self::WITHDRAWAL_FEE_RATE, 2);
+    }
+
+    public static function withdrawalTotal(float $amount): float
+    {
+        return round(max($amount, 0) + self::withdrawalFee($amount), 2);
+    }
+
+    public function maxWithdrawalAmount(): float
+    {
+        return floor(((float) $this->main_balance / (1 + self::WITHDRAWAL_FEE_RATE)) * 100) / 100;
     }
 
     public function kycStatusLabel(): string
