@@ -585,6 +585,7 @@ class PageController extends Controller
         $validated = $request->validate([
             'plan' => ['required', Rule::in(array_column($plans, 'key'))],
             'funding' => ['required', Rule::in(['deposit', 'balance'])],
+            'amount' => ['required_if:funding,balance', 'numeric', 'min:0.01'],
         ]);
 
         $plan = collect($plans)->firstWhere('key', $validated['plan']);
@@ -594,16 +595,25 @@ class PageController extends Controller
                 ->with('status', 'Deposit at least '.$plan['minimum_label'].' to start '.$plan['name'].'.');
         }
 
+        $amount = round((float) $validated['amount'], 2);
         $user = Auth::user();
 
-        if ((float) $user->main_balance < $plan['minimum']) {
-            return back()->withErrors(['balance' => 'Your balance is too low for '.$plan['name'].'.']);
+        if ($amount < $plan['minimum']) {
+            return back()->withErrors(['amount' => 'The minimum investment for '.$plan['name'].' is '.$plan['minimum_label'].'.'])->withInput();
         }
 
-        $user->increment('pending_investment', $plan['minimum']);
+        if ($amount > $plan['maximum']) {
+            return back()->withErrors(['amount' => 'The maximum investment for '.$plan['name'].' is '.$plan['maximum_label'].'.'])->withInput();
+        }
+
+        if ($amount > (float) $user->main_balance) {
+            return back()->withErrors(['amount' => 'Your balance is too low for this investment amount.'])->withInput();
+        }
+
+        $user->increment('pending_investment', $amount);
         $this->createUserRequest(UserRequest::TYPE_INVESTMENT, [
             'title' => $plan['name'],
-            'amount' => $plan['minimum'],
+            'amount' => $amount,
             'method' => 'Account balance',
             'details' => 'Investment plan: '.$plan['name'].'. Duration: '.$plan['duration'].'.',
         ]);
@@ -836,11 +846,11 @@ class PageController extends Controller
     private function investmentPlans(): array
     {
         return [
-            ['key' => 'beginner', 'name' => 'BEGINNER PLAN', 'minimum' => 1000, 'minimum_label' => '$1,000.00', 'maximum_label' => '$2,000.00', 'duration' => '7 Days', 'roi' => 'Every Day', 'capital_back' => 'YES'],
-            ['key' => 'platinum', 'name' => 'PLATINUM PLAN', 'minimum' => 3000, 'minimum_label' => '$3,000.00', 'maximum_label' => '$5,500.00', 'duration' => '18 Days', 'roi' => 'Every Day', 'capital_back' => 'NO'],
-            ['key' => 'premium', 'name' => 'PREMIUM PLAN', 'badge' => 'TOP PERFOMER', 'minimum' => 30000, 'minimum_label' => '$30,000.00', 'maximum_label' => '$300,000.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
-            ['key' => 'standard-14x', 'name' => 'STANDARD PLAN 14X LEVERAGE', 'minimum' => 10000, 'minimum_label' => '$10,000.00', 'maximum_label' => '$29,999.00', 'duration' => '1 Days', 'roi' => 'Every 2 Weeks', 'capital_back' => 'YES'],
-            ['key' => 'starter-12x', 'name' => 'STARTER PLAN 12X LEVERAGE', 'badge' => 'RECOMMENDED', 'minimum' => 5000, 'minimum_label' => '$5,000.00', 'maximum_label' => '$9,999.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
+            ['key' => 'beginner', 'name' => 'BEGINNER PLAN', 'minimum' => 1000, 'minimum_label' => '$1,000.00', 'maximum' => 2000, 'maximum_label' => '$2,000.00', 'duration' => '7 Days', 'roi' => 'Every Day', 'capital_back' => 'YES'],
+            ['key' => 'platinum', 'name' => 'PLATINUM PLAN', 'minimum' => 3000, 'minimum_label' => '$3,000.00', 'maximum' => 5500, 'maximum_label' => '$5,500.00', 'duration' => '18 Days', 'roi' => 'Every Day', 'capital_back' => 'NO'],
+            ['key' => 'premium', 'name' => 'PREMIUM PLAN', 'badge' => 'TOP PERFOMER', 'minimum' => 30000, 'minimum_label' => '$30,000.00', 'maximum' => 300000, 'maximum_label' => '$300,000.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
+            ['key' => 'standard-14x', 'name' => 'STANDARD PLAN 14X LEVERAGE', 'minimum' => 10000, 'minimum_label' => '$10,000.00', 'maximum' => 29999, 'maximum_label' => '$29,999.00', 'duration' => '1 Days', 'roi' => 'Every 2 Weeks', 'capital_back' => 'YES'],
+            ['key' => 'starter-12x', 'name' => 'STARTER PLAN 12X LEVERAGE', 'badge' => 'RECOMMENDED', 'minimum' => 5000, 'minimum_label' => '$5,000.00', 'maximum' => 9999, 'maximum_label' => '$9,999.00', 'duration' => '1 Days', 'roi' => 'Every 7 Days', 'capital_back' => 'YES'],
         ];
     }
 

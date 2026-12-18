@@ -121,3 +121,86 @@ const closeDropdown = (details, panel) => {
 };
 
 document.addEventListener('DOMContentLoaded', initDropdownAnimations);
+
+const closeInvestmentAmountPanel = (panel) => {
+    const sheet = panel.querySelector('[data-invest-sheet]');
+
+    if (!sheet || panel.classList.contains('hidden')) {
+        return;
+    }
+
+    const timer = Number(panel.dataset.investCloseTimer || 0);
+
+    if (timer) {
+        window.clearTimeout(timer);
+    }
+
+    sheet.classList.add('-translate-y-full', 'opacity-0');
+    panel.setAttribute('aria-hidden', 'true');
+    panel.dataset.investCloseTimer = String(window.setTimeout(() => {
+        panel.classList.add('hidden');
+        panel.dataset.investCloseTimer = '';
+
+        if (!document.querySelector('[data-invest-panel]:not(.hidden)')) {
+            document.body.classList.remove('overflow-hidden');
+        }
+    }, 300));
+};
+
+const openInvestmentAmountPanel = (panel) => {
+    const sheet = panel.querySelector('[data-invest-sheet]');
+
+    if (!sheet || !panel.classList.contains('hidden')) {
+        return;
+    }
+
+    const timer = Number(panel.dataset.investCloseTimer || 0);
+
+    if (timer) {
+        window.clearTimeout(timer);
+        panel.dataset.investCloseTimer = '';
+    }
+
+    document.querySelectorAll('[data-invest-panel]').forEach((item) => {
+        if (item !== panel) {
+            closeInvestmentAmountPanel(item);
+        }
+    });
+
+    panel.classList.remove('hidden');
+    panel.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('overflow-hidden');
+
+    window.requestAnimationFrame(() => {
+        sheet.classList.remove('-translate-y-full', 'opacity-0');
+        panel.querySelector('input[name="amount"]')?.focus({ preventScroll: true });
+    });
+};
+
+const initInvestmentAmountPanels = () => {
+    document.querySelectorAll('[data-invest-balance]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+            const panel = document.getElementById(trigger.dataset.investBalance);
+
+            if (panel) {
+                openInvestmentAmountPanel(panel);
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-invest-panel]').forEach((panel) => {
+        panel.querySelectorAll('[data-invest-close]').forEach((button) => {
+            button.addEventListener('click', () => closeInvestmentAmountPanel(panel));
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('[data-invest-panel]:not(.hidden)').forEach((panel) => closeInvestmentAmountPanel(panel));
+        }
+    });
+
+    document.querySelectorAll('[data-invest-auto-open]').forEach((panel) => openInvestmentAmountPanel(panel));
+};
+
+document.addEventListener('DOMContentLoaded', initInvestmentAmountPanels);

@@ -48,18 +48,51 @@
 
                         <div class="mt-7 space-y-3">
                             <a href="{{ route('deposit', ['plan' => $plan['key']]) }}" class="block rounded-lg bg-brand py-3 text-center text-sm font-bold text-white transition hover:bg-brand-dark">Invest with new deposit</a>
-                            <form method="POST" action="{{ route('invest.submit') }}">
-                                @csrf
-                                <input type="hidden" name="plan" value="{{ $plan['key'] }}">
-                                <input type="hidden" name="funding" value="balance">
-                                <button type="submit" class="w-full rounded-lg border border-line py-3 text-sm font-bold text-ink transition hover:border-brand hover:text-brand">Invest using balance</button>
-                            </form>
+                            <button type="button" data-invest-balance="investment-amount-{{ $plan['key'] }}" class="w-full rounded-lg border border-line py-3 text-center text-sm font-bold text-ink transition hover:border-brand hover:text-brand">Invest using balance</button>
                         </div>
                     </article>
                 @endforeach
             </div>
         </div>
     </section>
+
+    @foreach ($plans as $plan)
+        <div id="investment-amount-{{ $plan['key'] }}" data-invest-panel @if ($errors->has('amount') && old('plan') === $plan['key']) data-invest-auto-open @endif aria-hidden="true" class="fixed inset-0 z-[150] hidden">
+            <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" data-invest-close></div>
+            <div data-invest-sheet role="dialog" aria-modal="true" aria-labelledby="investment-amount-title-{{ $plan['key'] }}" class="absolute inset-x-0 top-0 -translate-y-full border-b border-line bg-white px-4 pb-6 pt-6 opacity-0 shadow-2xl transition-all duration-300 ease-out sm:px-6">
+                <div class="mx-auto max-w-xl">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <h3 id="investment-amount-title-{{ $plan['key'] }}" class="text-lg font-bold text-ink">Invest in {{ $plan['name'] }}</h3>
+                            <p class="mt-1 text-sm text-muted">Enter the amount you want to invest.</p>
+                        </div>
+                        <button type="button" data-invest-close aria-label="Close investment amount" class="rounded-lg border border-line px-3 py-1 text-xl leading-none text-muted transition hover:border-brand hover:text-brand">×</button>
+                    </div>
+                    <form method="POST" action="{{ route('invest.submit') }}" class="mt-5 space-y-4">
+                        @csrf
+                        <input type="hidden" name="plan" value="{{ $plan['key'] }}">
+                        <input type="hidden" name="funding" value="balance">
+                        <label class="block text-left">
+                            <span class="text-xs font-semibold text-muted">Investment amount</span>
+                            <span class="relative mt-2 block">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-faint">$</span>
+                                <input type="number" name="amount" min="{{ $plan['minimum'] }}" max="{{ $plan['maximum'] }}" step="0.01" inputmode="decimal" value="{{ old('plan') === $plan['key'] ? old('amount') : '' }}" placeholder="{{ $plan['minimum_label'] }}" class="w-full rounded-lg border border-line bg-white py-3 pl-8 pr-3 text-sm text-ink placeholder-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" required>
+                            </span>
+                        </label>
+                        @error('amount')
+                            @if (old('plan') === $plan['key'])
+                                <p class="text-xs text-rose">{{ $message }}</p>
+                            @endif
+                        @enderror
+                        <div class="flex flex-col gap-3 sm:flex-row">
+                            <button type="button" data-invest-close class="order-2 rounded-lg border border-line py-3 text-sm font-bold text-ink transition hover:border-brand sm:order-1">Cancel</button>
+                            <button type="submit" class="order-1 rounded-lg bg-brand py-3 text-sm font-bold text-white transition hover:bg-brand-dark sm:order-2">Submit investment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endforeach
 
     <section class="border-b border-line bg-mist">
         <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8">

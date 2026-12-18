@@ -480,7 +480,7 @@ class ProtectedPagesTest extends TestCase
         $user = User::factory()->create(['main_balance' => 2500]);
 
         $this->actingAs($user)
-            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance', 'amount' => 1500])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Your investment in BEGINNER PLAN has been received and is pending review.');
 
@@ -489,12 +489,12 @@ class ProtectedPagesTest extends TestCase
         $this->assertSame('2500.00', $user->main_balance);
         $this->assertSame('0.00', $user->current_investment);
         $this->assertSame('0.00', $user->total_investment);
-        $this->assertSame('1000.00', $user->pending_investment);
+        $this->assertSame('1500.00', $user->pending_investment);
         $this->assertDatabaseHas('user_requests', [
             'user_id' => $user->id,
             'type' => UserRequest::TYPE_INVESTMENT,
             'status' => UserRequest::STATUS_PENDING,
-            'amount' => '1000.00',
+            'amount' => '1500.00',
         ]);
     }
 
@@ -503,10 +503,33 @@ class ProtectedPagesTest extends TestCase
         $user = User::factory()->create(['main_balance' => 500]);
 
         $this->actingAs($user)
-            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
-            ->assertSessionHasErrors('balance');
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance', 'amount' => 1000])
+            ->assertSessionHasErrors('amount');
 
         $this->assertSame('500.00', $user->fresh()->main_balance);
+        $this->assertSame('0.00', $user->fresh()->pending_investment);
+    }
+
+    public function test_user_cannot_invest_below_plan_minimum(): void
+    {
+        $user = User::factory()->create(['main_balance' => 2500]);
+
+        $this->actingAs($user)
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance', 'amount' => 500])
+            ->assertSessionHasErrors('amount');
+
+        $this->assertSame('0.00', $user->fresh()->pending_investment);
+    }
+
+    public function test_user_cannot_invest_above_plan_maximum(): void
+    {
+        $user = User::factory()->create(['main_balance' => 10000]);
+
+        $this->actingAs($user)
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance', 'amount' => 2500])
+            ->assertSessionHasErrors('amount');
+
+        $this->assertSame('0.00', $user->fresh()->pending_investment);
     }
 
     public function test_ticket_and_kyc_forms_show_confirmation(): void
@@ -612,6 +635,12 @@ class ProtectedPagesTest extends TestCase
             ->assertSee('$2,500.00')
             ->assertSee('Invest with new deposit')
             ->assertSee('Invest using balance')
+            ->assertSee('data-invest-balance="investment-amount-beginner"', false)
+            ->assertSee('data-invest-panel', false)
+            ->assertSee('-translate-y-full', false)
+            ->assertSee('Investment amount')
+            ->assertSee('name="amount"', false)
+            ->assertSee('Submit investment')
             ->assertSee('Account balance')
             ->assertDontSee('All Right Reserved');
     }

@@ -286,7 +286,7 @@ class AdminPagesTest extends TestCase
         $this->assertSame('1100.00', $user->fresh()->main_balance);
 
         $this->actingAs($user->fresh())
-            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance', 'amount' => 1000])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Your investment in BEGINNER PLAN has been received and is pending review.');
 
@@ -677,7 +677,7 @@ class AdminPagesTest extends TestCase
         $user = User::factory()->create(['name' => 'Invest User', 'main_balance' => 2500]);
 
         $this->actingAs($user)
-            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance', 'amount' => 1000])
             ->assertSessionHasNoErrors();
 
         $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_INVESTMENT)->firstOrFail();
@@ -701,7 +701,7 @@ class AdminPagesTest extends TestCase
         $user = User::factory()->create(['name' => 'Reject Invest User', 'main_balance' => 2500]);
 
         $this->actingAs($user)
-            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance', 'amount' => 1000])
             ->assertSessionHasNoErrors();
 
         $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_INVESTMENT)->firstOrFail();

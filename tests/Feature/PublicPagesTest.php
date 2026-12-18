@@ -160,7 +160,13 @@ class PublicPagesTest extends TestCase
             ->assertSee('Capital Back')
             ->assertSee('Your Balance: ₦0')
             ->assertSee('Invest with new deposit')
-            ->assertSee('Invest using balance');
+            ->assertSee('Invest using balance')
+            ->assertSee('data-invest-balance="investment-amount-beginner"', false)
+            ->assertSee('data-invest-panel', false)
+            ->assertSee('-translate-y-full', false)
+            ->assertSee('Investment amount')
+            ->assertSee('name="amount"', false)
+            ->assertSee('Submit investment');
     }
 
     public function test_contact_form_submission_shows_confirmation(): void
