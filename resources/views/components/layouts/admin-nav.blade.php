@@ -176,9 +176,17 @@
                 <svg class="admin-nav-chevron h-3 w-3 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"></path></svg>
             </summary>
             <div class="ml-5 space-y-0.5 border-l border-white/10 pl-3 pt-1">
-                <a href="{{ route('admin.reports.investments') }}" class="block rounded-md px-2 py-1.5 text-white/65 hover:text-white">Investment Log</a>
-                <span class="block rounded-md px-2 py-1.5 text-white/65">User Interest Log</span>
-                <span class="block rounded-md px-2 py-1.5 text-white/65">Commission Log</span>
+                <a href="{{ route('admin.reports.investments') }}" title="Investment Log" class="flex items-center gap-2 rounded-md px-2 py-1.5 {{ request()->routeIs('admin.reports.investments') ? 'border border-[#F57C3C] bg-[#F57C3C]/10 text-[#F57C3C]' : 'text-white/65 hover:text-white' }}">
+                    <span class="flex-1">Investment Log</span>
+                    @if ($pendingInvestments > 0)
+                        <span class="flex items-center gap-1 rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                            <svg class="h-2.5 w-2.5 sidebar-bell-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-5-5.9V4a1 1 0 1 0-2 0v1.1A6 6 0 0 0 6 11v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"></path></svg>
+                            {{ $pendingInvestments }}
+                        </span>
+                    @endif
+                </a>
+                <a href="{{ route('admin.reports.user-interest') }}" class="block rounded-md px-2 py-1.5 {{ request()->routeIs('admin.reports.user-interest') ? 'border border-[#F57C3C] bg-[#F57C3C]/10 text-[#F57C3C]' : 'text-white/65 hover:text-white' }}">User Interest Log</a>
+                <a href="{{ route('admin.reports.commissions') }}" class="block rounded-md px-2 py-1.5 {{ request()->routeIs('admin.reports.commissions') ? 'border border-[#F57C3C] bg-[#F57C3C]/10 text-[#F57C3C]' : 'text-white/65 hover:text-white' }}">Commission Log</a>
             </div>
         </details>
     </div>

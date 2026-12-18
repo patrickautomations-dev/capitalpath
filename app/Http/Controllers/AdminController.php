@@ -437,7 +437,68 @@ class AdminController extends Controller
 
     public function investmentReport(Request $request): View
     {
-        return $this->renderReport(UserRequest::TYPE_INVESTMENT, (string) $request->query('status', ''), 'admin.reports.investments', $request->integer('user_id'));
+        $perPage = $request->integer('per_page');
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+        $search = trim((string) $request->query('search', ''));
+
+        return $this->renderReport(
+            UserRequest::TYPE_INVESTMENT,
+            (string) $request->query('status', ''),
+            'admin.investment-logs',
+            $request->integer('user_id'),
+            $perPage,
+            $search,
+        );
+    }
+
+    public function toggleInvestmentStatus(UserRequest $userRequest): RedirectResponse
+    {
+        if ($userRequest->type !== UserRequest::TYPE_INVESTMENT || ! in_array($userRequest->status, [UserRequest::STATUS_PENDING, UserRequest::STATUS_ACCEPTED], true)) {
+            return back()->with('status', 'Only pending or active investments can be paused or resumed.');
+        }
+
+        $meta = is_array($userRequest->meta) ? $userRequest->meta : [];
+        $meta['paused'] = ! (bool) data_get($meta, 'paused', false);
+        $userRequest->update(['meta' => $meta]);
+
+        $status = $meta['paused'] ? 'paused' : 'resumed';
+
+        $this->logActivity(
+            ucfirst($status).' investment: '.(string) $userRequest->title,
+            'Investment status was changed by an administrator.',
+        );
+
+        return back()->with('status', 'Investment '.$status.' for '.($userRequest->user?->name ?? 'guest').'.');
+    }
+
+    public function userInterestReport(Request $request): View
+    {
+        $perPage = $request->integer('per_page');
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+
+        return $this->renderReport(
+            UserRequest::TYPE_INTEREST,
+            '',
+            'admin.user-interest-logs',
+            $request->integer('user_id'),
+            $perPage,
+            trim((string) $request->query('search', '')),
+        );
+    }
+
+    public function commissionReport(Request $request): View
+    {
+        $perPage = $request->integer('per_page');
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+
+        return $this->renderReport(
+            UserRequest::TYPE_COMMISSION,
+            '',
+            'admin.commission-logs',
+            $request->integer('user_id'),
+            $perPage,
+            trim((string) $request->query('search', '')),
+        );
     }
 
     public function withdrawalReport(Request $request): View
@@ -498,7 +559,7 @@ class AdminController extends Controller
         return $filename;
     }
 
-    private function renderReport(string $type, string $status, string $view, int $userId = 0): View
+    private function renderReport(string $type, string $status, string $view, int $userId = 0, int $perPage = 25, string $search = ''): View
     {
         $filteredUser = $userId > 0 ? User::find($userId) : null;
         $scopedQuery = fn () => UserRequest::query()
@@ -511,9 +572,19 @@ class AdminController extends Controller
             $query->where('status', $status);
         }
 
+        if ($search !== '') {
+            $query->where(function ($query) use ($search): void {
+                $query->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('details', 'like', '%'.$search.'%')
+                    ->orWhereHas('user', fn ($query) => $query->where('name', 'like', '%'.$search.'%'));
+            });
+        }
+
         return view($view, [
-            'requests' => $query->paginate(25)->withQueryString(),
+            'requests' => $query->paginate($perPage)->withQueryString(),
             'status' => $status,
+            'search' => $search,
+            'perPage' => $perPage,
             'filteredUser' => $filteredUser,
             'totals' => [
                 'all' => (float) $scopedQuery()->sum('amount'),

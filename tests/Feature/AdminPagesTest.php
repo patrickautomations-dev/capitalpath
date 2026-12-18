@@ -695,6 +695,30 @@ class AdminPagesTest extends TestCase
         $this->assertSame('BEGINNER PLAN', $user->current_plan);
     }
 
+    public function test_admin_can_reject_pending_investment_and_release_pending_amount(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Reject Invest User', 'main_balance' => 2500]);
+
+        $this->actingAs($user)
+            ->post(route('invest.submit'), ['plan' => 'beginner', 'funding' => 'balance'])
+            ->assertSessionHasNoErrors();
+
+        $userRequest = UserRequest::query()->where('user_id', $user->id)->where('type', UserRequest::TYPE_INVESTMENT)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.requests.update', [$userRequest, 'reject']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Rejected Investment request for Reject Invest User.');
+
+        $user->refresh();
+        $this->assertSame('2500.00', $user->main_balance);
+        $this->assertSame('0.00', $user->pending_investment);
+        $this->assertSame('0.00', $user->total_investment);
+        $this->assertSame('0.00', $user->current_investment);
+        $this->assertSame(UserRequest::STATUS_REJECTED, $userRequest->fresh()->status);
+    }
+
     public function test_admin_cannot_accept_withdrawal_above_user_balance(): void
     {
         $admin = User::factory()->admin()->create();
@@ -1152,5 +1176,210 @@ class AdminPagesTest extends TestCase
             ->assertDontSee('Excluded User')
             ->assertDontSee('Excluded investment log')
             ->assertDontSee('$9,000.00');
+    }
+
+    public function test_investment_log_renders_cloned_table_with_pause_and_delete_actions(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Log User']);
+        $investment = UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'title' => 'BEGINNER PLAN',
+            'amount' => 1000,
+            'details' => 'Investment plan: BEGINNER PLAN. Duration: 7 Days.',
+            'meta' => ['next_payment_date' => '2026-03-09 03:54:15'],
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.investments'))
+            ->assertOk()
+            ->assertSee('Investment Log')
+            ->assertSee('show')
+            ->assertSee('entries')
+            ->assertSee('Search:')
+            ->assertSee('user Name')
+            ->assertSee('Plan Name')
+            ->assertSee('Amount')
+            ->assertSee('Next Payment Date')
+            ->assertSee('Date')
+            ->assertSee('Action')
+            ->assertSee('Log User')
+            ->assertSee('BEGINNER PLAN')
+            ->assertSee('$1,000.00')
+            ->assertSee('2026-03-09 03:54:15')
+            ->assertSee('Pause')
+            ->assertSee('Delete')
+            ->assertSee(route('admin.investments.toggle', $investment));
+    }
+
+    public function test_pending_investment_log_shows_pause_accept_reject_and_delete_actions(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Pending Log User']);
+        $investment = UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'BEGINNER PLAN',
+            'amount' => 1000,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.investments'))
+            ->assertOk()
+            ->assertSee('Pause')
+            ->assertSee('Accept')
+            ->assertSee('Reject')
+            ->assertSee('Delete')
+            ->assertSee(route('admin.investments.toggle', $investment))
+            ->assertSee(route('admin.requests.update', [$investment, 'accept']))
+            ->assertSee(route('admin.requests.update', [$investment, 'reject']))
+            ->assertSee(route('admin.requests.destroy', $investment));
+    }
+
+    public function test_admin_can_pause_pending_investment(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $investment = UserRequest::factory()->create([
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'BEGINNER PLAN',
+            'amount' => 1000,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.investments.toggle', $investment))
+            ->assertRedirect();
+
+        $this->assertTrue((bool) data_get($investment->fresh()->meta, 'paused'));
+        $this->assertSame(UserRequest::STATUS_PENDING, $investment->fresh()->status);
+    }
+
+    public function test_admin_can_pause_and_resume_investment(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $investment = UserRequest::factory()->create([
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'title' => 'BEGINNER PLAN',
+            'amount' => 1000,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.investments.toggle', $investment))
+            ->assertRedirect();
+
+        $this->assertTrue((bool) data_get($investment->fresh()->meta, 'paused'));
+
+        $this->actingAs($admin)
+            ->post(route('admin.investments.toggle', $investment))
+            ->assertRedirect();
+
+        $this->assertFalse((bool) data_get($investment->fresh()->meta, 'paused'));
+    }
+
+    public function test_admin_cannot_pause_non_investment_request(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $deposit = UserRequest::factory()->create([
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'status' => UserRequest::STATUS_ACCEPTED,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.investments.toggle', $deposit))
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Only pending or active investments can be paused or resumed.');
+
+        $this->assertNull($deposit->fresh()->meta);
+    }
+
+    public function test_sidebar_shows_bell_for_pending_investment_log(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_INVESTMENT,
+            'status' => UserRequest::STATUS_PENDING,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard'));
+
+        $response->assertOk()
+            ->assertSee(route('admin.reports.investments'), false)
+            ->assertSee('Investment Log');
+
+        $this->assertMatchesRegularExpression('/title="Investment Log"[\s\S]{0,900}sidebar-bell-ring/', (string) $response->getContent());
+    }
+
+    public function test_user_interest_log_matches_cloned_table(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Interest User']);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_INTEREST,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'title' => 'BEGINNER PLAN',
+            'amount' => 5689,
+            'meta' => ['times_paid' => 2, 'total_times' => 7],
+            'created_at' => now()->setDate(2026, 12, 16)->setTime(10, 22, 0),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.user-interest'))
+            ->assertOk()
+            ->assertSee('User Interest Log')
+            ->assertSee('show')
+            ->assertSee('entries')
+            ->assertSee('Search:')
+            ->assertSee('Name')
+            ->assertSee('Plan Name')
+            ->assertSee('Interest Amount')
+            ->assertSee('How Many Time get paid')
+            ->assertSee('Date')
+            ->assertSee('Interest User')
+            ->assertSee('BEGINNER PLAN')
+            ->assertSee('$5,689.00')
+            ->assertSee('2 Out of 7 Times')
+            ->assertSee('2026-12-16 10:22:00');
+    }
+
+    public function test_commission_log_matches_cloned_table(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Commission User']);
+
+        UserRequest::factory()->create([
+            'user_id' => $user->id,
+            'type' => UserRequest::TYPE_COMMISSION,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'title' => 'Commission to sammtre',
+            'details' => 'Commission from Pecho',
+            'amount' => -25000000,
+            'meta' => ['commission_from' => 'Pecho', 'commission_to' => 'sammtre'],
+            'created_at' => now()->setDate(2026, 1, 15)->setTime(10, 24, 0),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.commissions'))
+            ->assertOk()
+            ->assertSee('Commission Log')
+            ->assertSee('show')
+            ->assertSee('entries')
+            ->assertSee('Search:')
+            ->assertSee('Commison From')
+            ->assertSee('Commison To')
+            ->assertSee('Amount')
+            ->assertSee('Commison Date')
+            ->assertSee('Pecho')
+            ->assertSee('sammtre')
+            ->assertSee('-$25,000,000.00')
+            ->assertSee('26-01-15');
     }
 }

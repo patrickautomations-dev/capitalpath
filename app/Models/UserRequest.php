@@ -128,4 +128,26 @@ class UserRequest extends Model
     {
         return ucfirst((string) $this->status);
     }
+
+    public function investmentNextPaymentDate(): ?string
+    {
+        $storedDate = data_get($this->meta, 'next_payment_date');
+
+        if ($storedDate) {
+            return (string) $storedDate;
+        }
+
+        if ($this->type !== self::TYPE_INVESTMENT || ! preg_match('/Duration:\s*(\d+)\s*Days?/i', (string) $this->details, $matches)) {
+            return null;
+        }
+
+        $startDate = $this->reviewed_at ?? $this->created_at;
+
+        return $startDate?->copy()->addDays((int) $matches[1])->format('Y-m-d');
+    }
+
+    public function isInvestmentPaused(): bool
+    {
+        return (bool) data_get($this->meta, 'paused', false);
+    }
 }

@@ -91,6 +91,9 @@ Route::middleware(['auth', 'suspended', 'admin'])->prefix('admin')->group(functi
     Route::post('/copy-traders/{copyTrader}/toggle', [AdminController::class, 'toggleCopyTrader'])->name('admin.copy-traders.toggle');
     Route::delete('/copy-traders/{copyTrader}', [AdminController::class, 'destroyCopyTrader'])->name('admin.copy-traders.destroy');
     Route::get('/reports/investments', [AdminController::class, 'investmentReport'])->name('admin.reports.investments');
+    Route::post('/investments/{userRequest}/toggle', [AdminController::class, 'toggleInvestmentStatus'])->name('admin.investments.toggle');
+    Route::get('/reports/user-interest', [AdminController::class, 'userInterestReport'])->name('admin.reports.user-interest');
+    Route::get('/reports/commissions', [AdminController::class, 'commissionReport'])->name('admin.reports.commissions');
     Route::get('/reports/withdrawals', [AdminController::class, 'withdrawalReport'])->name('admin.reports.withdrawals');
     Route::get('/pages', [AdminController::class, 'pages'])->name('admin.pages');
     Route::get('/pages/create', [AdminController::class, 'pageCreate'])->name('admin.page.create');
