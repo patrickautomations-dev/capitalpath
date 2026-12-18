@@ -16,8 +16,8 @@
                         <td class="px-6 py-4 text-slate-900">{{ $row[2] }}</td>
                         <td class="px-6 py-4">
                             <div class="flex gap-2">
-                                <button type="button" class="rounded-lg bg-[#FF1493] px-3 py-1.5 text-xs font-semibold text-white">Approve</button>
-                                <button type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">Reject</button>
+                                <button type="button" class="rounded-lg bg-[#337ab7] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#286090]">Approve</button>
+                                <button type="button" class="rounded-lg bg-[#d9534f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#c9302c]">Reject</button>
                             </div>
                         </td>
                     </tr>
