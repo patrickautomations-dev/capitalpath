@@ -729,6 +729,8 @@ class ProtectedPagesTest extends TestCase
                 'Crypto Live Market',
                 'Market overview',
             ])
+            ->assertSee('max-xl:order-last overflow-hidden rounded-2xl border border-white/10 p-6 xl:order-none', false)
+            ->assertSee('xl:grid-cols-[minmax(0,0.95fr)_minmax(0,2.1fr)]', false)
             ->assertSee('embed-widget-market-overview.js')
             ->assertSee('market-overview-logo')
             ->assertSee('FOREXCOM:SPXUSD');
