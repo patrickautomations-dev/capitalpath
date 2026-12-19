@@ -132,7 +132,7 @@
         </section>
 
         <section class="contents xl:grid xl:grid-cols-[minmax(0,0.95fr)_minmax(0,2.1fr)] xl:gap-4">
-            <div class="relative max-xl:order-3 overflow-hidden rounded-2xl border border-white/10 p-6 xl:order-none">
+            <div class="relative max-xl:order-last overflow-hidden rounded-2xl border border-white/10 p-6 xl:order-none">
                 <div class="relative">
                     <div class="flex items-start justify-between gap-4">
                         <div>
