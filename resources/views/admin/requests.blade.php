@@ -55,7 +55,7 @@
                             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $userRequest->typeLabel() }}</p>
                             <p class="mt-1 truncate text-sm font-bold text-slate-900">{{ $userRequest->user?->name ?? 'Guest' }}</p>
                         </div>
-                        <span class="shrink-0 rounded px-2.5 py-1 text-[10px] font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-600 text-white' : ($userRequest->status === 'rejected' ? 'bg-red-600 text-white' : 'bg-yellow-400 text-slate-900') }}">{{ $userRequest->status === 'pending' ? 'Awaiting Payment' : $userRequest->statusLabel() }}</span>
+                        <span class="shrink-0 rounded px-2.5 py-1 text-[10px] font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-600 text-white' : ($userRequest->status === 'rejected' ? 'bg-red-600 text-white' : 'bg-yellow-400 text-slate-900') }}">{{ $userRequest->type === \App\Models\UserRequest::TYPE_TICKET ? $userRequest->ticketStatusLabel() : ($userRequest->status === 'pending' ? 'Awaiting Payment' : $userRequest->statusLabel()) }}</span>
                     </div>
 
                     <div class="mt-3 space-y-1.5 text-xs text-slate-600">
@@ -70,6 +70,16 @@
                         @if ($userRequest->admin_note)
                             <p class="line-clamp-2 text-slate-500">Admin note: {{ $userRequest->admin_note }}</p>
                         @endif
+                        @if ($userRequest->type === \App\Models\UserRequest::TYPE_TICKET)
+                            <div class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">User message</p>
+                                <p class="mt-1 whitespace-pre-wrap text-xs text-slate-800">{{ $userRequest->details }}</p>
+                                @if ($userRequest->ticketReply())
+                                    <p class="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Admin reply</p>
+                                    <p class="mt-1 whitespace-pre-wrap text-xs text-slate-800">{{ $userRequest->ticketReply() }}</p>
+                                @endif
+                            </div>
+                        @endif
                         @if ($userRequest->type === \App\Models\UserRequest::TYPE_KYC)
                             <x-kyc-request-details :user-request="$userRequest" />
                         @endif
@@ -79,7 +89,18 @@
                         <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($userRequest->proof_path) }}" target="_blank" rel="noopener" class="mt-3 inline-flex rounded bg-[#5bc0de] px-3 py-2 text-xs font-semibold text-white hover:bg-[#31b0d5]">Proof</a>
                     @endif
 
-                    <div class="mt-4">
+                    <div class="mt-4 space-y-3">
+                        @if ($userRequest->type === \App\Models\UserRequest::TYPE_TICKET && $userRequest->status !== \App\Models\UserRequest::STATUS_REJECTED)
+                            <form method="POST" action="{{ route('admin.tickets.reply', $userRequest) }}" class="space-y-2">
+                                @csrf
+                                <label class="block">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Reply to ticket</span>
+                                    <textarea name="reply" rows="2" placeholder="Type your reply..." class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800">{{ old('reply') }}</textarea>
+                                </label>
+                                @error('reply') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                <button type="submit" class="w-full rounded bg-[#337ab7] px-3 py-2 text-xs font-semibold text-white hover:bg-[#286090]">Send reply</button>
+                            </form>
+                        @endif
                         @if ($hasKycActions($userRequest))
                             <div class="space-y-2">
                                 @if ($userRequest->status === \App\Models\UserRequest::STATUS_REJECTED)
@@ -163,6 +184,16 @@
                                 @if ($userRequest->admin_note)
                                     <p class="mt-1 max-w-xs truncate text-xs text-slate-500">Admin note: {{ $userRequest->admin_note }}</p>
                                 @endif
+                                @if ($userRequest->type === \App\Models\UserRequest::TYPE_TICKET)
+                                    <div class="mt-2 max-w-xs rounded-lg border border-slate-200 bg-slate-50 p-2">
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">User message</p>
+                                        <p class="mt-1 whitespace-pre-wrap text-xs text-slate-800">{{ $userRequest->details }}</p>
+                                        @if ($userRequest->ticketReply())
+                                            <p class="mt-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Admin reply</p>
+                                            <p class="mt-1 whitespace-pre-wrap text-xs text-slate-800">{{ $userRequest->ticketReply() }}</p>
+                                        @endif
+                                    </div>
+                                @endif
                                 @if ($userRequest->type === \App\Models\UserRequest::TYPE_KYC)
                                     <x-kyc-request-details :user-request="$userRequest" />
                                 @endif
@@ -173,10 +204,21 @@
                             <td class="px-6 py-4 text-slate-900">{{ $userRequest->amount === null ? '—' : '$'.number_format((float) $userRequest->amount, 2) }}</td>
                             <td class="px-6 py-4 text-slate-600">{{ $userRequest->method ?? '—' }}</td>
                             <td class="px-6 py-4">
-                                <span class="rounded px-2.5 py-1 text-xs font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-600 text-white' : ($userRequest->status === 'rejected' ? 'bg-red-600 text-white' : 'bg-yellow-400 text-slate-900') }}">{{ $userRequest->status === 'pending' ? 'Awaiting Payment' : $userRequest->statusLabel() }}</span>
+                                <span class="rounded px-2.5 py-1 text-xs font-semibold {{ $userRequest->status === 'accepted' ? 'bg-green-600 text-white' : ($userRequest->status === 'rejected' ? 'bg-red-600 text-white' : 'bg-yellow-400 text-slate-900') }}">{{ $userRequest->type === \App\Models\UserRequest::TYPE_TICKET ? $userRequest->ticketStatusLabel() : ($userRequest->status === 'pending' ? 'Awaiting Payment' : $userRequest->statusLabel()) }}</span>
                             </td>
                             <td class="px-6 py-4 text-slate-600">{{ $userRequest->created_at?->format('M d, Y') }}</td>
                             <td class="px-6 py-4">
+                                @if ($userRequest->type === \App\Models\UserRequest::TYPE_TICKET && $userRequest->status !== \App\Models\UserRequest::STATUS_REJECTED)
+                                    <form method="POST" action="{{ route('admin.tickets.reply', $userRequest) }}" class="mb-3 w-72 space-y-2">
+                                        @csrf
+                                        <label class="block">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Reply to ticket</span>
+                                            <textarea name="reply" rows="2" placeholder="Type your reply..." class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800">{{ old('reply') }}</textarea>
+                                        </label>
+                                        @error('reply') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                                        <button type="submit" class="rounded bg-[#337ab7] px-3 py-2 text-xs font-semibold text-white hover:bg-[#286090]">Send reply</button>
+                                    </form>
+                                @endif
                                 @if ($hasKycActions($userRequest))
                                     <div class="space-y-2">
                                         @if ($userRequest->status === \App\Models\UserRequest::STATUS_REJECTED)

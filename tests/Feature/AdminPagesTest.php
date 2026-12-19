@@ -107,6 +107,120 @@ class AdminPagesTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_admin_ticket_page_shows_full_message_and_reply_form(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Ticket Sender']);
+        $ticket = $user->requests()->create([
+            'type' => UserRequest::TYPE_TICKET,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'Deposit question',
+            'details' => 'Please help with my deposit.',
+            'method' => 'Support',
+            'meta' => [
+                'ticket_messages' => [
+                    ['from' => 'user', 'message' => 'Please help with my deposit.', 'at' => now()->toIso8601String()],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.tickets'))
+            ->assertOk()
+            ->assertSee('Deposit question')
+            ->assertSee('Please help with my deposit.')
+            ->assertSee('Send reply')
+            ->assertSee(route('admin.tickets.reply', $ticket), false);
+    }
+
+    public function test_admin_can_reply_ticket_and_user_sees_reply(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create(['name' => 'Ticket Sender']);
+        $ticket = $user->requests()->create([
+            'type' => UserRequest::TYPE_TICKET,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'Deposit question',
+            'details' => 'My deposit has not appeared yet.',
+            'method' => 'Support',
+            'meta' => [
+                'ticket_messages' => [
+                    ['from' => 'user', 'message' => 'My deposit has not appeared yet.', 'at' => now()->toIso8601String()],
+                ],
+            ],
+        ]);
+        $reply = 'We have credited your deposit.';
+
+        $this->actingAs($admin)
+            ->post(route('admin.tickets.reply', $ticket), ['reply' => $reply])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Ticket reply sent to '.$user->name.'.');
+
+        $ticket->refresh();
+
+        $this->assertSame(UserRequest::STATUS_ACCEPTED, $ticket->status);
+        $this->assertSame($reply, $ticket->admin_note);
+        $this->assertSame($reply, $ticket->ticketReply());
+        $this->assertSame($admin->id, $ticket->reviewed_by);
+        $this->assertNotNull($ticket->reviewed_at);
+
+        $this->actingAs($admin)
+            ->get(route('admin.tickets'))
+            ->assertOk()
+            ->assertSee('Deposit question')
+            ->assertSee($user->name)
+            ->assertSee($reply)
+            ->assertSee('Replied');
+
+        $this->actingAs($user)
+            ->get(route('ticket'))
+            ->assertOk()
+            ->assertSee($reply);
+    }
+
+    public function test_admin_ticket_reply_validates_input_and_blocks_invalid_requests(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+        $ticket = $user->requests()->create([
+            'type' => UserRequest::TYPE_TICKET,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'Deposit question',
+            'details' => 'My deposit has not appeared yet.',
+            'method' => 'Support',
+            'meta' => [
+                'ticket_messages' => [
+                    ['from' => 'user', 'message' => 'My deposit has not appeared yet.', 'at' => now()->toIso8601String()],
+                ],
+            ],
+        ]);
+        $deposit = $user->requests()->create([
+            'type' => UserRequest::TYPE_DEPOSIT,
+            'status' => UserRequest::STATUS_PENDING,
+            'title' => 'Deposit',
+            'amount' => 100,
+            'method' => 'Bank transfer',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.tickets.reply', $ticket), ['reply' => ''])
+            ->assertSessionHasErrors('reply');
+
+        $this->actingAs($admin)
+            ->post(route('admin.tickets.reply', $deposit), ['reply' => 'Nope'])
+            ->assertNotFound();
+
+        $ticket->update(['status' => UserRequest::STATUS_REJECTED]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.tickets.reply', $ticket), ['reply' => 'Nope'])
+            ->assertSessionHasErrors('reply');
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('admin.tickets.reply', $ticket), ['reply' => 'Nope'])
+            ->assertRedirect(route('admin.login'));
+    }
+
     public function test_admin_dashboard_shows_real_user_and_money_totals(): void
     {
         $admin = User::factory()->admin()->create();

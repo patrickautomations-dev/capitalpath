@@ -344,15 +344,35 @@
         </div>
 
         <section class="max-xl:order-3 overflow-hidden rounded-2xl border border-white/10 xl:hidden">
-            <div class="border-b border-white/10 px-5 py-4">
-                <h2 class="text-lg font-bold text-white">Tickers</h2>
+            <div class="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
+                <h2 class="text-lg font-bold text-white">Support tickets</h2>
+                <a href="{{ route('ticket') }}" class="text-xs font-semibold text-[#f7c948] hover:underline">View all</a>
             </div>
             <table class="w-full text-left text-sm">
                 <thead class="bg-[#f7c948] text-xs font-bold uppercase text-slate-900">
-                    <tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Ticker</th><th class="px-4 py-3">Position</th><th class="px-4 py-3">Result</th></tr>
+                    <tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Subject</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Admin reply</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td colspan="100%" class="px-4 py-6 text-center text-slate-300">No Data Found</td></tr>
+                    @forelse (($tickets ?? collect()) as $ticket)
+                        @php
+                            $ticketStatusClass = match ($ticket->ticketStatusLabel()) {
+                                'Open' => 'bg-yellow-400 text-slate-900',
+                                'Replied' => 'bg-green-600 text-white',
+                                'Closed' => 'bg-slate-100 text-slate-600',
+                                default => 'bg-slate-100 text-slate-600',
+                            };
+                        @endphp
+                        <tr class="border-t border-white/10 align-top text-slate-200">
+                            <td class="whitespace-nowrap px-4 py-3 text-xs">{{ $ticket->created_at?->format('M d, Y') }}</td>
+                            <td class="px-4 py-3">
+                                <a href="{{ route('ticket') }}" class="block max-w-[9rem] truncate text-xs font-semibold text-white hover:text-[#f7c948]">{{ $ticket->title }}</a>
+                            </td>
+                            <td class="px-4 py-3"><span class="rounded-full px-2 py-1 text-[10px] font-semibold {{ $ticketStatusClass }}">{{ $ticket->ticketStatusLabel() }}</span></td>
+                            <td class="px-4 py-3 text-xs text-slate-300">{{ $ticket->ticketReply() ? \Illuminate\Support\Str::limit($ticket->ticketReply(), 60) : 'Awaiting reply' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="px-4 py-6 text-center text-slate-300">No Data Found</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </section>

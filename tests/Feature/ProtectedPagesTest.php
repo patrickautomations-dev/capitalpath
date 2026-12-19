@@ -578,6 +578,99 @@ class ProtectedPagesTest extends TestCase
         Storage::disk('public')->assertExists($userRequest->proof_path);
     }
 
+    public function test_ticket_submission_stores_user_message_and_shows_interactive_ticket(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('ticket.submit'), [
+                'subject' => 'Deposit question',
+                'message' => 'My deposit has not appeared yet.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $ticket = $user->requests()->ofType(UserRequest::TYPE_TICKET)->firstOrFail();
+
+        $this->assertSame([
+            [
+                'from' => 'user',
+                'message' => 'My deposit has not appeared yet.',
+                'at' => $ticket->ticketMessages()[0]['at'],
+            ],
+        ], $ticket->ticketMessages());
+        $this->assertSame('Open', $ticket->ticketStatusLabel());
+
+        $this->actingAs($user)
+            ->get(route('ticket'))
+            ->assertOk()
+            ->assertSee('Deposit question')
+            ->assertSee('My deposit has not appeared yet.')
+            ->assertSee('Your message')
+            ->assertSee('text-slate-900', false)
+            ->assertSee('<details', false);
+    }
+
+    public function test_ticket_page_escapes_user_and_admin_messages(): void
+    {
+        $user = User::factory()->create();
+        $message = '<script>alert(1)</script>';
+        $reply = '<img src=x onerror=alert(2)>';
+
+        $user->requests()->create([
+            'type' => UserRequest::TYPE_TICKET,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'title' => 'Escaping check',
+            'details' => $message,
+            'method' => 'Support',
+            'admin_note' => $reply,
+            'meta' => [
+                'ticket_messages' => [
+                    ['from' => 'user', 'message' => $message, 'at' => now()->toIso8601String()],
+                    ['from' => 'admin', 'message' => $reply, 'at' => now()->toIso8601String()],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('ticket'))
+            ->assertOk()
+            ->assertDontSee($message, false)
+            ->assertSee(e($message), false)
+            ->assertDontSee($reply, false)
+            ->assertSee(e($reply), false);
+    }
+
+    public function test_dashboard_mobile_support_tickets_show_ticket_subject_status_and_reply(): void
+    {
+        $user = User::factory()->create();
+        $reply = 'We have credited your deposit.';
+
+        $user->requests()->create([
+            'type' => UserRequest::TYPE_TICKET,
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'title' => 'Deposit question',
+            'details' => 'My deposit has not appeared yet.',
+            'method' => 'Support',
+            'admin_note' => $reply,
+            'meta' => [
+                'ticket_messages' => [
+                    ['from' => 'user', 'message' => 'My deposit has not appeared yet.', 'at' => now()->toIso8601String()],
+                    ['from' => 'admin', 'message' => $reply, 'at' => now()->toIso8601String()],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Support tickets')
+            ->assertSee('Subject')
+            ->assertSee('Admin reply')
+            ->assertSee('Deposit question')
+            ->assertSee('Replied')
+            ->assertSee($reply);
+    }
+
     public function test_verified_kyc_page_shows_confetti_celebration(): void
     {
         $user = User::factory()->create([

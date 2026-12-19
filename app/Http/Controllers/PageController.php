@@ -339,6 +339,11 @@ class PageController extends Controller
             'copyTraders' => array_slice($this->copyTraders(), 0, 3),
             'currentPlan' => $user->current_plan,
             'copiedTraderName' => data_get($copiedTrader?->meta, 'copy_trader.name'),
+            'tickets' => $user->requests()
+                ->ofType(UserRequest::TYPE_TICKET)
+                ->latest()
+                ->limit(10)
+                ->get(),
         ]);
     }
 
@@ -491,7 +496,12 @@ class PageController extends Controller
 
     public function ticket(): View
     {
-        return view('user.ticket');
+        return view('user.ticket', [
+            'tickets' => Auth::user()->requests()
+                ->ofType(UserRequest::TYPE_TICKET)
+                ->latest()
+                ->get(),
+        ]);
     }
 
     public function kyc(): View
@@ -681,6 +691,13 @@ class PageController extends Controller
             'title' => $validated['subject'],
             'details' => $validated['message'],
             'method' => 'Support',
+            'meta' => [
+                'ticket_messages' => [[
+                    'from' => 'user',
+                    'message' => $validated['message'],
+                    'at' => now()->toIso8601String(),
+                ]],
+            ],
         ]);
 
         return back()->with('status', 'Your support ticket "'.$validated['subject'].'" has been created and is pending review.');

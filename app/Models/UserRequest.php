@@ -150,4 +150,40 @@ class UserRequest extends Model
     {
         return (bool) data_get($this->meta, 'paused', false);
     }
+
+    /** @return array<int, array{from: string, message: string, at: string}> */
+    public function ticketMessages(): array
+    {
+        $messages = data_get($this->meta, 'ticket_messages', []);
+
+        if (! is_array($messages)) {
+            return [];
+        }
+
+        return array_values(array_filter($messages, static fn (mixed $message): bool => is_array($message)
+            && is_string(data_get($message, 'from'))
+            && is_string(data_get($message, 'message'))
+            && is_string(data_get($message, 'at'))));
+    }
+
+    public function ticketReply(): ?string
+    {
+        $replies = array_filter(
+            $this->ticketMessages(),
+            static fn (array $message): bool => $message['from'] === 'admin',
+        );
+        $reply = end($replies);
+
+        return $reply === false ? null : $reply['message'];
+    }
+
+    public function ticketStatusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_PENDING => 'Open',
+            self::STATUS_ACCEPTED => 'Replied',
+            self::STATUS_REJECTED => 'Closed',
+            default => $this->statusLabel(),
+        };
+    }
 }

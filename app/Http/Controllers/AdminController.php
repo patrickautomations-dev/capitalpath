@@ -627,7 +627,7 @@ class AdminController extends Controller
 
     public function tickets(Request $request): View
     {
-        return $this->renderRequests(UserRequest::TYPE_TICKET, UserRequest::STATUS_PENDING, $request->integer('user_id'));
+        return $this->renderRequests(UserRequest::TYPE_TICKET, '', $request->integer('user_id'));
     }
 
     public function withdrawPending(Request $request): View
@@ -735,6 +735,40 @@ class AdminController extends Controller
         $verb = $status === UserRequest::STATUS_ACCEPTED ? 'Accepted' : 'Rejected';
 
         return back()->with('status', $verb.' '.$userRequest->typeLabel().' request for '.($userRequest->user?->name ?? 'guest').'.');
+    }
+
+    public function replyTicket(Request $request, UserRequest $userRequest): RedirectResponse
+    {
+        $validated = $request->validate([
+            'reply' => ['required', 'string', 'max:2000'],
+        ]);
+
+        if ($userRequest->type !== UserRequest::TYPE_TICKET) {
+            abort(404);
+        }
+
+        if ($userRequest->status === UserRequest::STATUS_REJECTED) {
+            return back()->withErrors(['reply' => 'This ticket is closed.']);
+        }
+
+        $messages = $userRequest->ticketMessages();
+        $messages[] = [
+            'from' => 'admin',
+            'message' => $validated['reply'],
+            'at' => now()->toIso8601String(),
+        ];
+        $meta = is_array($userRequest->meta) ? $userRequest->meta : [];
+        $meta['ticket_messages'] = $messages;
+
+        $userRequest->update([
+            'status' => UserRequest::STATUS_ACCEPTED,
+            'admin_note' => $validated['reply'],
+            'reviewed_by' => $request->user()->id,
+            'reviewed_at' => now(),
+            'meta' => $meta,
+        ]);
+
+        return back()->with('status', 'Ticket reply sent to '.($userRequest->user?->name ?? 'the user').'.');
     }
 
     private function renderRequests(string $type, string $status, int $userId = 0): View
